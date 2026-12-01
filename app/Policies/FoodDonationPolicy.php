@@ -12,7 +12,11 @@ class FoodDonationPolicy
      */
     public function viewAny(User $user): bool
     {
-        return in_array($user->role, ['admin', 'pic'], true);
+        if (in_array($user->role, ['admin', 'pic'], true)) {
+            return true;
+        }
+
+        return $user->role === 'mitra' && (bool) $user->is_verified;
     }
 
     /**
@@ -28,6 +32,11 @@ class FoodDonationPolicy
             return $foodDonation->pic_id === $user->id;
         }
 
+        if ($user->role === 'mitra' && (bool) $user->is_verified) {
+            return $foodDonation->route === $user->mitra_type
+                || $foodDonation->claims()->where('mitra_id', $user->id)->exists();
+        }
+
         return false;
     }
 
@@ -37,5 +46,13 @@ class FoodDonationPolicy
     public function create(User $user): bool
     {
         return $user->role === 'pic';
+    }
+
+    /**
+     * Menentukan apakah pengguna boleh mengklaim donasi (hanya mitra terverifikasi).
+     */
+    public function claim(User $user, FoodDonation $foodDonation): bool
+    {
+        return $user->role === 'mitra' && (bool) $user->is_verified;
     }
 }

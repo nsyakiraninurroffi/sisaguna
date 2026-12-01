@@ -8,7 +8,7 @@ use App\Models\User;
 class ClaimPolicy
 {
     /**
-     * Menentukan apakah mitra boleh mengakses daftar klaim.
+     * Menentukan apakah mitra boleh mengakses daftar klaim miliknya.
      */
     public function viewAny(User $user): bool
     {
@@ -24,9 +24,25 @@ class ClaimPolicy
     }
 
     /**
-     * Menentukan apakah mitra boleh melihat detail klaim miliknya.
+     * Menentukan apakah mitra boleh melihat detail klaim miliknya sendiri.
      */
     public function view(User $user, Claim $claim): bool
+    {
+        return $this->isVerifiedMitra($user) && $claim->mitra_id === $user->id;
+    }
+
+    /**
+     * Menentukan apakah mitra boleh memperbarui/memproses klaim miliknya sendiri.
+     */
+    public function update(User $user, Claim $claim): bool
+    {
+        return $this->process($user, $claim);
+    }
+
+    /**
+     * Menentukan apakah mitra boleh menyelesaikan atau menolak serah terima klaim miliknya.
+     */
+    public function process(User $user, Claim $claim): bool
     {
         return $this->isVerifiedMitra($user) && $claim->mitra_id === $user->id;
     }

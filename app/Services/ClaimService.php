@@ -1,0 +1,230 @@
+<?php
+
+namespace App\Services;
+
+use App\Models\ActivityLog;
+use App\Models\Claim;
+use App\Models\FoodDonation;
+use App\Models\User;
+use Carbon\Carbon;
+use Illuminate\Auth\Access\AuthorizationException;
+use Illuminate\Contracts\Pagination\LengthAwarePaginator;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
+
+class ClaimService
+{
+    public function __construct(
+        private readonly HaversineService $haversineService
+    ) {}
+
+    /**
+     * Memproses klaim donasi oleh mitra dengan penguncian baris donasi (lockForUpdate)
+     * agar dua klaim bersamaan hanya meloloskan satu mitra.
+     *
+     * @throws AuthorizationException
+     * @throws ValidationException
+     */
+    public function klaim(User $mitra, FoodDonation $donasi): Claim
+    {
+        if ($mitra->role !== 'mitra' || ! $mitra->is_verified) {
+            throw new AuthorizationException('Akun mitra belum terverifikasi untuk melakukan klaim.');
+        }
+
+        return DB::transaction(function () use ($mitra, $donasi): Claim {
+            // Kunci baris donasi di dalam transaksi untuk mencegah race condition klaim ganda
+            /** @var FoodDonation $lockedDonation */
+            $lockedDonation = FoodDonation::query()
+                ->with('pic')
+                ->whereKey($donasi->id)
+                ->lockForUpdate()
+                ->firstOrFail();
+
+            if ($lockedDonation->status !== 'tersedia') {
+                throw ValidationException::withMessages([
+                    'claim' => 'Donasi ini sudah diklaim atau tidak lagi tersedia.',
+                ]);
+            }
+
+            if (Carbon::now()->greaterThan($lockedDonation->safe_until)) {
+                throw ValidationException::withMessages([
+                    'claim' => 'Donasi ini sudah melewati batas waktu aman.',
+                ]);
+            }
+
+            if ($lockedDonation->route !== $mitra->mitra_type) {
+                throw ValidationException::withMessages([
+                    'claim' => 'Jalur donasi ini tidak sesuai dengan tipe kemitraan Anda.',
+                ]);
+            }
+
+            $distanceKm = $this->hitungJarakKm($mitra, $lockedDonation);
+
+            $claim = Claim::create([
+                'food_donation_id' => $lockedDonation->id,
+                'mitra_id' => $mitra->id,
+                'status' => 'menunggu',
+                'distance_km' => $distanceKm,
+                'claimed_at' => Carbon::now(),
+            ]);
+
+            $lockedDonation->update([
+                'status' => 'diklaim',
+            ]);
+
+            // Catat perubahan status donasi ke activity_logs
+            ActivityLog::create([
+                'user_id' => $mitra->id,
+                'food_donation_id' => $lockedDonation->id,
+                'action' => 'donasi_diklaim',
+                'description' => "Mitra {$mitra->name} mengklaim donasi {$lockedDonation->menu_name} ({$lockedDonation->portions} porsi).",
+            ]);
+
+            return $claim;
+        });
+    }
+
+    /**
+     * Mengonfirmasi serah terima donasi selesai oleh mitra pemilik klaim.
+     *
+     * @throws AuthorizationException
+     * @throws ValidationException
+     */
+    public function selesaikan(User $mitra, Claim $claim): Claim
+    {
+        return DB::transaction(function () use ($mitra, $claim): Claim {
+            /** @var Claim $lockedClaim */
+            $lockedClaim = Claim::query()
+                ->whereKey($claim->id)
+                ->lockForUpdate()
+                ->firstOrFail();
+
+            if ($lockedClaim->mitra_id !== $mitra->id) {
+                throw new AuthorizationException('Anda tidak berhak memproses klaim milik mitra lain.');
+            }
+
+            if ($lockedClaim->status !== 'menunggu') {
+                throw ValidationException::withMessages([
+                    'claim' => 'Klaim ini sudah diproses sebelumnya.',
+                ]);
+            }
+
+            /** @var FoodDonation $lockedDonation */
+            $lockedDonation = FoodDonation::query()
+                ->whereKey($lockedClaim->food_donation_id)
+                ->lockForUpdate()
+                ->firstOrFail();
+
+            $lockedClaim->update([
+                'status' => 'selesai',
+                'picked_up_at' => Carbon::now(),
+            ]);
+
+            $lockedDonation->update([
+                'status' => 'selesai',
+            ]);
+
+            // Catat perubahan status selesai serah terima ke activity_logs
+            ActivityLog::create([
+                'user_id' => $mitra->id,
+                'food_donation_id' => $lockedDonation->id,
+                'action' => 'serah_terima_selesai',
+                'description' => "Mitra {$mitra->name} menandai serah terima donasi {$lockedDonation->menu_name} selesai.",
+            ]);
+
+            return $lockedClaim;
+        });
+    }
+
+    /**
+     * Menolak serah terima donasi dengan alasan wajib dan mencatatnya ke activity_logs.
+     *
+     * @throws AuthorizationException
+     * @throws ValidationException
+     */
+    public function tolak(User $mitra, Claim $claim, string $alasan): Claim
+    {
+        return DB::transaction(function () use ($mitra, $claim, $alasan): Claim {
+            /** @var Claim $lockedClaim */
+            $lockedClaim = Claim::query()
+                ->whereKey($claim->id)
+                ->lockForUpdate()
+                ->firstOrFail();
+
+            if ($lockedClaim->mitra_id !== $mitra->id) {
+                throw new AuthorizationException('Anda tidak berhak memproses klaim milik mitra lain.');
+            }
+
+            if ($lockedClaim->status !== 'menunggu') {
+                throw ValidationException::withMessages([
+                    'claim' => 'Klaim ini sudah diproses sebelumnya.',
+                ]);
+            }
+
+            /** @var FoodDonation $lockedDonation */
+            $lockedDonation = FoodDonation::query()
+                ->whereKey($lockedClaim->food_donation_id)
+                ->lockForUpdate()
+                ->firstOrFail();
+
+            $lockedClaim->update([
+                'status' => 'ditolak',
+                'reject_reason' => $alasan,
+            ]);
+
+            $lockedDonation->update([
+                'status' => 'ditolak',
+            ]);
+
+            // Catat penolakan serah terima beserta alasannya ke activity_logs
+            ActivityLog::create([
+                'user_id' => $mitra->id,
+                'food_donation_id' => $lockedDonation->id,
+                'action' => 'serah_terima_ditolak',
+                'description' => "Mitra {$mitra->name} menolak serah terima donasi {$lockedDonation->menu_name}. Alasan: {$alasan}.",
+            ]);
+
+            return $lockedClaim;
+        });
+    }
+
+    /**
+     * Mengambil riwayat klaim milik mitra dengan eager loading donasi beserta PIC dan paginasi.
+     *
+     * @return LengthAwarePaginator<int, Claim>
+     */
+    public function daftarKlaimUntukMitra(User $mitra, int $perPage = 10): LengthAwarePaginator
+    {
+        return Claim::query()
+            ->with(['foodDonation.pic'])
+            ->where('mitra_id', $mitra->id)
+            ->latest('claimed_at')
+            ->paginate($perPage);
+    }
+
+    /**
+     * Menghitung jarak km antara PIC pemilik donasi dan mitra (dibulatkan 2 angka desimal).
+     */
+    private function hitungJarakKm(User $mitra, FoodDonation $donation): ?float
+    {
+        $pic = $donation->pic;
+
+        if ($pic === null
+            || $pic->latitude === null
+            || $pic->longitude === null
+            || $mitra->latitude === null
+            || $mitra->longitude === null) {
+            return null;
+        }
+
+        return round(
+            $this->haversineService->hitungJarakKm(
+                (float) $pic->latitude,
+                (float) $pic->longitude,
+                (float) $mitra->latitude,
+                (float) $mitra->longitude
+            ),
+            2
+        );
+    }
+}

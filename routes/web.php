@@ -2,7 +2,9 @@
 
 use App\Http\Controllers\AdminDashboardController;
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\MitraClaimController;
 use App\Http\Controllers\MitraDashboardController;
+use App\Http\Controllers\MitraDonationController;
 use App\Http\Controllers\PicDashboardController;
 use App\Http\Controllers\PicDonationController;
 use Illuminate\Support\Facades\Route;
@@ -42,4 +44,14 @@ Route::middleware('auth')->group(function (): void {
     Route::get('/mitra/menunggu-verifikasi', [MitraDashboardController::class, 'pending'])
         ->middleware('role:mitra')
         ->name('mitra.pending');
+
+    // Fitur matching donasi dan klaim khusus mitra terverifikasi
+    Route::middleware(['role:mitra', 'verified.mitra'])->prefix('mitra')->name('mitra.')->group(function (): void {
+        Route::get('/donasi', [MitraDonationController::class, 'index'])->name('donations.index');
+        Route::post('/donasi/{foodDonation}/klaim', [MitraClaimController::class, 'store'])->name('donations.claim');
+
+        Route::get('/klaim', [MitraClaimController::class, 'index'])->name('claims.index');
+        Route::post('/klaim/{claim}/selesai', [MitraClaimController::class, 'complete'])->name('claims.complete');
+        Route::post('/klaim/{claim}/tolak', [MitraClaimController::class, 'reject'])->name('claims.reject');
+    });
 });

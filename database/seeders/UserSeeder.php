@@ -8,7 +8,7 @@ use Illuminate\Database\Seeder;
 class UserSeeder extends Seeder
 {
     /**
-     * Mengisi data akun demo awal (1 admin, 1 PIC, 3 mitra terverifikasi di sekitar Cianjur).
+     * Mengisi data akun demo awal (1 admin, 1 PIC, 3 mitra terverifikasi, 1 mitra belum terverifikasi di sekitar Cianjur).
      *
      * Daftar akun demo (semua akun berpassword: "password"):
      * - Admin                : admin@foodrescue.test       (role: admin)
@@ -16,6 +16,7 @@ class UserSeeder extends Seeder
      * - Mitra Distribusi 1   : distribusi1@foodrescue.test (role: mitra, mitra_type: distribusi, is_verified: true)
      * - Mitra Distribusi 2   : distribusi2@foodrescue.test (role: mitra, mitra_type: distribusi, is_verified: true)
      * - Mitra Daur Ulang 1   : daurulang@foodrescue.test   (role: mitra, mitra_type: daur_ulang, is_verified: true)
+     * - Mitra Belum Verif    : mitra.baru@foodrescue.test  (role: mitra, mitra_type: distribusi, is_verified: false)
      */
     public function run(): void
     {
@@ -79,6 +80,18 @@ class UserSeeder extends Seeder
                     'address' => 'Jl. Dr. Muwardi No. 102, Muka, Kec. Cianjur, Kab. Cianjur',
                     'latitude' => -6.8142700,
                     'longitude' => 107.1510800,
+                ],
+            ],
+            [
+                'factory' => fn () => User::factory()->mitra('distribusi')->unverifiedMitra(),
+                'attributes' => [
+                    'name' => 'Rina Marlina',
+                    'email' => 'mitra.baru@foodrescue.test',
+                    'organization_name' => 'Posyandu Melati Cianjur',
+                    'phone' => '081200000006',
+                    'address' => 'Jl. KH Abdullah bin Nuh No. 14, Sawah Gede, Kec. Cianjur, Kab. Cianjur',
+                    'latitude' => -6.8178500,
+                    'longitude' => 107.1362100,
                 ],
             ],
         ];

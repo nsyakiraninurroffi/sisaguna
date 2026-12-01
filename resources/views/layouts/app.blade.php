@@ -42,6 +42,27 @@
                                     Buat Donasi
                                 </a>
                             </nav>
+                        @elseif (auth()->user()->role === 'mitra' && auth()->user()->is_verified)
+                            <nav aria-label="Menu Mitra" class="flex flex-wrap items-center gap-2 sm:gap-3 text-sm">
+                                <a
+                                    href="{{ route('mitra.dashboard') }}"
+                                    class="rounded-md px-2.5 py-1.5 font-medium {{ request()->routeIs('mitra.dashboard') ? 'bg-green-50 text-green-700' : 'text-gray-600 hover:text-green-700' }}"
+                                >
+                                    Dashboard
+                                </a>
+                                <a
+                                    href="{{ route('mitra.donations.index') }}"
+                                    class="rounded-md px-2.5 py-1.5 font-medium {{ request()->routeIs('mitra.donations.index') ? 'bg-green-50 text-green-700' : 'text-gray-600 hover:text-green-700' }}"
+                                >
+                                    Donasi Tersedia
+                                </a>
+                                <a
+                                    href="{{ route('mitra.claims.index') }}"
+                                    class="rounded-md px-2.5 py-1.5 font-medium {{ request()->routeIs('mitra.claims.index') ? 'bg-green-50 text-green-700' : 'text-gray-600 hover:text-green-700' }}"
+                                >
+                                    Riwayat Klaim
+                                </a>
+                            </nav>
                         @endif
 
                         <div class="min-w-0 text-left sm:text-right">
