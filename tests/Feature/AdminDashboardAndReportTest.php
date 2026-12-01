@@ -49,7 +49,7 @@ class AdminDashboardAndReportTest extends TestCase
         $response = $this->actingAs($admin)->get(route('admin.dashboard'));
 
         $response->assertOk()
-            ->assertSee('Dashboard Dampak Food Rescue MBG')
+            ->assertSee('Dashboard Dampak SisaGuna')
             ->assertSee('50 porsi')
             ->assertSee('25 porsi')
             ->assertSee('100.0%')

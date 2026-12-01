@@ -5,7 +5,66 @@
 @source '../**/*.blade.php';
 @source '../**/*.js';
 
+/*
+|--------------------------------------------------------------------------
+| Design System SisaGuna
+|--------------------------------------------------------------------------
+| - Font Stack    : System UI stack (tanpa font eksternal agar ringan lokal)
+| - Warna Utama   : Skala hijau (brand-50 s.d. brand-900) dengan kontras WCAG AA
+| - Warna Aksen   : Skala amber hangat (accent-50 s.d. accent-800)
+| - Warna Status  : tersedia, diklaim, selesai, ditolak, kedaluwarsa, daur_ulang
+| - Radius/Shadow : --radius-card, --radius-control, --shadow-card, --shadow-elevated
+|--------------------------------------------------------------------------
+*/
 @theme {
-    --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
-        'Segoe UI Symbol', 'Noto Color Emoji';
+    /* Font system stack */
+    --font-sans: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto,
+        'Helvetica Neue', Arial, 'Noto Sans', sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji';
+
+    /* Skala warna utama hijau */
+    --color-brand-50: #f0fdf4;
+    --color-brand-100: #dcfce7;
+    --color-brand-200: #bbf7d0;
+    --color-brand-600: #16a34a;
+    --color-brand-700: #15803d;
+    --color-brand-800: #166534;
+    --color-brand-900: #14532d;
+
+    /* Satu warna aksen (amber hangat) */
+    --color-accent-50: #fffbeb;
+    --color-accent-200: #fde68a;
+    --color-accent-600: #d97706;
+    --color-accent-700: #b45309;
+
+    /* Warna status donasi & klaim */
+    --color-status-tersedia-bg: #dcfce7;
+    --color-status-tersedia-text: #166534;
+    --color-status-diklaim-bg: #e0f2fe;
+    --color-status-diklaim-text: #075985;
+    --color-status-selesai-bg: #d1fae5;
+    --color-status-selesai-text: #065f46;
+    --color-status-ditolak-bg: #fee2e2;
+    --color-status-ditolak-text: #991b1b;
+    --color-status-kedaluwarsa-bg: #f3f4f6;
+    --color-status-kedaluwarsa-text: #374151;
+    --color-status-daur-ulang-bg: #fef3c7;
+    --color-status-daur-ulang-text: #92400e;
+
+    /* Radius dan bayangan konsisten */
+    --radius-card: 0.75rem;
+    --radius-control: 0.5rem;
+    --shadow-card: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+    --shadow-elevated: 0 4px 12px -2px rgb(0 0 0 / 0.08);
+}
+
+@layer base {
+    html {
+        font-family: var(--font-sans);
+    }
+
+    /* Indikator fokus terlihat jelas untuk aksesibilitas keyboard */
+    :where(a, button, input, select, textarea, [tabindex]):focus-visible {
+        outline: 2px solid var(--color-brand-700);
+        outline-offset: 2px;
+    }
 }

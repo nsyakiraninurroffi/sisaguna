@@ -21,7 +21,8 @@ class AuthAndRoleTest extends TestCase
         $response = $this->get(route('login'));
 
         $response->assertOk();
-        $response->assertSee('Masuk ke Akun');
+        $response->assertSee('Masuk ke SisaGuna');
+        $response->assertSee('Sisa MBG, jadi guna.');
     }
 
     /**
