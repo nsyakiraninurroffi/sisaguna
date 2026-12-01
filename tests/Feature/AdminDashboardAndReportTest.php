@@ -52,7 +52,7 @@ class AdminDashboardAndReportTest extends TestCase
             ->assertSee('Dashboard Dampak SisaGuna')
             ->assertSee('50 porsi')
             ->assertSee('25 porsi')
-            ->assertSee('100.0%')
+            ->assertSee('100,0%')
             ->assertSee('Tren Porsi 8 Minggu Terakhir')
             ->assertSee('Ekspor Laporan CSV');
     }

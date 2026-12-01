@@ -225,6 +225,10 @@
     </section>
 
     {{-- Gerbang Keamanan Pangan & Dua Jalur --}}
+    @php
+        $maxMenitBgn = (int) config('foodsafety.max_menit_sejak_matang');
+        $jamMaksBgn = intdiv($maxMenitBgn, 60);
+    @endphp
     <section id="keamanan-pangan" class="py-14 sm:py-16 bg-white">
         <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
             <div class="rounded-3xl border border-brand-200 bg-brand-50/70 p-6 sm:p-8 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
@@ -233,16 +237,16 @@
                         Gerbang Keamanan Pangan BGN
                     </span>
                     <h2 class="mt-3 text-2xl sm:text-3xl font-bold tracking-tight text-gray-900">
-                        Batas konsumsi 4 jam sejak makanan matang
+                        Batas konsumsi {{ $jamMaksBgn }} jam sejak makanan matang
                     </h2>
                     <p class="mt-2 text-sm sm:text-base text-gray-700 leading-relaxed">
-                        Mengacu ketentuan Badan Gizi Nasional (berlaku 10 Agustus 2026), makanan matang hanya boleh dikonsumsi maksimal <strong>4 jam (240 menit)</strong> sejak matang dan ompreng masih <strong>tersegel</strong>. Produk kemasan mengikuti tanggal kedaluwarsa yang masih tersegel.
+                        Mengacu ketentuan Badan Gizi Nasional (berlaku 10 Agustus 2026), makanan matang hanya boleh dikonsumsi maksimal <strong>{{ $jamMaksBgn }} jam ({{ $maxMenitBgn }} menit)</strong> sejak matang dan ompreng masih <strong>tersegel</strong>. Produk kemasan mengikuti tanggal kedaluwarsa yang masih tersegel.
                     </p>
                 </div>
 
                 <div class="grid grid-cols-2 gap-3 shrink-0">
                     <div class="rounded-2xl bg-white border border-brand-200 px-5 py-4 text-center">
-                        <p class="text-2xl sm:text-3xl font-bold text-brand-800">4 Jam</p>
+                        <p class="text-2xl sm:text-3xl font-bold text-brand-800">{{ $jamMaksBgn }} Jam</p>
                         <p class="text-xs font-medium text-gray-600 mt-1">Batas sejak matang</p>
                     </div>
                     <div class="rounded-2xl bg-white border border-brand-200 px-5 py-4 text-center">

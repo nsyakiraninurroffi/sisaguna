@@ -1,3 +1,5 @@
+@use('App\Support\Angka')
+
 @props([
     'donation',
     'foodSafetyService',
@@ -11,6 +13,7 @@
     $batasAmbil = $foodSafetyService->batasWaktuAmbil($donation);
     $sisaMenit = $foodSafetyService->sisaMenitAmbil($donation);
     $labelBatas = $donation->route === 'daur_ulang' ? 'Batas pengambilan' : 'Batas aman';
+    $waktuRelatif = $donation->created_at?->locale('id')->diffForHumans() ?? '-';
 
     $waktuMulai = match (true) {
         $donation->route === 'daur_ulang' => $donation->created_at ?? $batasAmbil->copy()->subHours((int) config('foodsafety.jendela_daur_ulang_jam', 24)),
@@ -31,11 +34,12 @@
         : ($sisaMenit < 90 ? 'bg-amber-500' : 'bg-brand-600');
 
     $jarakTampil = $distanceKm ?? $donation->distance_km ?? null;
+    $tampilkanIndikatorSisa = $donation->status === 'tersedia';
 @endphp
 
 <article
     data-countdown-wrapper
-    class="group sg-transition flex flex-col overflow-hidden rounded-[var(--radius-card)] border border-cream-200 bg-white shadow-[var(--shadow-card)] hover:shadow-[var(--shadow-elevated)] hover:border-cream-300"
+    class="group relative sg-transition flex flex-col overflow-hidden rounded-[var(--radius-card)] border border-cream-200 bg-white shadow-[var(--shadow-card)] hover:shadow-[var(--shadow-elevated)] hover:border-brand-300"
 >
     {{-- Media Foto Donasi / Ilustrasi Placeholder Hangat --}}
     <div class="relative aspect-video w-full overflow-hidden bg-cream-100 border-b border-cream-200">
@@ -73,7 +77,7 @@
                 <svg class="h-3 w-3 shrink-0" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
                     <path fill-rule="evenodd" d="m9.69 18.933.003.001C9.89 19.02 10 19 10 19s.11.02.308-.066l.002-.001.006-.003.018-.008a5.741 5.741 0 0 0 .281-.14c.186-.096.446-.24.757-.433.62-.384 1.445-.966 2.274-1.765C15.302 14.988 17 12.493 17 9A7 7 0 1 0 3 9c0 3.492 1.698 5.988 3.355 7.584a13.731 13.731 0 0 0 2.273 1.765 11.842 11.842 0 0 0 .976.544l.062.029.018.008.006.003ZM10 11.25a2.25 2.25 0 1 0 0-4.5 2.25 2.25 0 0 0 0 4.5Z" clip-rule="evenodd" />
                 </svg>
-                <span>{{ number_format((float) $jarakTampil, 2) }} km</span>
+                <span>{{ Angka::format($jarakTampil, 2) }} km</span>
             </span>
         @endif
     </div>
@@ -81,25 +85,22 @@
     {{-- Isi Informasi Kartu --}}
     <div class="flex flex-1 flex-col p-5 space-y-4">
         <div class="space-y-2.5">
-            <div class="flex flex-wrap items-center gap-2">
-                <x-status-badge :status="$donation->route" />
-                @if ($mode === 'pic')
-                    <x-status-badge :status="$donation->status" />
-                @endif
+            <div class="flex flex-wrap items-center justify-between gap-2">
+                <div class="flex flex-wrap items-center gap-2">
+                    <x-status-badge :status="$donation->route" />
+                    @if ($mode === 'pic')
+                        <x-status-badge :status="$donation->status" />
+                    @endif
+                </div>
+                <span class="text-xs text-gray-600">{{ $waktuRelatif }}</span>
             </div>
 
             <h2 class="text-base sm:text-lg font-bold text-gray-900 leading-snug">
-                @if ($mode === 'pic')
-                    <a href="{{ route('pic.donations.show', $donation) }}" class="hover:text-brand-700 sg-transition">
-                        {{ $donation->menu_name }}
-                    </a>
-                @else
-                    {{ $donation->menu_name }}
-                @endif
+                {{ $donation->menu_name }}
             </h2>
 
             <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs sm:text-sm text-gray-600">
-                <span class="font-bold text-gray-900">{{ $donation->portions }} porsi</span>
+                <span class="font-bold text-gray-900">{{ Angka::format($donation->portions) }} porsi</span>
                 <span aria-hidden="true">·</span>
                 @if ($mode === 'mitra')
                     <span class="truncate">{{ $donation->pic?->organization_name ?? $donation->pic?->name ?? '-' }}</span>
@@ -109,42 +110,54 @@
             </div>
         </div>
 
-        {{-- Indikator Waktu Progres Hijau -> Kuning -> Merah --}}
-        <div class="space-y-1.5 rounded-xl bg-cream-50 border border-cream-200 p-3">
-            <div class="flex items-center justify-between gap-2 text-xs">
-                <span class="font-medium text-gray-600">{{ $labelBatas }}</span>
-                <span
-                    class="font-bold js-countdown {{ $warnaTeksWaktu }}"
-                    data-deadline="{{ $batasAmbil->toIso8601String() }}"
-                    data-start="{{ $waktuMulai->toIso8601String() }}"
-                >
-                    {{ $sisaMenit > 0 ? $sisaMenit . ' menit' : 'Waktu habis' }}
-                </span>
+        {{-- Indikator Sisa Waktu (hijau, kuning, merah) khusus status tersedia --}}
+        @if ($tampilkanIndikatorSisa)
+            <div class="space-y-1.5 rounded-xl bg-cream-50 border border-cream-200 p-3">
+                <div class="flex items-center justify-between gap-2 text-xs">
+                    <span class="font-medium text-gray-600">{{ $labelBatas }}</span>
+                    <span
+                        class="font-bold js-countdown {{ $warnaTeksWaktu }}"
+                        data-deadline="{{ $batasAmbil->toIso8601String() }}"
+                        data-start="{{ $waktuMulai->toIso8601String() }}"
+                    >
+                        {{ $sisaMenit > 0 ? Angka::format($sisaMenit) . ' menit' : 'Waktu habis' }}
+                    </span>
+                </div>
+
+                <div class="h-2 w-full overflow-hidden rounded-full bg-cream-200">
+                    <div
+                        role="progressbar"
+                        aria-label="Sisa waktu pengambilan {{ $donation->menu_name }}"
+                        aria-valuemin="0"
+                        aria-valuemax="100"
+                        aria-valuenow="{{ $persenSisa }}"
+                        class="sg-transition h-full rounded-full js-progress-bar {{ $warnaBarWaktu }}"
+                        style="width: {{ $persenSisa }}%;"
+                    ></div>
+                </div>
+
+                <p class="text-[11px] text-gray-600">
+                    Hingga {{ $batasAmbil->format('d/m/Y H:i') }} WIB
+                </p>
             </div>
-
-            <div class="h-2 w-full overflow-hidden rounded-full bg-cream-200">
-                <div
-                    role="progressbar"
-                    aria-label="Sisa waktu pengambilan {{ $donation->menu_name }}"
-                    aria-valuemin="0"
-                    aria-valuemax="100"
-                    aria-valuenow="{{ $persenSisa }}"
-                    class="sg-transition h-full rounded-full js-progress-bar {{ $warnaBarWaktu }}"
-                    style="width: {{ $persenSisa }}%;"
-                ></div>
+        @else
+            <div class="rounded-xl bg-cream-50/70 border border-cream-200 px-3 py-2.5 text-xs text-gray-600">
+                <span>{{ $labelBatas }}: {{ $batasAmbil->format('d/m/Y H:i') }} WIB</span>
             </div>
+        @endif
 
-            <p class="text-[11px] text-gray-600">
-                Hingga {{ $batasAmbil->format('d/m/Y H:i') }} WIB
-            </p>
-        </div>
-
-        {{-- Satu Tombol Aksi Utama per Kartu --}}
+        {{-- Aksi Kartu --}}
         <div class="mt-auto pt-1">
             @if ($mode === 'pic')
-                <x-button variant="secondary" :href="route('pic.donations.show', $donation)" class="w-full">
-                    Lihat Detail
-                </x-button>
+                <a
+                    href="{{ route('pic.donations.show', $donation) }}"
+                    class="sg-transition inline-flex items-center justify-between w-full min-h-[44px] rounded-[var(--radius-control)] border border-cream-300 bg-white px-4 py-2.5 text-sm font-semibold text-brand-800 group-hover:bg-brand-50 group-hover:border-brand-300 after:absolute after:inset-0"
+                >
+                    <span>Lihat Detail</span>
+                    <svg class="h-4 w-4 shrink-0 sg-transition group-hover:translate-x-0.5" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+                        <path fill-rule="evenodd" d="M3 10a.75.75 0 0 1 .75-.75h10.638L10.23 5.29a.75.75 0 1 1 1.04-1.08l5.5 5.25a.75.75 0 0 1 0 1.08l-5.5 5.25a.75.75 0 1 1-1.04-1.08l4.158-3.96H3.75A.75.75 0 0 1 3 10Z" clip-rule="evenodd" />
+                    </svg>
+                </a>
             @else
                 <form method="POST" action="{{ route('mitra.donations.claim', $donation) }}">
                     @csrf

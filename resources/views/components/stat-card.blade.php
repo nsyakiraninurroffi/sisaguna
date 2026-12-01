@@ -4,18 +4,21 @@
     'subtitle' => null,
     'tone' => 'neutral',
     'icon' => null,
+    'badge' => null,
 ])
 
 @php
     $toneClasses = match ($tone) {
+        'emphasis' => 'border-2 border-brand-600 bg-brand-50 shadow-sm ring-2 ring-brand-600/10',
         'green' => 'border-brand-200 bg-white',
         'green-soft' => 'border-brand-200 bg-brand-50/75',
         'amber' => 'border-accent-200 bg-white',
-        'red' => 'border-red-200 bg-white',
+        'red' => 'border-red-300 bg-red-50/70',
         default => 'border-cream-200 bg-white',
     };
 
     $iconBgClasses = match ($tone) {
+        'emphasis' => 'bg-brand-700 text-white',
         'green', 'green-soft' => 'bg-brand-100 text-brand-700',
         'amber' => 'bg-accent-100 text-accent-700',
         'red' => 'bg-red-100 text-red-700',
@@ -23,14 +26,14 @@
     };
 
     $labelClasses = match ($tone) {
-        'green', 'green-soft' => 'text-brand-800',
+        'emphasis', 'green', 'green-soft' => 'text-brand-800',
         'amber' => 'text-accent-800',
         'red' => 'text-red-800',
         default => 'text-gray-700',
     };
 
     $valueClasses = match ($tone) {
-        'green-soft' => 'text-brand-900',
+        'emphasis', 'green-soft' => 'text-brand-900',
         'red' => 'text-red-800',
         default => 'text-gray-900',
     };
@@ -38,9 +41,16 @@
 
 <div {{ $attributes->class(['rounded-[var(--radius-card)] border p-5 shadow-[var(--shadow-card)] flex items-start justify-between gap-3', $toneClasses]) }}>
     <div class="min-w-0">
-        <p class="text-xs font-semibold uppercase tracking-wide {{ $labelClasses }}">
-            {{ $label }}
-        </p>
+        <div class="flex flex-wrap items-center gap-2">
+            <p class="text-xs font-semibold uppercase tracking-wide {{ $labelClasses }}">
+                {{ $label }}
+            </p>
+            @if ($badge)
+                <span class="inline-flex items-center rounded-full bg-brand-700 px-2 py-0.5 text-[10px] font-bold text-white">
+                    {{ $badge }}
+                </span>
+            @endif
+        </div>
         <p class="mt-2 text-2xl font-bold tracking-tight {{ $valueClasses }}">
             {{ $value }}
         </p>

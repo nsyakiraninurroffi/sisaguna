@@ -14,8 +14,7 @@
             subtitle="Isi data singkat ompreng atau kemasan untuk menentukan jalur penyaluran secara otomatis."
             :breadcrumbs="[
                 ['label' => 'Dashboard', 'url' => route('pic.dashboard')],
-                ['label' => 'Donasi Saya', 'url' => route('pic.donations.index')],
-                ['label' => 'Catat Sisa MBG'],
+                ['label' => 'Daftar Donasi', 'url' => route('pic.donations.index')],
             ]"
         />
 

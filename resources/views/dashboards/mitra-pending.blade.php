@@ -30,8 +30,8 @@
                     <dd class="mt-1 font-bold text-gray-900">{{ $user->name }}</dd>
                 </div>
                 <div>
-                    <dt class="text-gray-600">Role</dt>
-                    <dd class="mt-1 font-bold text-gray-900">{{ $user->role }}</dd>
+                    <dt class="text-gray-600">Peran Akun</dt>
+                    <dd class="mt-1 font-bold text-gray-900">{{ $user->role_label }}</dd>
                 </div>
             </dl>
         </x-card>

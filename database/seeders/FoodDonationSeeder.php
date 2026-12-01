@@ -73,7 +73,7 @@ class FoodDonationSeeder extends Seeder
 
         // Donasi tersedia jalur distribusi
         $donationService->buat($pic, [
-            'menu_name' => 'Nasi Ayam Goreng & Tumis Buncis',
+            'menu_name' => 'Nasi Ayam Goreng dan Tumis Buncis',
             'portions' => 40,
             'item_type' => 'makanan_matang',
             'food_condition' => 'tersegel',
@@ -83,7 +83,7 @@ class FoodDonationSeeder extends Seeder
         ]);
 
         $donationService->buat($pic, [
-            'menu_name' => 'Nasi Telur Balado & Sayur Sop',
+            'menu_name' => 'Nasi Telur Balado dan Sayur Sop',
             'portions' => 25,
             'item_type' => 'makanan_matang',
             'food_condition' => 'tersegel',
@@ -93,7 +93,7 @@ class FoodDonationSeeder extends Seeder
         ]);
 
         $donationService->buat($pic, [
-            'menu_name' => 'Susu UHT Kotak 200ml',
+            'menu_name' => 'Susu UHT Kotak dan Biskuit Gandum',
             'portions' => 60,
             'item_type' => 'kemasan',
             'food_condition' => 'tersegel',
@@ -104,7 +104,7 @@ class FoodDonationSeeder extends Seeder
 
         // Donasi tersedia jalur daur ulang (kondisi dibuka/disajikan, masih dalam jendela 24 jam)
         $donationService->buat($pic, [
-            'menu_name' => 'Nasi Ikan Fillet & Capcay',
+            'menu_name' => 'Nasi Ikan Kembung Goreng dan Capcay',
             'portions' => 20,
             'item_type' => 'makanan_matang',
             'food_condition' => 'dibuka',
@@ -114,7 +114,7 @@ class FoodDonationSeeder extends Seeder
         ]);
 
         $donationService->buat($pic, [
-            'menu_name' => 'Nasi Semur Daging & Oseng Tempe',
+            'menu_name' => 'Nasi Semur Daging dan Oseng Tempe',
             'portions' => 30,
             'item_type' => 'makanan_matang',
             'food_condition' => 'disajikan',
@@ -125,7 +125,7 @@ class FoodDonationSeeder extends Seeder
 
         // Donasi yang sudah melewati batas 4 jam sejak matang
         $donationService->buat($pic, [
-            'menu_name' => 'Nasi Sayur Lodeh & Tahu',
+            'menu_name' => 'Nasi Sayur Lodeh dan Tahu Bacem',
             'portions' => 15,
             'item_type' => 'makanan_matang',
             'food_condition' => 'tersegel',
@@ -136,7 +136,7 @@ class FoodDonationSeeder extends Seeder
 
         // Donasi yang sudah diklaim (status klaim: menunggu)
         $donasiDiklaim = $donationService->buat($pic, [
-            'menu_name' => 'Nasi Rendang & Daun Singkong',
+            'menu_name' => 'Nasi Rendang dan Sayur Daun Singkong',
             'portions' => 35,
             'item_type' => 'makanan_matang',
             'food_condition' => 'tersegel',
@@ -148,7 +148,7 @@ class FoodDonationSeeder extends Seeder
 
         // Donasi distribusi yang sudah selesai serah terima
         $donasiSelesaiDistribusi = $donationService->buat($pic, [
-            'menu_name' => 'Paket Buah Pisang & Roti Susu',
+            'menu_name' => 'Paket Roti Gandum dan Buah Pisang',
             'portions' => 50,
             'item_type' => 'kemasan',
             'food_condition' => 'tersegel',
@@ -161,7 +161,7 @@ class FoodDonationSeeder extends Seeder
 
         // Donasi daur ulang yang sudah selesai serah terima
         $donasiSelesaiDaurUlang = $donationService->buat($pic, [
-            'menu_name' => 'Nasi Opor Ayam (Sisa Pagi)',
+            'menu_name' => 'Nasi Opor Ayam dan Labu Siam',
             'portions' => 18,
             'item_type' => 'makanan_matang',
             'food_condition' => 'disajikan',
@@ -193,15 +193,22 @@ class FoodDonationSeeder extends Seeder
         $jarakDaurUlang = $this->hitungJarak($haversine, $pic, $mitraDaurUlang);
 
         $daftarMenu = [
-            'Nasi Ayam Bakar & Lalapan',
-            'Nasi Ikan Kembung Balado & Sayur Asem',
-            'Nasi Telur Dadar Padang & Tumis Kangkung',
-            'Nasi Daging Teriyaki & Brokoli',
-            'Nasi Soto Ayam Kampung & Perkedel',
-            'Nasi Goreng Kampung & Telur Ceplok',
-            'Nasi Pepes Ikan & Urap Sayur',
-            'Susu UHT Kotak 200ml & Biskuit Gandum',
-            'Paket Roti Tawar & Buah Jeruk',
+            'Nasi Ayam Bakar dan Lalapan',
+            'Nasi Ikan Kembung Balado dan Sayur Asem',
+            'Nasi Telur Dadar dan Tumis Kangkung',
+            'Nasi Daging Teriyaki dan Tumis Brokoli',
+            'Nasi Soto Ayam dan Perkedel Kentang',
+            'Nasi Goreng Kampung dan Telur Ceplok',
+            'Nasi Pepes Ikan dan Urap Sayur',
+            'Nasi Ayam Kecap dan Tumis Taoge',
+            'Nasi Rolade Daging dan Sup Wortel',
+            'Nasi Ikan Tongkol Suwir dan Sayur Bayam',
+            'Nasi Empal Daging dan Sayur Bening',
+            'Nasi Ayam Semur dan Cah Sawi Hijau',
+            'Susu UHT Kotak dan Biskuit Gandum',
+            'Paket Roti Isi Cokelat dan Buah Jeruk',
+            'Susu Steril Kaleng dan Kue Bolu Kukus',
+            'Paket Sari Kacang Hijau dan Roti Tawar',
         ];
 
         $donationRows = [];
@@ -226,7 +233,8 @@ class FoodDonationSeeder extends Seeder
             }
 
             $skenario = $i % 10;
-            $isKemasan = ($i % 9) >= 7;
+            $menuIndex = $i % count($daftarMenu);
+            $isKemasan = $menuIndex >= 12;
 
             if ($skenario <= 5) {
                 // 60% jalur distribusi: mayoritas selesai, sebagian kecil kedaluwarsa
@@ -257,7 +265,7 @@ class FoodDonationSeeder extends Seeder
             $itemType = $isKemasan ? 'kemasan' : 'makanan_matang';
             $safeUntil = $foodSafety->hitungBatasAman($itemType, $cookedAt, $expiryDate);
             $portions = 15 + (($i * 7) % 45);
-            $menuName = $daftarMenu[$i % count($daftarMenu)];
+            $menuName = $daftarMenu[$menuIndex];
 
             $donationRows[] = [
                 'pic_id' => $pic->id,

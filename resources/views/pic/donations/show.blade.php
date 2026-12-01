@@ -1,3 +1,4 @@
+@use('App\Support\Angka')
 @extends('layouts.app')
 
 @section('title', 'Detail Donasi')
@@ -33,11 +34,10 @@
     <div class="mx-auto w-full max-w-3xl space-y-6">
         <x-page-header
             :title="$donation->menu_name"
-            :subtitle="'Rincian keamanan pangan, status penyaluran, dan riwayat aktivitas donasi.'"
+            :subtitle="'Dicatat ' . ($donation->created_at?->locale('id')->diffForHumans() ?? '-') . ' · Rincian keamanan pangan, status penyaluran, dan riwayat aktivitas.'"
             :breadcrumbs="[
                 ['label' => 'Dashboard', 'url' => route('pic.dashboard')],
-                ['label' => 'Donasi Saya', 'url' => route('pic.donations.index')],
-                ['label' => 'Detail Donasi'],
+                ['label' => 'Daftar Donasi', 'url' => route('pic.donations.index')],
             ]"
         >
             <x-slot:actions>
@@ -85,7 +85,7 @@
                         data-start="{{ $waktuMulai->toIso8601String() }}"
                         class="font-bold js-countdown {{ $warnaSisa }}"
                     >
-                        {{ $sisaMenit > 0 ? $sisaMenit . ' menit' : 'Waktu habis' }}
+                        {{ $sisaMenit > 0 ? Angka::format($sisaMenit) . ' menit' : 'Waktu habis' }}
                     </span>
                 </div>
                 <div class="h-2.5 w-full overflow-hidden rounded-full bg-cream-200">
@@ -104,7 +104,7 @@
             <dl class="mt-6 grid grid-cols-1 sm:grid-cols-2 gap-4 border-t border-cream-200 pt-6 text-sm">
                 <div>
                     <dt class="text-gray-600">Jumlah Porsi</dt>
-                    <dd class="mt-1 font-bold text-gray-900">{{ $donation->portions }} porsi</dd>
+                    <dd class="mt-1 font-bold text-gray-900">@angka($donation->portions) porsi</dd>
                 </div>
                 <div>
                     <dt class="text-gray-600">Kondisi Makanan</dt>

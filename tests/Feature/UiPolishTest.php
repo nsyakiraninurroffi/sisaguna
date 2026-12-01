@@ -57,14 +57,17 @@ class UiPolishTest extends TestCase
             'safe_until' => now()->addHours(2),
         ]);
 
-        // Dashboard admin: panel perlu tindakan (mitra belum verifikasi) + grafik mingguan + bottom nav
+        // Dashboard admin: panel perlu tindakan, kartu info BGN di sidebar, tanpa teks mentah "Role:" atau breadcrumb berulang
         $this->actingAs($admin)
             ->get(route('admin.dashboard'))
             ->assertOk()
             ->assertSee('id="mobile-bottom-nav"', false)
             ->assertSee('aria-current="page"', false)
+            ->assertSee('Aturan 4 jam BGN')
             ->assertSee('Perlu Tindakan:')
-            ->assertSee('Panti Harapan Baru');
+            ->assertSee('Panti Harapan Baru')
+            ->assertDontSee('Role:')
+            ->assertDontSee('aria-label="Breadcrumb"', false);
 
         // Halaman kelola mitra admin: tombol cabut verifikasi berkonfirmasi + submit guard
         $this->actingAs($admin)
@@ -74,11 +77,45 @@ class UiPolishTest extends TestCase
             ->assertSee('data-confirm=', false)
             ->assertSee('data-submit-button', false);
 
-        // Dashboard & form input PIC: tombol utama Catat sisa MBG, tombol cepat jam matang, stepper porsi, live preview
+        // Dashboard & daftar donasi PIC: tiap baris punya tautan langsung ke detail, waktu relatif, dan tanpa "Role:"
         $this->actingAs($pic)
             ->get(route('pic.dashboard'))
             ->assertOk()
-            ->assertSee('Catat sisa MBG');
+            ->assertSee('Catat sisa MBG')
+            ->assertSee('PIC Sekolah')
+            ->assertSee('href="'.route('pic.donations.show', $donasi).'"', false)
+            ->assertSee('lalu')
+            ->assertSee('js-countdown', false)
+            ->assertDontSee('Role:')
+            ->assertDontSee('aria-label="Breadcrumb"', false);
+
+        $this->actingAs($pic)
+            ->get(route('pic.donations.index'))
+            ->assertOk()
+            ->assertSee('href="'.route('pic.donations.show', $donasi).'"', false)
+            ->assertSee('lalu')
+            ->assertSee('js-progress-bar', false);
+
+        // Donasi tersedia dengan sisa waktu < 30 menit menampilkan peringatan terpisah di atas daftar
+        FoodDonation::factory()->create([
+            'pic_id' => $pic->id,
+            'menu_name' => 'Menu Hampir Habis',
+            'status' => 'tersedia',
+            'route' => 'distribusi',
+            'safe_until' => now()->addMinutes(15),
+        ]);
+
+        $this->actingAs($pic)
+            ->get(route('pic.dashboard'))
+            ->assertOk()
+            ->assertSee('Perlu tindakan segera')
+            ->assertSee('Menu Hampir Habis');
+
+        $this->actingAs($pic)
+            ->get(route('pic.donations.index'))
+            ->assertOk()
+            ->assertSee('Perlu tindakan segera')
+            ->assertSee('Menu Hampir Habis');
 
         $this->actingAs($pic)
             ->get(route('pic.donations.create'))

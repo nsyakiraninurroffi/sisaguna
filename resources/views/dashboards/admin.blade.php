@@ -1,3 +1,4 @@
+@use('App\Support\Angka')
 @extends('layouts.app')
 
 @section('title', 'Dashboard Admin')
@@ -20,8 +21,7 @@
     <div class="space-y-6">
         <x-page-header
             :title="'Dashboard Dampak ' . config('app.name', 'SisaGuna')"
-            :subtitle="'Selamat datang, ' . $user->name . ' (Role: ' . $user->role . '). Pantau dampak penyelamatan pangan dan verifikasi mitra.'"
-            :breadcrumbs="[['label' => 'Dashboard Admin']]"
+            :subtitle="'Selamat datang, ' . $user->name . ' · ' . $user->role_label . '. Pantau dampak penyelamatan pangan dan verifikasi mitra.'"
         >
             <x-slot:actions>
                 <x-button variant="primary" :href="route('admin.mitra.index')">
@@ -45,7 +45,7 @@
                         </span>
                         <div>
                             <h2 class="text-base font-bold text-gray-900">
-                                Perlu Tindakan: {{ $unverifiedMitras->count() }} Mitra Menunggu Verifikasi
+                                Perlu Tindakan: @angka($unverifiedMitras->count()) Mitra Menunggu Verifikasi
                             </h2>
                             <p class="text-xs text-gray-700">
                                 Mitra belum terverifikasi tidak dapat mengklaim donasi sebelum disetujui admin.
@@ -66,7 +66,7 @@
                                     {{ $mitraPending->organization_name ?: $mitraPending->name }}
                                 </p>
                                 <p class="truncate text-xs text-gray-600">
-                                    {{ $mitraPending->name }} · Tipe: {{ $mitraPending->mitra_type === 'daur_ulang' ? 'Daur Ulang' : 'Distribusi' }}
+                                    {{ $mitraPending->name }} · {{ $mitraPending->role_label }}
                                 </p>
                             </div>
 
@@ -86,32 +86,32 @@
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
             <x-stat-card
                 label="Porsi Tersalurkan"
-                :value="number_format($impact['total_porsi_tersalurkan']) . ' porsi'"
-                :subtitle="'Estimasi ' . number_format($impact['estimasi_kg_tersalurkan'], 1) . ' kg · ' . number_format($pctDistribusi, 1) . '% dari total'"
+                :value="Angka::format($impact['total_porsi_tersalurkan']) . ' porsi'"
+                :subtitle="'Estimasi ' . Angka::format($impact['estimasi_kg_tersalurkan'], 1) . ' kg · ' . Angka::format($pctDistribusi, 1) . '% dari total'"
                 tone="green"
                 icon="check"
             />
 
             <x-stat-card
                 label="Porsi Didaur Ulang"
-                :value="number_format($impact['total_porsi_didaur_ulang']) . ' porsi'"
-                :subtitle="'Estimasi ' . number_format($impact['estimasi_kg_didaur_ulang'], 1) . ' kg · ' . number_format($pctDaurUlang, 1) . '% dari total'"
+                :value="Angka::format($impact['total_porsi_didaur_ulang']) . ' porsi'"
+                :subtitle="'Estimasi ' . Angka::format($impact['estimasi_kg_didaur_ulang'], 1) . ' kg · ' . Angka::format($pctDaurUlang, 1) . '% dari total'"
                 tone="amber"
                 icon="recycle"
             />
 
             <x-stat-card
                 label="Porsi Kedaluwarsa"
-                :value="number_format($impact['total_porsi_kedaluwarsa']) . ' porsi'"
-                :subtitle="'Estimasi ' . number_format($impact['estimasi_kg_kedaluwarsa'], 1) . ' kg · ' . number_format($pctKedaluwarsa, 1) . '% dari total'"
+                :value="Angka::format($impact['total_porsi_kedaluwarsa']) . ' porsi'"
+                :subtitle="'Estimasi ' . Angka::format($impact['estimasi_kg_kedaluwarsa'], 1) . ' kg · ' . Angka::format($pctKedaluwarsa, 1) . '% dari total'"
                 tone="neutral"
                 icon="clock"
             />
 
             <x-stat-card
                 label="Tingkat Penyelamatan"
-                :value="number_format($impact['tingkat_penyelamatan'], 1) . '%'"
-                :subtitle="number_format($impact['total_porsi_selesai']) . ' dari ' . number_format($impact['total_porsi']) . ' porsi (' . number_format($impact['total_donasi']) . ' donasi)'"
+                :value="Angka::format($impact['tingkat_penyelamatan'], 1) . '%'"
+                :subtitle="Angka::format($impact['total_porsi_selesai']) . ' dari ' . Angka::format($impact['total_porsi']) . ' porsi (' . Angka::format($impact['total_donasi']) . ' donasi)'"
                 tone="green-soft"
                 icon="heart"
             />
@@ -125,7 +125,7 @@
                         Tren Porsi 8 Minggu Terakhir
                     </h2>
                     <p class="text-xs text-gray-600 mt-0.5">
-                        Perbandingan porsi tersalurkan, didaur ulang, dan kedaluwarsa per minggu (asumsi {{ number_format($impact['berat_kg_per_porsi'], 1) }} kg/porsi).
+                        Perbandingan porsi tersalurkan, didaur ulang, dan kedaluwarsa per minggu (asumsi @angka($impact['berat_kg_per_porsi'], 1) kg/porsi).
                     </p>
                 </div>
 
@@ -149,8 +149,8 @@
                 <div class="min-w-[560px] flex gap-3 pt-2 border-t border-cream-200">
                     {{-- Sumbu Y --}}
                     <div class="flex flex-col justify-between h-44 py-2 text-[11px] font-medium text-gray-500 text-right w-10 shrink-0" aria-hidden="true">
-                        <span>{{ number_format($maxPorsi) }}</span>
-                        <span>{{ number_format($midPorsi) }}</span>
+                        <span>@angka($maxPorsi)</span>
+                        <span>@angka($midPorsi)</span>
                         <span>0</span>
                     </div>
 
@@ -166,31 +166,31 @@
                             <div class="flex flex-col items-center">
                                 <div
                                     class="relative w-full h-44 flex items-end justify-center gap-1 rounded-xl bg-cream-50 px-1.5 py-2 border border-cream-200"
-                                    title="Minggu {{ $minggu['rentang'] }}: {{ $minggu['tersalurkan'] }} tersalurkan, {{ $minggu['didaur_ulang'] }} daur ulang, {{ $minggu['kedaluwarsa'] }} kedaluwarsa"
+                                    title="Minggu {{ $minggu['rentang'] }}: {{ Angka::format($minggu['tersalurkan']) }} tersalurkan, {{ Angka::format($minggu['didaur_ulang']) }} daur ulang, {{ Angka::format($minggu['kedaluwarsa']) }} kedaluwarsa"
                                 >
                                     <span class="pointer-events-none absolute inset-x-2 top-1/2 border-t border-dashed border-cream-300/70" aria-hidden="true"></span>
                                     <div
                                         class="relative z-10 w-3 rounded-t-md bg-brand-700 sg-transition hover:opacity-85"
                                         style="height: {{ $hTersalurkan }}%;"
-                                        title="Tersalurkan ({{ $minggu['rentang'] }}): {{ $minggu['tersalurkan'] }} porsi"
-                                        aria-label="Minggu {{ $minggu['label'] }} Tersalurkan {{ $minggu['tersalurkan'] }} porsi"
+                                        title="Tersalurkan ({{ $minggu['rentang'] }}): {{ Angka::format($minggu['tersalurkan']) }} porsi"
+                                        aria-label="Minggu {{ $minggu['label'] }} Tersalurkan {{ Angka::format($minggu['tersalurkan']) }} porsi"
                                     ></div>
                                     <div
                                         class="relative z-10 w-3 rounded-t-md bg-accent-500 sg-transition hover:opacity-85"
                                         style="height: {{ $hDaurUlang }}%;"
-                                        title="Didaur ulang ({{ $minggu['rentang'] }}): {{ $minggu['didaur_ulang'] }} porsi"
-                                        aria-label="Minggu {{ $minggu['label'] }} Didaur ulang {{ $minggu['didaur_ulang'] }} porsi"
+                                        title="Didaur ulang ({{ $minggu['rentang'] }}): {{ Angka::format($minggu['didaur_ulang']) }} porsi"
+                                        aria-label="Minggu {{ $minggu['label'] }} Didaur ulang {{ Angka::format($minggu['didaur_ulang']) }} porsi"
                                     ></div>
                                     <div
                                         class="relative z-10 w-3 rounded-t-md bg-stone-400 sg-transition hover:opacity-85"
                                         style="height: {{ $hKedaluwarsa }}%;"
-                                        title="Kedaluwarsa ({{ $minggu['rentang'] }}): {{ $minggu['kedaluwarsa'] }} porsi"
-                                        aria-label="Minggu {{ $minggu['label'] }} Kedaluwarsa {{ $minggu['kedaluwarsa'] }} porsi"
+                                        title="Kedaluwarsa ({{ $minggu['rentang'] }}): {{ Angka::format($minggu['kedaluwarsa']) }} porsi"
+                                        aria-label="Minggu {{ $minggu['label'] }} Kedaluwarsa {{ Angka::format($minggu['kedaluwarsa']) }} porsi"
                                     ></div>
                                 </div>
                                 <p class="mt-2 text-xs font-bold text-gray-800">{{ $minggu['label'] }}</p>
                                 <p class="text-[11px] text-gray-600">
-                                    {{ $minggu['tersalurkan'] }}/{{ $minggu['didaur_ulang'] }}/{{ $minggu['kedaluwarsa'] }}
+                                    @angka($minggu['tersalurkan'])/@angka($minggu['didaur_ulang'])/@angka($minggu['kedaluwarsa'])
                                 </p>
                             </div>
                         @endforeach
@@ -201,12 +201,19 @@
 
         {{-- Ekspor Laporan CSV --}}
         <x-card padding="p-5 sm:p-6">
-            <h2 class="text-base sm:text-lg font-bold text-gray-900">
-                Ekspor Laporan CSV
-            </h2>
-            <p class="mt-1 text-sm text-gray-600">
-                Unduh seluruh riwayat donasi beserta mitra dan jarak dalam format CSV (UTF-8 untuk Excel).
-            </p>
+            <div class="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                    <h2 class="text-base sm:text-lg font-bold text-gray-900">
+                        Ekspor Laporan CSV
+                    </h2>
+                    <p class="mt-1 text-sm text-gray-600">
+                        Unduh seluruh riwayat donasi beserta mitra dan jarak dalam format CSV (UTF-8 untuk Excel).
+                    </p>
+                </div>
+                <span class="rounded-full bg-cream-100 border border-cream-300 px-3 py-1 text-xs font-semibold text-gray-700">
+                    Total siap ekspor: @angka($impact['total_donasi']) donasi (@angka($impact['total_porsi']) porsi)
+                </span>
+            </div>
 
             @if ($errors->any())
                 <x-alert type="error" class="mt-4">

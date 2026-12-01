@@ -1,13 +1,21 @@
+@use('App\Support\Angka')
 @extends('layouts.app')
 
 @section('title', 'Dashboard Mitra')
 
 @section('content')
+    @php
+        $donasiMendesak = $nearestDonations->getCollection()
+            ->where('status', 'tersedia')
+            ->filter(fn ($donation): bool => $foodSafetyService->sisaMenitAmbil($donation) < 30)
+            ->values();
+        $jumlahMenunggu = (int) ($summary['menunggu'] ?? 0);
+    @endphp
+
     <div class="space-y-6">
         <x-page-header
             title="Dashboard Mitra"
-            :subtitle="'Selamat datang, ' . $user->name . ' (Role: ' . $user->role . ' · Tipe: ' . ($user->mitra_type === 'daur_ulang' ? 'Daur Ulang' : 'Distribusi') . ').'"
-            :breadcrumbs="[['label' => 'Dashboard Mitra']]"
+            :subtitle="'Selamat datang, ' . $user->name . ' · ' . $user->role_label . '.'"
         >
             <x-slot:actions>
                 <x-button variant="primary" :href="route('mitra.donations.index')">
@@ -18,6 +26,14 @@
                 </x-button>
             </x-slot:actions>
         </x-page-header>
+
+        {{-- Peringatan Terpisah Jika Ada Donasi Tersedia dengan Sisa Waktu di Bawah 30 Menit --}}
+        @if ($donasiMendesak->isNotEmpty())
+            <x-alert type="error" title="Segera klaim: Donasi hampir melewati batas waktu">
+                Ada @angka($donasiMendesak->count()) donasi tersedia di dekat Anda dengan sisa waktu di bawah 30 menit:
+                {{ $donasiMendesak->pluck('menu_name')->join(', ') }}.
+            </x-alert>
+        @endif
 
         {{-- Bagian 1: Donasi Terdekat di Paling Atas --}}
         <section aria-labelledby="heading-donasi-terdekat" class="space-y-4">
@@ -83,20 +99,21 @@
                         <x-card padding="p-5" hover>
                             <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
                                 <div class="min-w-0 space-y-1.5">
-                                    <div class="flex items-center gap-2">
+                                    <div class="flex flex-wrap items-center gap-2">
                                         <x-status-badge status="menunggu" label="Menunggu Jemput" />
                                         @if ($claim->distance_km !== null)
                                             <span class="text-xs font-semibold text-gray-700">
-                                                {{ number_format((float) $claim->distance_km, 2) }} km
+                                                {{ Angka::format($claim->distance_km, 2) }} km
                                             </span>
                                         @endif
+                                        <span class="text-xs text-gray-500">· {{ $claim->claimed_at->locale('id')->diffForHumans() }}</span>
                                     </div>
                                     <p class="text-base font-bold text-gray-900">
                                         {{ $donation?->menu_name ?? 'Donasi #' . $claim->food_donation_id }}
                                     </p>
                                     <p class="text-xs text-gray-600">
                                         @if ($donation)
-                                            {{ $donation->portions }} porsi · {{ $donation->pic?->organization_name ?? $donation->pic?->name ?? '-' }}
+                                            @angka($donation->portions) porsi · {{ $donation->pic?->organization_name ?? $donation->pic?->name ?? '-' }}
                                         @endif
                                     </p>
                                 </div>
@@ -116,9 +133,14 @@
 
         {{-- Bagian 3: Ringkasan Total Klaim --}}
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-            <x-stat-card label="Klaim Selesai" :value="$summary['selesai'] ?? 0" tone="green" icon="check" />
-            <x-stat-card label="Klaim Menunggu" :value="$summary['menunggu'] ?? 0" tone="amber" icon="clock" />
-            <x-stat-card label="Klaim Ditolak" :value="$summary['ditolak'] ?? 0" tone="red" icon="x" />
+            <x-stat-card label="Klaim Selesai" :value="Angka::format($summary['selesai'] ?? 0)" tone="green" icon="check" />
+            <x-stat-card
+                label="Klaim Menunggu"
+                :value="Angka::format($jumlahMenunggu)"
+                :tone="$jumlahMenunggu > 0 ? 'amber' : 'neutral'"
+                icon="clock"
+            />
+            <x-stat-card label="Klaim Ditolak" :value="Angka::format($summary['ditolak'] ?? 0)" tone="neutral" icon="x" />
         </div>
     </div>
 @endsection

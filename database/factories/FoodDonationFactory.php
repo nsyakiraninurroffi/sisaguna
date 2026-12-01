@@ -23,10 +23,10 @@ class FoodDonationFactory extends Factory
         return [
             'pic_id' => User::factory()->pic(),
             'menu_name' => fake()->randomElement([
-                'Nasi Ayam Goreng & Tumis Buncis',
-                'Nasi Telur Balado & Sayur Sop',
-                'Nasi Ikan Fillet & Capcay',
-                'Nasi Semur Daging & Oseng Tempe',
+                'Nasi Ayam Goreng dan Tumis Buncis',
+                'Nasi Telur Balado dan Sayur Sop',
+                'Nasi Ikan Kembung Goreng dan Capcay',
+                'Nasi Semur Daging dan Oseng Tempe',
             ]),
             'portions' => fake()->numberBetween(10, 50),
             'item_type' => 'makanan_matang',

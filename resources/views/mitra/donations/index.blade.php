@@ -1,14 +1,21 @@
+@use('App\Support\Angka')
 @extends('layouts.app')
 
 @section('title', 'Donasi Tersedia')
 
 @section('content')
+    @php
+        $donasiMendesak = $donations->getCollection()
+            ->where('status', 'tersedia')
+            ->filter(fn ($donation): bool => $foodSafetyService->sisaMenitAmbil($donation) < 30)
+            ->values();
+    @endphp
+
     <x-page-header
         title="Donasi Tersedia"
         :subtitle="'Menampilkan donasi jalur ' . (auth()->user()->mitra_type === 'daur_ulang' ? 'daur ulang' : 'distribusi') . ' yang masih dalam batas pengambilan, diurutkan terdekat dari lokasi Anda.'"
         :breadcrumbs="[
             ['label' => 'Dashboard', 'url' => route('mitra.dashboard')],
-            ['label' => 'Donasi Tersedia'],
         ]"
     >
         <x-slot:actions>
@@ -17,6 +24,13 @@
             </x-button>
         </x-slot:actions>
     </x-page-header>
+
+    @if ($donasiMendesak->isNotEmpty())
+        <x-alert type="error" title="Segera klaim: Donasi hampir melewati batas waktu" class="mb-5">
+            Ada @angka($donasiMendesak->count()) donasi tersedia dengan sisa waktu di bawah 30 menit:
+            {{ $donasiMendesak->pluck('menu_name')->join(', ') }}.
+        </x-alert>
+    @endif
 
     @if ($errors->any())
         <x-alert type="error" title="Permintaan klaim belum dapat diproses" class="mb-5">

@@ -8,7 +8,6 @@
         subtitle="Verifikasi atau cabut verifikasi akun mitra penyalur dan daur ulang agar penyaluran tetap aman."
         :breadcrumbs="[
             ['label' => 'Dashboard', 'url' => route('admin.dashboard')],
-            ['label' => 'Kelola Mitra'],
         ]"
     >
         <x-slot:actions>

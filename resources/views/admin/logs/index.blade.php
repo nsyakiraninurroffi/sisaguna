@@ -8,7 +8,6 @@
         subtitle="Catatan seluruh perubahan status donasi, verifikasi mitra, dan aksi otomatis sistem."
         :breadcrumbs="[
             ['label' => 'Dashboard', 'url' => route('admin.dashboard')],
-            ['label' => 'Log Aktivitas'],
         ]"
     >
         <x-slot:actions>

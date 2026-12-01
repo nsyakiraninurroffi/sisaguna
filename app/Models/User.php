@@ -4,6 +4,7 @@ namespace App\Models;
 
 // use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Database\Factories\UserFactory;
+use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
@@ -55,6 +56,25 @@ class User extends Authenticatable
             'longitude' => 'float',
             'is_verified' => 'boolean',
         ];
+    }
+
+    /**
+     * Label peran pengguna dalam bahasa Indonesia yang ramah dibaca di antarmuka.
+     *
+     * @return Attribute<string, never>
+     */
+    protected function roleLabel(): Attribute
+    {
+        return Attribute::get(function (): string {
+            return match ($this->role) {
+                'admin' => 'Admin',
+                'pic' => 'PIC Sekolah',
+                'mitra' => $this->mitra_type === 'daur_ulang'
+                    ? 'Mitra Daur Ulang'
+                    : 'Mitra Distribusi',
+                default => ucfirst((string) $this->role),
+            };
+        });
     }
 
     /**

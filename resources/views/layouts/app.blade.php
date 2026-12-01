@@ -201,6 +201,19 @@
             </nav>
 
             <div class="border-t border-cream-200 p-4 space-y-3 bg-cream-50/70">
+                @php
+                    $maxMenitBgn = (int) config('foodsafety.max_menit_sejak_matang');
+                    $jamMaksBgn = intdiv($maxMenitBgn, 60);
+                    $kondisiBgn = implode(', ', (array) config('foodsafety.kondisi_boleh_distribusi'));
+                @endphp
+
+                <div class="rounded-2xl border border-brand-200 bg-brand-50/80 p-3 text-xs">
+                    <p class="font-bold text-brand-900">Aturan {{ $jamMaksBgn }} jam BGN</p>
+                    <p class="mt-1 text-gray-700 leading-relaxed">
+                        Batas konsumsi maksimal {{ $jamMaksBgn }} jam (@angka($maxMenitBgn) menit) sejak matang dalam kondisi {{ $kondisiBgn }}.
+                    </p>
+                </div>
+
                 <div class="flex items-center gap-3 min-w-0">
                     <span class="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-brand-100 text-sm font-bold text-brand-800" aria-hidden="true">
                         {{ strtoupper(mb_substr(auth()->user()->name, 0, 1)) }}
@@ -209,11 +222,8 @@
                         <p class="truncate text-sm font-semibold text-gray-900">
                             {{ auth()->user()->name }}
                         </p>
-                        <p class="truncate text-xs font-semibold uppercase tracking-wide text-brand-700">
-                            {{ auth()->user()->role }}
-                            @if (auth()->user()->role === 'mitra' && auth()->user()->mitra_type)
-                                · {{ auth()->user()->mitra_type === 'daur_ulang' ? 'Daur Ulang' : 'Distribusi' }}
-                            @endif
+                        <p class="truncate text-xs font-semibold text-brand-700">
+                            {{ auth()->user()->role_label }}
                         </p>
                     </div>
                 </div>
@@ -245,7 +255,7 @@
                             {{ config('app.name', 'SisaGuna') }}
                         </p>
                         <p class="truncate text-[11px] text-gray-600">
-                            {{ auth()->user()->name }} · <span class="uppercase font-semibold text-brand-700">{{ auth()->user()->role }}</span>
+                            {{ auth()->user()->name }} · <span class="font-semibold text-brand-700">{{ auth()->user()->role_label }}</span>
                         </p>
                     </div>
                 </div>

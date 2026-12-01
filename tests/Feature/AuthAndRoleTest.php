@@ -49,7 +49,7 @@ class AuthAndRoleTest extends TestCase
         $this->get(route('admin.dashboard'))
             ->assertOk()
             ->assertSee('Admin Uji')
-            ->assertSee('admin');
+            ->assertSee('Admin');
 
         $this->post(route('logout'))->assertRedirect(route('login'));
 
@@ -62,7 +62,7 @@ class AuthAndRoleTest extends TestCase
         $this->get(route('pic.dashboard'))
             ->assertOk()
             ->assertSee('PIC Uji')
-            ->assertSee('pic');
+            ->assertSee('PIC Sekolah');
 
         $this->post(route('logout'))->assertRedirect(route('login'));
 
@@ -75,7 +75,7 @@ class AuthAndRoleTest extends TestCase
         $this->get(route('mitra.dashboard'))
             ->assertOk()
             ->assertSee('Mitra Uji')
-            ->assertSee('mitra');
+            ->assertSee('Mitra Distribusi');
     }
 
     /**

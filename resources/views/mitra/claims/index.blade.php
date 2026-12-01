@@ -1,3 +1,4 @@
+@use('App\Support\Angka')
 @extends('layouts.app')
 
 @section('title', 'Riwayat Klaim')
@@ -8,7 +9,6 @@
         subtitle="Kelola konfirmasi serah terima donasi yang telah Anda klaim dari sekolah."
         :breadcrumbs="[
             ['label' => 'Dashboard', 'url' => route('mitra.dashboard')],
-            ['label' => 'Riwayat Klaim'],
         ]"
     >
         <x-slot:actions>
@@ -60,14 +60,14 @@
 
                             <div class="flex flex-wrap gap-x-4 gap-y-1.5 text-xs sm:text-sm text-gray-600">
                                 @if ($donation)
-                                    <span class="font-semibold text-gray-900">{{ $donation->portions }} porsi</span>
+                                    <span class="font-semibold text-gray-900">@angka($donation->portions) porsi</span>
                                     <span>Asal: {{ $donation->pic?->organization_name ?? $donation->pic?->name ?? '-' }}</span>
                                 @endif
                                 <span>
                                     Jarak:
-                                    <strong class="text-gray-900">{{ $claim->distance_km !== null ? number_format((float) $claim->distance_km, 2) . ' km' : '-' }}</strong>
+                                    <strong class="text-gray-900">{{ $claim->distance_km !== null ? Angka::format($claim->distance_km, 2) . ' km' : '-' }}</strong>
                                 </span>
-                                <span>Diklaim: {{ $claim->claimed_at->format('d/m/Y H:i') }} WIB</span>
+                                <span>Diklaim: {{ $claim->claimed_at->locale('id')->diffForHumans() }} ({{ $claim->claimed_at->format('d/m/Y H:i') }} WIB)</span>
                                 @if ($claim->picked_up_at)
                                     <span>Diambil: {{ $claim->picked_up_at->format('d/m/Y H:i') }} WIB</span>
                                 @endif
