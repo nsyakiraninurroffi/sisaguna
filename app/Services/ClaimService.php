@@ -15,7 +15,8 @@ use Illuminate\Validation\ValidationException;
 class ClaimService
 {
     public function __construct(
-        private readonly HaversineService $haversineService
+        private readonly HaversineService $haversineService,
+        private readonly FoodSafetyService $foodSafetyService
     ) {}
 
     /**
@@ -46,9 +47,13 @@ class ClaimService
                 ]);
             }
 
-            if (Carbon::now()->greaterThan($lockedDonation->safe_until)) {
+            if ($this->foodSafetyService->sudahLewatBatasAmbil($lockedDonation)) {
+                $pesan = $lockedDonation->route === 'daur_ulang'
+                    ? 'Donasi ini sudah melewati batas waktu pengambilan daur ulang.'
+                    : 'Donasi ini sudah melewati batas waktu aman.';
+
                 throw ValidationException::withMessages([
-                    'claim' => 'Donasi ini sudah melewati batas waktu aman.',
+                    'claim' => $pesan,
                 ]);
             }
 
@@ -213,6 +218,27 @@ class ClaimService
             ->where('mitra_id', $mitra->id)
             ->latest('claimed_at')
             ->paginate($perPage);
+    }
+
+    /**
+     * Mengambil ringkasan jumlah klaim milik mitra berdasarkan status (selesai, ditolak, menunggu).
+     *
+     * @return array<string, int>
+     */
+    public function ringkasanDashboardMitra(User $mitra): array
+    {
+        $agregat = Claim::query()
+            ->where('mitra_id', $mitra->id)
+            ->select('status')
+            ->selectRaw('COUNT(*) as jumlah_klaim')
+            ->groupBy('status')
+            ->pluck('jumlah_klaim', 'status');
+
+        return [
+            'selesai' => (int) ($agregat['selesai'] ?? 0),
+            'ditolak' => (int) ($agregat['ditolak'] ?? 0),
+            'menunggu' => (int) ($agregat['menunggu'] ?? 0),
+        ];
     }
 
     /**

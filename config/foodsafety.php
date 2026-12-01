@@ -20,4 +20,11 @@ return [
 
     // Hanya kondisi tersegel (ompreng belum dibuka) yang boleh masuk jalur distribusi
     'kondisi_boleh_distribusi' => ['tersegel'],
+
+    // ASUMSI AWAL: batas waktu donasi daur ulang diambil mitra, dihitung dari created_at.
+    // Makanan jalur daur ulang tidak dikonsumsi manusia, jadi safe_until tidak berlaku.
+    'jendela_daur_ulang_jam' => 24,
+
+    // ASUMSI AWAL: estimasi berat rata-rata per porsi (kg) untuk perhitungan dampak dan wajib diverifikasi.
+    'berat_kg_per_porsi' => 0.4,
 ];

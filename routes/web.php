@@ -3,6 +3,7 @@
 use App\Http\Controllers\AdminDashboardController;
 use App\Http\Controllers\AdminLogController;
 use App\Http\Controllers\AdminMitraController;
+use App\Http\Controllers\AdminReportController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\MitraClaimController;
 use App\Http\Controllers\MitraDashboardController;
@@ -29,6 +30,7 @@ Route::middleware('auth')->group(function (): void {
         Route::post('/mitra/{mitra}/verifikasi', [AdminMitraController::class, 'verify'])->name('mitra.verify');
         Route::post('/mitra/{mitra}/cabut-verifikasi', [AdminMitraController::class, 'revoke'])->name('mitra.revoke');
         Route::get('/log', [AdminLogController::class, 'index'])->name('logs.index');
+        Route::get('/laporan/ekspor', [AdminReportController::class, 'export'])->name('reports.export');
     });
 
     Route::get('/pic', [PicDashboardController::class, 'index'])

@@ -55,4 +55,12 @@ class FoodDonationPolicy
     {
         return $user->role === 'mitra' && (bool) $user->is_verified;
     }
+
+    /**
+     * Menentukan apakah pengguna boleh mengekspor laporan CSV donasi (hanya admin).
+     */
+    public function export(User $user): bool
+    {
+        return $user->role === 'admin';
+    }
 }

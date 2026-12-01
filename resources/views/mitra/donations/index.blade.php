@@ -9,7 +9,7 @@
                 Donasi Tersedia
             </h1>
             <p class="mt-1 text-sm text-gray-600">
-                Menampilkan donasi jalur {{ auth()->user()->mitra_type === 'daur_ulang' ? 'daur ulang' : 'distribusi' }} yang masih dalam batas waktu aman, diurutkan terdekat.
+                Menampilkan donasi jalur {{ auth()->user()->mitra_type === 'daur_ulang' ? 'daur ulang' : 'distribusi' }} yang masih dalam batas pengambilan, diurutkan terdekat.
             </p>
         </div>
 
@@ -52,9 +52,11 @@
         <div class="space-y-4">
             @foreach ($donations as $donation)
                 @php
-                    $sisaMenit = $foodSafetyService->sisaMenit($donation->safe_until);
+                    $batasAmbil = $foodSafetyService->batasWaktuAmbil($donation);
+                    $sisaMenit = $foodSafetyService->sisaMenitAmbil($donation);
                     $jenisLabel = ($donation->item_type ?? 'makanan_matang') === 'kemasan' ? 'Kemasan' : 'Makanan Matang';
                     $jalurLabel = $donation->route === 'daur_ulang' ? 'Daur Ulang' : 'Distribusi';
+                    $labelBatas = $donation->route === 'daur_ulang' ? 'Batas pengambilan' : 'Batas aman';
                 @endphp
 
                 <article class="rounded-xl border border-gray-200 bg-white p-5 shadow-sm">
@@ -89,12 +91,15 @@
 
                         <div class="flex flex-row md:flex-col items-center md:items-end justify-between gap-3 border-t md:border-t-0 pt-3 md:pt-0 border-gray-100 shrink-0">
                             <div class="text-left md:text-right">
-                                <p class="text-xs text-gray-500">Sisa waktu aman</p>
-                                <p class="text-sm font-semibold text-green-700">
+                                <p class="text-xs text-gray-500">{{ $labelBatas }}</p>
+                                <p
+                                    class="text-sm font-semibold text-green-700 js-countdown"
+                                    data-deadline="{{ $batasAmbil->toIso8601String() }}"
+                                >
                                     {{ $sisaMenit }} menit
                                 </p>
                                 <p class="text-xs text-gray-500">
-                                    Hingga {{ $donation->safe_until->format('d/m/Y H:i') }} WIB
+                                    Hingga {{ $batasAmbil->format('d/m/Y H:i') }} WIB
                                 </p>
                             </div>
 
@@ -118,5 +123,39 @@
                 {{ $donations->links() }}
             </div>
         @endif
+
+        <script>
+            document.addEventListener('DOMContentLoaded', function () {
+                const nodes = document.querySelectorAll('.js-countdown');
+                if (!nodes.length) return;
+
+                function updateAll() {
+                    nodes.forEach(function (el) {
+                        const targetMs = Date.parse(el.dataset.deadline);
+                        if (Number.isNaN(targetMs)) return;
+
+                        const diffSeconds = Math.floor((targetMs - Date.now()) / 1000);
+                        if (diffSeconds <= 0) {
+                            el.textContent = '0 menit (lewat batas)';
+                            el.classList.remove('text-green-700');
+                            el.classList.add('text-gray-600');
+                            return;
+                        }
+
+                        const hours = Math.floor(diffSeconds / 3600);
+                        const minutes = Math.floor((diffSeconds % 3600) / 60);
+                        const seconds = diffSeconds % 60;
+                        const parts = [];
+                        if (hours > 0) parts.push(hours + ' jam');
+                        parts.push(minutes + ' menit');
+                        parts.push(seconds + ' detik');
+                        el.textContent = parts.join(' ');
+                    });
+                }
+
+                updateAll();
+                setInterval(updateAll, 1000);
+            });
+        </script>
     @endif
 @endsection

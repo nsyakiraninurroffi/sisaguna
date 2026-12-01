@@ -59,8 +59,9 @@
                 @php
                     $statusInfo = $statusStyles[$donation->status] ?? ['label' => $donation->status, 'class' => 'bg-gray-100 text-gray-800 border-gray-200'];
                     $routeInfo = $routeStyles[$donation->route] ?? ['label' => $donation->route, 'class' => 'bg-gray-100 text-gray-800 border-gray-200'];
-                    $sisaMenit = $foodSafetyService->sisaMenit($donation->safe_until);
+                    $sisaMenit = $foodSafetyService->sisaMenitAmbil($donation);
                     $jenisLabel = ($donation->item_type ?? 'makanan_matang') === 'kemasan' ? 'Kemasan' : 'Makanan Matang';
+                    $labelBatas = $donation->route === 'daur_ulang' ? 'Batas pengambilan' : 'Sisa waktu aman';
                 @endphp
 
                 <article class="rounded-xl border border-gray-200 bg-white p-5 shadow-sm">
@@ -99,7 +100,7 @@
 
                         <div class="flex flex-row md:flex-col items-center md:items-end justify-between gap-3 border-t md:border-t-0 pt-3 md:pt-0 border-gray-100 shrink-0">
                             <div class="text-left md:text-right">
-                                <p class="text-xs text-gray-500">Sisa waktu aman</p>
+                                <p class="text-xs text-gray-500">{{ $labelBatas }}</p>
                                 <p class="text-sm font-semibold {{ $sisaMenit > 0 ? 'text-green-700' : 'text-gray-600' }}">
                                     @if ($sisaMenit > 0)
                                         {{ $sisaMenit }} menit

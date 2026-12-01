@@ -21,8 +21,10 @@
         $jenisLabel = $itemType === 'kemasan' ? 'Kemasan' : 'Makanan Matang';
         $statusInfo = $statusStyles[$donation->status] ?? ['label' => $donation->status, 'class' => 'bg-gray-100 text-gray-800 border-gray-200'];
         $routeInfo = $routeStyles[$donation->route] ?? ['label' => $donation->route, 'class' => 'bg-gray-100 text-gray-800 border-gray-200'];
-        $sisaMenit = $foodSafetyService->sisaMenit($donation->safe_until);
+        $batasAmbil = $foodSafetyService->batasWaktuAmbil($donation);
+        $sisaMenit = $foodSafetyService->sisaMenitAmbil($donation);
         $alasanJalur = $foodSafetyService->alasanJalur($donation->food_condition, $donation->safe_until, $itemType);
+        $labelBatas = $donation->route === 'daur_ulang' ? 'Batas pengambilan' : 'Batas Aman (safe_until)';
     @endphp
 
     <div class="mx-auto w-full max-w-3xl space-y-6">
@@ -94,20 +96,20 @@
                     </div>
                 @endif
                 <div>
-                    <dt class="text-gray-500">Batas Aman (safe_until)</dt>
-                    <dd class="mt-1 font-medium text-gray-900">{{ $donation->safe_until->format('d/m/Y H:i') }} WIB</dd>
+                    <dt class="text-gray-500">{{ $labelBatas }}</dt>
+                    <dd class="mt-1 font-medium text-gray-900">{{ $batasAmbil->format('d/m/Y H:i') }} WIB</dd>
                 </div>
                 <div>
                     <dt class="text-gray-500">Hitung Mundur Sisa Waktu</dt>
                     <dd
                         id="countdown-sisa"
-                        data-safe-until="{{ $donation->safe_until->toIso8601String() }}"
+                        data-safe-until="{{ $batasAmbil->toIso8601String() }}"
                         class="mt-1 font-semibold {{ $sisaMenit > 0 ? 'text-green-700' : 'text-gray-600' }}"
                     >
                         @if ($sisaMenit > 0)
                             {{ $sisaMenit }} menit
                         @else
-                            0 menit (melewati batas aman)
+                            0 menit (melewati batas)
                         @endif
                     </dd>
                 </div>

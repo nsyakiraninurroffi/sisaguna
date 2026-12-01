@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Models\FoodDonation;
 use Carbon\Carbon;
 use Carbon\CarbonInterface;
 use InvalidArgumentException;
@@ -51,6 +52,38 @@ class FoodSafetyService
         }
 
         return 'daur_ulang';
+    }
+
+    /**
+     * Menghitung batas waktu pengambilan donasi secara terpusat berdasarkan jalur:
+     * distribusi memakai safe_until, sedangkan daur_ulang memakai created_at + jendela_daur_ulang_jam.
+     */
+    public function batasWaktuAmbil(FoodDonation $donation): Carbon
+    {
+        if ($donation->route === 'daur_ulang') {
+            $jendelaJam = (int) config('foodsafety.jendela_daur_ulang_jam', 24);
+            $mulai = $donation->created_at ?? Carbon::now();
+
+            return $this->parseWaktu($mulai)->addHours($jendelaJam);
+        }
+
+        return $this->parseWaktu($donation->safe_until);
+    }
+
+    /**
+     * Memeriksa apakah donasi sudah melewati batas waktu pengambilan sesuai jalurnya.
+     */
+    public function sudahLewatBatasAmbil(FoodDonation $donation): bool
+    {
+        return Carbon::now()->greaterThan($this->batasWaktuAmbil($donation));
+    }
+
+    /**
+     * Menghitung sisa waktu pengambilan donasi (menit) sesuai jalurnya, minimal 0.
+     */
+    public function sisaMenitAmbil(FoodDonation $donation): int
+    {
+        return $this->sisaMenit($this->batasWaktuAmbil($donation));
     }
 
     /**

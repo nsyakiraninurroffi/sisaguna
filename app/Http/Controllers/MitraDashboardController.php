@@ -2,14 +2,19 @@
 
 namespace App\Http\Controllers;
 
+use App\Services\ClaimService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 
 class MitraDashboardController extends Controller
 {
+    public function __construct(
+        private readonly ClaimService $claimService
+    ) {}
+
     /**
-     * Menampilkan dashboard placeholder untuk mitra yang sudah terverifikasi.
+     * Menampilkan dashboard ringkasan klaim untuk mitra yang sudah terverifikasi.
      */
     public function index(Request $request): View|RedirectResponse
     {
@@ -22,6 +27,7 @@ class MitraDashboardController extends Controller
 
         return view('dashboards.mitra', [
             'user' => $user,
+            'summary' => $this->claimService->ringkasanDashboardMitra($user),
         ]);
     }
 

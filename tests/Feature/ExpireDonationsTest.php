@@ -131,4 +131,68 @@ class ExpireDonationsTest extends TestCase
         $this->assertNotNull($event);
         $this->assertSame('* * * * *', $event->expression);
     }
+
+    /**
+     * Donasi jalur daur_ulang yang safe_until-nya sudah lewat tidak kedaluwarsa sebelum jendela 24 jam dari created_at.
+     */
+    public function test_command_expiry_memakai_jendela_24_jam_untuk_daur_ulang_dan_safe_until_untuk_distribusi(): void
+    {
+        Carbon::setTestNow(Carbon::create(2026, 12, 2, 12, 0, 0, 'Asia/Jakarta'));
+
+        // Daur ulang baru 5 jam (masih dalam jendela 24 jam), walau safe_until sudah lewat => TETAP tersedia
+        $daurUlangMasihDalamJendela = FoodDonation::factory()->daurUlang()->create([
+            'menu_name' => 'Daur Ulang Masih Aktif',
+            'status' => 'tersedia',
+            'safe_until' => now()->subHours(6),
+            'created_at' => now()->subHours(5),
+        ]);
+
+        // Daur ulang tepat 24 jam (belum lewat) => TETAP tersedia
+        $daurUlangTepat24Jam = FoodDonation::factory()->daurUlang()->create([
+            'menu_name' => 'Daur Ulang Tepat 24 Jam',
+            'status' => 'tersedia',
+            'safe_until' => now()->subHours(25),
+            'created_at' => now()->subHours(24),
+        ]);
+
+        // Daur ulang lewat 24 jam (24 jam 5 menit) => KEDALUWARSA
+        $daurUlangLewat24Jam = FoodDonation::factory()->daurUlang()->create([
+            'menu_name' => 'Daur Ulang Lewat 24 Jam',
+            'status' => 'tersedia',
+            'safe_until' => now()->subHours(26),
+            'created_at' => now()->subHours(24)->subMinutes(5),
+        ]);
+
+        // Daur ulang diklaim namun lewat 24 jam sebelum diambil => klaim dibatalkan, donasi kedaluwarsa
+        $daurUlangDiklaimLewat = FoodDonation::factory()->daurUlang()->create([
+            'menu_name' => 'Daur Ulang Diklaim Lewat 24 Jam',
+            'status' => 'diklaim',
+            'safe_until' => now()->subHours(26),
+            'created_at' => now()->subHours(25),
+        ]);
+        $claimDibatalkan = Claim::factory()->create([
+            'food_donation_id' => $daurUlangDiklaimLewat->id,
+            'status' => 'menunggu',
+        ]);
+
+        // Distribusi tetap memakai safe_until
+        $distribusiLewat = FoodDonation::factory()->create([
+            'menu_name' => 'Distribusi Lewat Safe Until',
+            'route' => 'distribusi',
+            'status' => 'tersedia',
+            'safe_until' => now()->subMinute(),
+            'created_at' => now()->subHours(5),
+        ]);
+
+        $this->artisan('app:expire-donations')
+            ->expectsOutputToContain('3')
+            ->assertExitCode(0);
+
+        $this->assertSame('tersedia', $daurUlangMasihDalamJendela->fresh()->status);
+        $this->assertSame('tersedia', $daurUlangTepat24Jam->fresh()->status);
+        $this->assertSame('kedaluwarsa', $daurUlangLewat24Jam->fresh()->status);
+        $this->assertSame('kedaluwarsa', $daurUlangDiklaimLewat->fresh()->status);
+        $this->assertSame('dibatalkan', $claimDibatalkan->fresh()->status);
+        $this->assertSame('kedaluwarsa', $distribusiLewat->fresh()->status);
+    }
 }

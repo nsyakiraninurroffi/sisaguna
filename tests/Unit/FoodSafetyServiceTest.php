@@ -2,6 +2,7 @@
 
 namespace Tests\Unit;
 
+use App\Models\FoodDonation;
 use App\Services\FoodSafetyService;
 use Carbon\Carbon;
 use InvalidArgumentException;
@@ -109,5 +110,31 @@ class FoodSafetyServiceTest extends TestCase
         $this->expectException(InvalidArgumentException::class);
 
         $this->service->hitungBatasAman('tidak_valid', now());
+    }
+
+    /**
+     * Method terpusat batasWaktuAmbil memakai safe_until untuk distribusi dan created_at + 24 jam untuk daur_ulang.
+     */
+    public function test_batas_waktu_ambil_terpusat_per_jalur(): void
+    {
+        Carbon::setTestNow(Carbon::create(2026, 12, 1, 12, 0, 0, 'Asia/Jakarta'));
+
+        $donasiDistribusi = new FoodDonation([
+            'route' => 'distribusi',
+            'safe_until' => Carbon::create(2026, 12, 1, 14, 0, 0, 'Asia/Jakarta'),
+        ]);
+        $donasiDistribusi->created_at = Carbon::create(2026, 12, 1, 10, 0, 0, 'Asia/Jakarta');
+        $this->assertSame('2026-12-01 14:00:00', $this->service->batasWaktuAmbil($donasiDistribusi)->format('Y-m-d H:i:s'));
+        $this->assertFalse($this->service->sudahLewatBatasAmbil($donasiDistribusi));
+
+        // Jalur daur_ulang walau safe_until sudah lewat tetap memakai created_at + 24 jam
+        $donasiDaurUlang = new FoodDonation([
+            'route' => 'daur_ulang',
+            'safe_until' => Carbon::create(2026, 12, 1, 9, 0, 0, 'Asia/Jakarta'),
+        ]);
+        $donasiDaurUlang->created_at = Carbon::create(2026, 12, 1, 10, 0, 0, 'Asia/Jakarta');
+        $this->assertSame('2026-12-02 10:00:00', $this->service->batasWaktuAmbil($donasiDaurUlang)->format('Y-m-d H:i:s'));
+        $this->assertFalse($this->service->sudahLewatBatasAmbil($donasiDaurUlang));
+        $this->assertSame(1320, $this->service->sisaMenitAmbil($donasiDaurUlang));
     }
 }

@@ -132,4 +132,50 @@ class ClaimRerouteTest extends TestCase
             ->firstOrFail();
         $this->assertStringContainsString('Kontaminasi plastik tidak dapat diolah', $log->description);
     }
+
+    /**
+     * Donasi daur_ulang yang safe_until-nya sudah lewat tetap muncul di daftar mitra daur_ulang dan bisa diklaim dalam jendela 24 jam.
+     */
+    public function test_donasi_daur_ulang_dengan_safe_until_lewat_tetap_tampil_dan_bisa_diklaim_dalam_24_jam(): void
+    {
+        Carbon::setTestNow(Carbon::create(2026, 12, 1, 15, 0, 0, 'Asia/Jakarta'));
+
+        $mitraDaurUlang = User::factory()->mitra('daur_ulang')->verified()->create();
+
+        // Makanan sudah lewat safe_until 3 jam yang lalu, tetapi baru dibuat 2 jam lalu (masih dalam jendela 24 jam)
+        $donasiDaurUlang = FoodDonation::factory()->daurUlang()->create([
+            'menu_name' => 'Donasi Daur Ulang Lewat Safe Until',
+            'status' => 'tersedia',
+            'safe_until' => now()->subHours(3),
+            'created_at' => now()->subHours(2),
+        ]);
+
+        // Donasi daur_ulang yang sudah lewat jendela 24 jam tidak boleh tampil dan tidak bisa diklaim
+        $donasiDaurUlangKedaluwarsa = FoodDonation::factory()->daurUlang()->create([
+            'menu_name' => 'Donasi Daur Ulang Lewat 24 Jam',
+            'status' => 'tersedia',
+            'safe_until' => now()->subHours(26),
+            'created_at' => now()->subHours(25),
+        ]);
+
+        $this->actingAs($mitraDaurUlang)
+            ->get(route('mitra.donations.index'))
+            ->assertOk()
+            ->assertSee('Donasi Daur Ulang Lewat Safe Until')
+            ->assertSee('Batas pengambilan')
+            ->assertDontSee('Donasi Daur Ulang Lewat 24 Jam');
+
+        // Mitra daur ulang dapat mengklaim donasi yang masih dalam jendela 24 jam
+        $this->actingAs($mitraDaurUlang)
+            ->post(route('mitra.donations.claim', $donasiDaurUlang))
+            ->assertRedirect(route('mitra.claims.index'));
+
+        $this->assertSame('diklaim', $donasiDaurUlang->fresh()->status);
+
+        // Klaim pada donasi daur ulang lewat 24 jam ditolak
+        $this->actingAs($mitraDaurUlang)
+            ->from(route('mitra.donations.index'))
+            ->post(route('mitra.donations.claim', $donasiDaurUlangKedaluwarsa))
+            ->assertSessionHasErrors('claim');
+    }
 }

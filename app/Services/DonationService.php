@@ -114,7 +114,52 @@ class DonationService
     }
 
     /**
-     * Menyusun pesan sukses setelah donasi disimpan beserta jalur, alasanJalur(), batas aman, dan sisa waktu.
+     * Mengambil ringkasan donasi dan 5 donasi terbaru milik PIC untuk ditampilkan di dashboard.
+     *
+     * @return array<string, mixed>
+     */
+    public function ringkasanDashboardPic(User $pic): array
+    {
+        $agregat = FoodDonation::query()
+            ->where('pic_id', $pic->id)
+            ->select('status')
+            ->selectRaw('COUNT(*) as jumlah_donasi, COALESCE(SUM(portions), 0) as jumlah_porsi')
+            ->groupBy('status')
+            ->get()
+            ->keyBy('status');
+
+        $daftarStatus = ['tersedia', 'diklaim', 'selesai', 'ditolak', 'kedaluwarsa'];
+        $perStatus = [];
+        $totalDonasi = 0;
+        $totalPorsi = 0;
+
+        foreach ($daftarStatus as $status) {
+            $baris = $agregat->get($status);
+            $jumlahDonasi = $baris ? (int) $baris->jumlah_donasi : 0;
+            $jumlahPorsi = $baris ? (int) $baris->jumlah_porsi : 0;
+
+            $perStatus[$status] = $jumlahDonasi;
+            $totalDonasi += $jumlahDonasi;
+            $totalPorsi += $jumlahPorsi;
+        }
+
+        $terbaru = FoodDonation::query()
+            ->with(['pic'])
+            ->where('pic_id', $pic->id)
+            ->latest()
+            ->limit(5)
+            ->get();
+
+        return [
+            'total_donasi' => $totalDonasi,
+            'total_porsi' => $totalPorsi,
+            'per_status' => $perStatus,
+            'terbaru' => $terbaru,
+        ];
+    }
+
+    /**
+     * Menyusun pesan sukses setelah donasi disimpan beserta jalur, alasanJalur(), batas waktu, dan sisa waktu.
      */
     public function pesanSuksesPembuatan(FoodDonation $donation): string
     {
@@ -124,8 +169,10 @@ class DonationService
             $donation->safe_until,
             $donation->item_type ?? 'makanan_matang'
         );
-        $sisaMenit = $this->foodSafetyService->sisaMenit($donation->safe_until);
+        $batasAmbil = $this->foodSafetyService->batasWaktuAmbil($donation);
+        $sisaMenit = $this->foodSafetyService->sisaMenitAmbil($donation);
+        $labelBatas = $donation->route === 'daur_ulang' ? 'Batas pengambilan' : 'Batas aman';
 
-        return "Donasi berhasil disimpan pada jalur {$jalurLabel}. Alasan: {$alasan}. Batas aman hingga {$donation->safe_until->format('d/m/Y H:i')} WIB (sisa waktu: {$sisaMenit} menit).";
+        return "Donasi berhasil disimpan pada jalur {$jalurLabel}. Alasan: {$alasan}. {$labelBatas} hingga {$batasAmbil->format('d/m/Y H:i')} WIB (sisa waktu: {$sisaMenit} menit).";
     }
 }
