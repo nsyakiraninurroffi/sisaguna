@@ -320,7 +320,7 @@ class PicDonationTest extends TestCase
      */
     public function test_upload_file_non_gambar_ditolak_dan_foto_valid_disimpan_dengan_nama_hash(): void
     {
-        Storage::fake('public');
+        Storage::fake('private');
         Carbon::setTestNow(Carbon::create(2026, 12, 1, 10, 0, 0, 'Asia/Jakarta'));
         $pic = User::factory()->pic()->create();
 
@@ -375,7 +375,7 @@ class PicDonationTest extends TestCase
         $this->assertNotNull($donation->photo_path);
         $this->assertStringStartsWith('donations/', $donation->photo_path);
         $this->assertStringNotContainsString('nama-asli-dari-hp', $donation->photo_path);
-        Storage::disk('public')->assertExists($donation->photo_path);
+        Storage::disk('private')->assertExists($donation->photo_path);
     }
 
     /**

@@ -1,59 +1,184 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# SisaGuna
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+**SisaGuna** — *Sisa MBG, jadi guna.*
 
-## About Laravel
+Aplikasi web penyaluran sisa Makanan Bergizi Gratis (MBG) sekolah berbasis Laravel, Blade, Tailwind CSS, dan MySQL/MariaDB untuk berjalan lokal pada XAMPP. SisaGuna menghubungkan PIC sekolah dengan mitra distribusi makanan layak konsumsi dan mitra daur ulang/pakan sesuai aturan keamanan pangan Badan Gizi Nasional (BGN).
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+---
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+## Fitur Utama
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+- **Gerbang Keamanan Pangan Otomatis (Aturan BGN):** Menentukan jalur **Distribusi** atau **Daur Ulang** secara otomatis berdasarkan jenis makanan (`makanan_matang` maksimal 4 jam sejak matang atau `kemasan` hingga akhir hari tanggal kedaluwarsa) serta kondisi penyajian (`tersegel` wajib untuk distribusi).
+- **Pencocokan Berbasis Jarak (Haversine):** Mengurutkan donasi tersedia terdekat dari sekolah ke koordinat lokasi mitra terverifikasi serta mencegah klaim ganda dengan penguncian transaksi database (`lockForUpdate`).
+- **Reroute Penolakan Otomatis:** Donasi jalur distribusi yang ditolak mitra saat serah terima di lapangan otomatis dialihkan ke jalur `daur_ulang` berstatus `tersedia` agar masih dapat diambil dalam jendela daur ulang.
+- **Penanganan Kedaluwarsa Terjadwal:** Scheduler Laravel setiap menit memproses donasi yang melewati batas aman distribusi atau jendela pengambilan daur ulang, sekaligus membatalkan klaim yang belum dijemput.
+- **Dashboard Dampak & Ekspor CSV:** Statistik porsi tersalurkan, didaur ulang, kedaluwarsa, persentase penyelamatan, estimasi kg, grafik tren 8 minggu, manajemen verifikasi mitra, log aktivitas audit, dan ekspor laporan CSV UTF-8 BOM.
+- **Keamanan & Performa:** Header keamanan HTTP (`X-Frame-Options: DENY`, `nosniff`, `Referrer-Policy`, `Permissions-Policy`), idle session timeout 30 menit, rate limiting login dan aksi sensitif, penyajian foto lewat disk `private` + Policy + sanitasi EXIF GD, serta pencegahan N+1 (`Model::preventLazyLoading`).
 
-## Learning Laravel
+---
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework. You can also check out [Laravel Learn](https://laravel.com/learn), where you will be guided through building a modern Laravel application.
+## Tech Stack
 
-If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+- **Backend:** PHP 8.2+, Laravel 12 (Session Auth, Eloquent ORM, Policies, FormRequest, Artisan Scheduler)
+- **Frontend:** Blade Templates, Tailwind CSS v4 (hasil build Vite `public/build` sudah disertakan), Vanilla JavaScript
+- **Database:** MySQL / MariaDB (XAMPP lokal)
 
-## Laravel Sponsors
+---
 
-We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the [Laravel Partners program](https://partners.laravel.com).
+## Prasyarat (Windows)
 
-### Premium Partners
+- **PHP 8.2+** dengan ekstensi aktif: `gd`, `pdo_mysql`, `fileinfo`, `mbstring`, `openssl`
+- **Composer**
+- **XAMPP** (Apache/MySQL/MariaDB) atau MySQL Server 8+ / MariaDB 10.4+
+- *(Opsional)* **Node.js & npm** — hanya diperlukan jika Anda mengubah file CSS/JS di `resources/`; aset terkompilasi di `public/build` sudah tersedia di repositori.
 
-- **[Vehikl](https://vehikl.com)**
-- **[Tighten Co.](https://tighten.co)**
-- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
-- **[64 Robots](https://64robots.com)**
-- **[Curotec](https://www.curotec.com/services/technologies/laravel)**
-- **[DevSquad](https://devsquad.com/hire-laravel-developers)**
-- **[Redberry](https://redberry.international/laravel-development)**
-- **[Active Logic](https://activelogic.com)**
+---
 
-## Contributing
+## Langkah Instalasi Lokal (Windows)
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+1. **Clone repositori dan masuk ke direktori proyek:**
+   ```powershell
+   git clone <url-repositori> food-rescue-app
+   cd food-rescue-app
+   ```
 
-## Code of Conduct
+2. **Pasang dependensi PHP:**
+   ```powershell
+   composer install
+   ```
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+3. **Salin konfigurasi environment:**
+   ```powershell
+   copy .env.example .env
+   ```
+   Sesuaikan `DB_USERNAME` atau `DB_PASSWORD` pada `.env` jika konfigurasi MySQL/XAMPP Anda berbeda dari default (`root` tanpa password, database `food_rescue`).
 
-## Security Vulnerabilities
+4. **Generate application key:**
+   ```powershell
+   php artisan key:generate
+   ```
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+5. **Buat database MySQL `food_rescue`:**
+   Jalankan MySQL pada XAMPP Control Panel, lalu buat database melalui phpMyAdmin atau perintah SQL berikut:
+   ```sql
+   CREATE DATABASE IF NOT EXISTS food_rescue CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+   ```
 
-## License
+6. **Jalankan migrasi dan pengisian data demo (~150 donasi historis):**
+   ```powershell
+   php artisan migrate --seed
+   ```
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+7. **Buat symlink penyimpanan Laravel:**
+   ```powershell
+   php artisan storage:link
+   ```
+   *(Catatan: Foto donasi disimpan aman di disk `private` (`storage/app/private`) dan disajikan melalui rute terotorisasi; `storage:link` tetap dijalankan untuk kompatibilitas standar Laravel.)*
+
+8. **Jalankan server pengembangan lokal:**
+   ```powershell
+   php artisan serve
+   ```
+   Buka aplikasi pada peramban di `http://127.0.0.1:8000`.
+
+---
+
+## Menjalankan Scheduler Kedaluwarsa
+
+Untuk memproses donasi yang melewati batas aman distribusi (`safe_until`) atau batas pengambilan daur ulang secara otomatis setiap menit, jalankan perintah berikut di **terminal terpisah**:
+
+```powershell
+php artisan schedule:work
+```
+
+Untuk menguji pemrosesan kedaluwarsa secara manual satu kali:
+
+```powershell
+php artisan app:expire-donations
+```
+
+---
+
+## Daftar Akun Demo Lokal
+
+Seluruh akun demo dibuat oleh `Database\Seeders\UserSeeder` dengan koordinat sekitar Kabupaten Cianjur dan kata sandi seragam **`password`**:
+
+| Peran / Label | Email | Role | Tipe Mitra | Status Verifikasi |
+|---|---|---|---|---|
+| Admin Sistem | `admin@foodrescue.test` | `admin` | `-` | Terverifikasi |
+| PIC Sekolah (SDN Ibu Jenab 1) | `pic@foodrescue.test` | `pic` | `-` | Terverifikasi |
+| Mitra Distribusi 1 (Yayasan Peduli Pangan) | `distribusi1@foodrescue.test` | `mitra` | `distribusi` | Terverifikasi |
+| Mitra Distribusi 2 (Komunitas Berbagi) | `distribusi2@foodrescue.test` | `mitra` | `distribusi` | Terverifikasi |
+| Mitra Daur Ulang 1 (Bank Kompos & Maggot) | `daurulang@foodrescue.test` | `mitra` | `daur_ulang` | Terverifikasi |
+| Mitra Baru (Posyandu Melati) | `mitra.baru@foodrescue.test` | `mitra` | `distribusi` | Belum Terverifikasi |
+
+---
+
+## Skenario Demo 5 Menit (Langkah demi Langkah)
+
+1. **Masuk sebagai Admin (`admin@foodrescue.test`):**
+   - Lihat ringkasan porsi tersalurkan, didaur ulang, kedaluwarsa, persentase penyelamatan, serta grafik tren 8 minggu yang sudah terisi data historis.
+   - Buka **Kelola Mitra**, lihat status `mitra.baru@foodrescue.test` yang belum terverifikasi, lalu klik keluar.
+2. **Masuk sebagai PIC Sekolah (`pic@foodrescue.test`):**
+   - Buka menu **Buat Donasi**, masukkan menu baru (misal *Nasi Ayam Sehat*, `30` porsi, **Makanan Matang**, kondisi **Tersegel**, jam matang 30 menit lalu, unggah foto JPG/PNG, centang pernyataan keamanan pangan) -> simpan dan perhatikan status jalur **Distribusi** beserta hitungan mundur sisa waktu aman.
+   - Uji input kedua dengan kondisi **Dibuka** atau jam matang > 4 jam lalu -> perhatikan sistem otomatis mengarahkannya ke jalur **Daur Ulang** tanpa mewajibkan centang pernyataan.
+3. **Masuk sebagai Mitra Distribusi (`distribusi1@foodrescue.test`):**
+   - Buka **Donasi Tersedia** (terurut paling dekat dalam km), klik **Klaim** pada donasi pertama.
+   - Buka **Riwayat Klaim Saya**: tandai **Selesai** pada salah satu klaim menunggu, atau uji tombol **Tolak** dengan alasan wajib untuk melihat donasi distribusi otomatis beralih (*reroute*) ke jalur **Daur Ulang**.
+4. **Masuk sebagai Mitra Daur Ulang (`daurulang@foodrescue.test`):**
+   - Buka **Donasi Tersedia** untuk melihat donasi kondisi dibuka/lewat 4 jam maupun hasil reroute penolakan tampil dengan label **Batas pengambilan**.
+5. **Kembali ke Admin (`admin@foodrescue.test`):**
+   - Verifikasi `mitra.baru@foodrescue.test` di **Kelola Mitra**, periksa seluruh jejak aktivitas di **Log Aktivitas** (termasuk filter aksi), lalu unduh laporan CSV dari dashboard.
+
+---
+
+## Menjalankan Pengujian & Pengecekan Gaya Kode
+
+```powershell
+# Jalankan seluruh Unit dan Feature Test
+php artisan test
+
+# Periksa format kode Laravel Pint
+php vendor/bin/pint --test
+```
+
+---
+
+## Struktur Folder Singkat
+
+```text
+app/
+├── Console/Commands/    # Artisan command scheduler (ExpireDonations)
+├── Http/
+│   ├── Controllers/     # Controller tipis per fitur & penyaji foto private
+│   ├── Middleware/      # SecurityHeaders, CheckIdleSessionTimeout, EnsureRole, EnsureVerifiedMitra
+│   └── Requests/        # FormRequest validasi & otorisasi Policy
+├── Models/              # User, FoodDonation, Claim, ActivityLog
+├── Policies/            # FoodDonationPolicy, ClaimPolicy, UserPolicy, ActivityLogPolicy
+└── Services/            # Seluruh logika bisnis inti (Auth, FoodSafety, Claim, Matching, Impact, dll.)
+config/
+└── foodsafety.php       # Konfigurasi aturan BGN dan asumsi keamanan pangan
+database/
+├── factories/           # Model factories untuk pengujian
+├── migrations/          # Skema tabel dan indeks performa
+└── seeders/             # UserSeeder dan FoodDonationSeeder (~150 data historis 8 minggu)
+docs/
+├── ARSITEKTUR.md        # Alur arsitektur dan tanggung jawab tiap Service
+├── DATABASE.md          # ERD teks, daftar index, dan hasil EXPLAIN MySQL lokal
+└── KEAMANAN.md          # Tabel ancaman keamanan, pencegahan, dan lokasi kode
+resources/
+├── css/                 # Design system Tailwind CSS v4
+├── js/                  # Vanilla JS (menu mobile, countdown, konfirmasi, submit guard)
+└── views/               # Blade layout, halaman per role, dan komponen UI reusable
+routes/
+├── console.php          # Penjadwalan app:expire-donations setiap menit
+└── web.php              # Rute web beserta middleware role & rate limit
+```
+
+---
+
+## Catatan Asumsi dan Keterbatasan
+
+- **Aturan 4 Jam & Kondisi Tersegel (`config/foodsafety.php`):** Batas maksimal konsumsi makanan matang `240` menit (`4` jam) sejak matang dan syarat kondisi `tersegel` untuk jalur distribusi mengacu pada aturan **Badan Gizi Nasional (BGN)** yang mulai berlaku **10 Agustus 2026**. Teks resmi aturan BGN perlu dilampirkan dalam dokumentasi operasional instansi.
+- **Asumsi Awal (`berat_kg_per_porsi` & `jendela_daur_ulang_jam`):** Nilai estimasi `0.4` kg per porsi untuk perhitungan dampak serta batas waktu pengambilan daur ulang `24` jam sejak donasi dicatat adalah asumsi awal aplikasi (makanan jalur daur ulang tidak dikonsumsi manusia) yang perlu disesuaikan bila ada ketetapan resmi ahli gizi/pengelola.
+- **Sanitasi Upload Foto:** Penghapusan metadata EXIF bergantung pada ekstensi PHP `gd`. Jika dijalankan di server PHP tanpa `gd`, upload tetap tervalidasi MIME dan tersimpan di disk `private`, namun re-encode EXIF tidak berjalan.

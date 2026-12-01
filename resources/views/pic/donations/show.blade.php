@@ -46,7 +46,7 @@
             @if ($donation->photo_path)
                 <div class="mt-5 aspect-video w-full overflow-hidden rounded-lg border border-gray-200 bg-gray-100">
                     <img
-                        src="{{ asset('storage/' . $donation->photo_path) }}"
+                        src="{{ route('donations.photo', $donation) }}"
                         alt="Foto makanan {{ $donation->menu_name }}"
                         loading="lazy"
                         class="h-full w-full object-cover"

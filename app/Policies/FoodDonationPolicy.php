@@ -33,8 +33,15 @@ class FoodDonationPolicy
         }
 
         if ($user->role === 'mitra' && (bool) $user->is_verified) {
-            return $foodDonation->route === $user->mitra_type
-                || $foodDonation->claims()->where('mitra_id', $user->id)->exists();
+            if ($foodDonation->status === 'tersedia' && $foodDonation->route === $user->mitra_type) {
+                return true;
+            }
+
+            if ($foodDonation->relationLoaded('claims')) {
+                return $foodDonation->claims->contains('mitra_id', $user->id);
+            }
+
+            return $foodDonation->claims()->where('mitra_id', $user->id)->exists();
         }
 
         return false;

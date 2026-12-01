@@ -84,9 +84,9 @@ class AdminService
                 ->lockForUpdate()
                 ->firstOrFail();
 
-            $lockedMitra->update([
-                'is_verified' => $statusBaru,
-            ]);
+            // Ubah is_verified secara eksplisit agar tidak bergantung pada mass assignment
+            $lockedMitra->is_verified = $statusBaru;
+            $lockedMitra->save();
 
             $aksiLabel = $statusBaru ? 'memverifikasi' : 'mencabut verifikasi';
             $namaOrganisasi = $lockedMitra->organization_name ?: $lockedMitra->name;

@@ -14,7 +14,8 @@ use Throwable;
 class DonationService
 {
     public function __construct(
-        private readonly FoodSafetyService $foodSafetyService
+        private readonly FoodSafetyService $foodSafetyService,
+        private readonly ImageSanitizerService $imageSanitizerService
     ) {}
 
     /**
@@ -35,8 +36,8 @@ class DonationService
 
         $photoPath = null;
         if (! empty($data['photo']) && $data['photo'] instanceof UploadedFile) {
-            // Simpan ke disk public dengan nama acak (hash) agar tidak memakai nama file asli pengguna
-            $photoPath = $data['photo']->store('donations', 'public');
+            // Simpan ke disk private dengan nama acak dan re-encode GD untuk menghapus EXIF
+            $photoPath = $this->imageSanitizerService->simpanFotoPrivat($data['photo'], 'donations');
         }
 
         try {
@@ -84,7 +85,7 @@ class DonationService
         } catch (Throwable $exception) {
             // Hapus file foto yang terlanjur tersimpan jika transaksi database gagal
             if ($photoPath !== null) {
-                Storage::disk('public')->delete($photoPath);
+                Storage::disk('private')->delete($photoPath);
             }
 
             throw $exception;

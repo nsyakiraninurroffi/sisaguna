@@ -80,13 +80,14 @@ class StoreDonationRequest extends FormRequest
                 'nullable',
                 'date',
             ],
-            // Validasi tipe MIME sebenarnya (bukan sekadar ekstensi nama file) dan ukuran maksimal 2 MB
+            // Validasi ekstensi, MIME sebenarnya, ukuran 2 MB, dan batas dimensi gambar
             'photo' => [
                 'nullable',
                 'file',
                 'mimetypes:image/jpeg,image/png',
                 'mimes:jpg,jpeg,png',
                 'max:2048',
+                'dimensions:min_width=50,min_height=50,max_width=4096,max_height=4096',
                 function (string $attribute, mixed $value, Closure $fail): void {
                     if (! $value instanceof UploadedFile || ! $value->isValid()) {
                         return;
@@ -177,6 +178,7 @@ class StoreDonationRequest extends FormRequest
             'photo.mimetypes' => 'Foto harus berupa gambar JPG, JPEG, atau PNG yang valid.',
             'photo.mimes' => 'Foto hanya boleh berformat JPG, JPEG, atau PNG.',
             'photo.max' => 'Ukuran foto maksimal 2 MB.',
+            'photo.dimensions' => 'Dimensi foto harus antara 50x50 piksel hingga 4096x4096 piksel.',
             'notes.max' => 'Catatan maksimal 1000 karakter.',
         ];
     }

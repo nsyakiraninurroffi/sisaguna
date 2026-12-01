@@ -1,7 +1,9 @@
 <?php
 
+use App\Http\Middleware\CheckIdleSessionTimeout;
 use App\Http\Middleware\EnsureRole;
 use App\Http\Middleware\EnsureVerifiedMitra;
+use App\Http\Middleware\SecurityHeaders;
 use App\Services\AuthService;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
@@ -15,6 +17,12 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
+        // Tambahkan proteksi header keamanan dan batas waktu idle sesi ke seluruh rute web
+        $middleware->web(append: [
+            CheckIdleSessionTimeout::class,
+            SecurityHeaders::class,
+        ]);
+
         // Daftarkan alias middleware pemeriksaan role dan verifikasi mitra
         $middleware->alias([
             'role' => EnsureRole::class,

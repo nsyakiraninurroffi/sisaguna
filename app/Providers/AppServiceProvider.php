@@ -10,7 +10,11 @@ use App\Policies\ActivityLogPolicy;
 use App\Policies\ClaimPolicy;
 use App\Policies\FoodDonationPolicy;
 use App\Policies\UserPolicy;
+use Illuminate\Cache\RateLimiting\Limit;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
 
 class AppServiceProvider extends ServiceProvider
@@ -28,6 +32,14 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        // Cegah lazy loading (N+1) secara ketat di environment non-production
+        Model::preventLazyLoading(! $this->app->isProduction());
+
+        // Rate limit tambahan untuk aksi sensitif (buat donasi, klaim, selesai, tolak)
+        RateLimiter::for('sensitive-actions', function (Request $request): Limit {
+            return Limit::perMinute(30)->by((string) ($request->user()?->id ?: $request->ip()));
+        });
+
         // Daftarkan policy otorisasi model secara eksplisit
         Gate::policy(FoodDonation::class, FoodDonationPolicy::class);
         Gate::policy(Claim::class, ClaimPolicy::class);

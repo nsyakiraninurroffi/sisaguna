@@ -5,6 +5,7 @@ use App\Http\Controllers\AdminLogController;
 use App\Http\Controllers\AdminMitraController;
 use App\Http\Controllers\AdminReportController;
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\DonationPhotoController;
 use App\Http\Controllers\MitraClaimController;
 use App\Http\Controllers\MitraDashboardController;
 use App\Http\Controllers\MitraDonationController;
@@ -22,6 +23,10 @@ Route::middleware('guest')->group(function (): void {
 // Rute terautentikasi berbasis session
 Route::middleware('auth')->group(function (): void {
     Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
+
+    // Penyajian foto donasi dari disk private dengan otorisasi Policy
+    Route::get('/donasi/{foodDonation}/foto', DonationPhotoController::class)
+        ->name('donations.photo');
 
     // Dashboard dan fitur administrasi khusus role admin
     Route::middleware('role:admin')->prefix('admin')->name('admin.')->group(function (): void {
@@ -41,7 +46,9 @@ Route::middleware('auth')->group(function (): void {
     Route::middleware('role:pic')->prefix('pic/donasi')->name('pic.donations.')->group(function (): void {
         Route::get('/', [PicDonationController::class, 'index'])->name('index');
         Route::get('/buat', [PicDonationController::class, 'create'])->name('create');
-        Route::post('/', [PicDonationController::class, 'store'])->name('store');
+        Route::post('/', [PicDonationController::class, 'store'])
+            ->middleware('throttle:sensitive-actions')
+            ->name('store');
         Route::get('/{foodDonation}', [PicDonationController::class, 'show'])->name('show');
     });
 
@@ -56,10 +63,16 @@ Route::middleware('auth')->group(function (): void {
     // Fitur matching donasi dan klaim khusus mitra terverifikasi
     Route::middleware(['role:mitra', 'verified.mitra'])->prefix('mitra')->name('mitra.')->group(function (): void {
         Route::get('/donasi', [MitraDonationController::class, 'index'])->name('donations.index');
-        Route::post('/donasi/{foodDonation}/klaim', [MitraClaimController::class, 'store'])->name('donations.claim');
+        Route::post('/donasi/{foodDonation}/klaim', [MitraClaimController::class, 'store'])
+            ->middleware('throttle:sensitive-actions')
+            ->name('donations.claim');
 
         Route::get('/klaim', [MitraClaimController::class, 'index'])->name('claims.index');
-        Route::post('/klaim/{claim}/selesai', [MitraClaimController::class, 'complete'])->name('claims.complete');
-        Route::post('/klaim/{claim}/tolak', [MitraClaimController::class, 'reject'])->name('claims.reject');
+        Route::post('/klaim/{claim}/selesai', [MitraClaimController::class, 'complete'])
+            ->middleware('throttle:sensitive-actions')
+            ->name('claims.complete');
+        Route::post('/klaim/{claim}/tolak', [MitraClaimController::class, 'reject'])
+            ->middleware('throttle:sensitive-actions')
+            ->name('claims.reject');
     });
 });

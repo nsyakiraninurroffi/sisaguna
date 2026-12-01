@@ -15,7 +15,7 @@ class User extends Authenticatable
     use HasFactory, Notifiable;
 
     /**
-     * Atribut yang dapat diisi secara massal.
+     * Atribut yang dapat diisi secara massal (kolom sensitif role & is_verified dikecualikan).
      *
      * @var list<string>
      */
@@ -23,14 +23,12 @@ class User extends Authenticatable
         'name',
         'email',
         'password',
-        'role',
         'mitra_type',
         'organization_name',
         'phone',
         'address',
         'latitude',
         'longitude',
-        'is_verified',
     ];
 
     /**

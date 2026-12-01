@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Http\Requests\Auth\LoginRequest;
 use App\Models\User;
+use Carbon\Carbon;
 use Illuminate\Auth\Events\Lockout;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -64,6 +65,7 @@ class AuthService
         // Bersihkan catatan gagal dan regenerasi ID session untuk mencegah session fixation
         RateLimiter::clear($throttleKey);
         $request->session()->regenerate();
+        $request->session()->put('last_activity_at', Carbon::now()->getTimestamp());
 
         /** @var User $user */
         $user = Auth::user();

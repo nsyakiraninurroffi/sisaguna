@@ -149,6 +149,12 @@
             </x-alert>
         @endif
 
+        @if (session('error'))
+            <x-alert type="error" class="mb-6">
+                {{ session('error') }}
+            </x-alert>
+        @endif
+
         @yield('content')
     </main>
 
