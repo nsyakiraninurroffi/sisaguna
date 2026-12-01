@@ -4,13 +4,6 @@
 @section('title', 'Donasi Tersedia')
 
 @section('content')
-    @php
-        $donasiMendesak = $donations->getCollection()
-            ->where('status', 'tersedia')
-            ->filter(fn ($donation): bool => $foodSafetyService->sisaMenitAmbil($donation) < 30)
-            ->values();
-    @endphp
-
     <x-page-header
         title="Donasi Tersedia"
         :subtitle="'Menampilkan donasi jalur ' . (auth()->user()->mitra_type === 'daur_ulang' ? 'daur ulang' : 'distribusi') . ' yang masih dalam batas pengambilan, diurutkan terdekat dari lokasi Anda.'"
@@ -25,13 +18,6 @@
         </x-slot:actions>
     </x-page-header>
 
-    @if ($donasiMendesak->isNotEmpty())
-        <x-alert type="error" title="Segera klaim: Donasi hampir melewati batas waktu" class="mb-5">
-            Ada @angka($donasiMendesak->count()) donasi tersedia dengan sisa waktu di bawah 30 menit:
-            {{ $donasiMendesak->pluck('menu_name')->join(', ') }}.
-        </x-alert>
-    @endif
-
     @if ($errors->any())
         <x-alert type="error" title="Permintaan klaim belum dapat diproses" class="mb-5">
             <ul class="list-disc list-inside space-y-1">
@@ -42,30 +28,27 @@
         </x-alert>
     @endif
 
-    @if ($donations->isEmpty())
-        <x-empty-state
-            title="Belum ada donasi tersedia saat ini"
-            description="Saat ini belum ada donasi aktif yang sesuai dengan tipe kemitraan Anda. Silakan periksa kembali secara berkala atau cek riwayat klaim Anda."
-        >
-            <x-button variant="primary" :href="route('mitra.claims.index')">
-                Lihat Riwayat Klaim
-            </x-button>
-        </x-empty-state>
-    @else
-        <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5">
-            @foreach ($donations as $donation)
-                <x-donation-card
-                    :donation="$donation"
-                    :food-safety-service="$foodSafetyService"
-                    mode="mitra"
-                />
-            @endforeach
+    <div
+        id="mitra-donations-live"
+        data-feed-url="{{ route('mitra.donations.feed') }}"
+        data-poll-interval="30000"
+        data-current-page="{{ $donations->currentPage() }}"
+    >
+        <div class="mb-4 flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-cream-200 bg-white px-4 py-2.5 text-xs text-gray-600 shadow-2xs">
+            <div class="flex items-center gap-2">
+                <span class="h-2 w-2 rounded-full bg-brand-600" aria-hidden="true"></span>
+                <span id="mitra-poll-status">Daftar diperbarui otomatis tiap 30 detik.</span>
+            </div>
+            <span id="mitra-last-updated" class="font-medium text-gray-700">
+                Terakhir diperbarui: {{ now()->format('H:i:s') }} WIB
+            </span>
         </div>
 
-        @if ($donations->hasPages())
-            <div class="mt-6">
-                {{ $donations->links() }}
-            </div>
-        @endif
-    @endif
+        <div id="mitra-donations-container">
+            @include('mitra.donations._list', [
+                'donations' => $donations,
+                'foodSafetyService' => $foodSafetyService,
+            ])
+        </div>
+    </div>
 @endsection

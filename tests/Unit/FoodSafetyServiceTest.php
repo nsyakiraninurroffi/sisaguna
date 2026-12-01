@@ -137,4 +137,44 @@ class FoodSafetyServiceTest extends TestCase
         $this->assertFalse($this->service->sudahLewatBatasAmbil($donasiDaurUlang));
         $this->assertSame(1320, $this->service->sisaMenitAmbil($donasiDaurUlang));
     }
+
+    /**
+     * Estimasi tempuh dan pengecekan bisaDijangkau membedakan kondisi terjangkau, tepat di batas, dan tidak terjangkau.
+     */
+    public function test_estimasi_tempuh_dan_bisa_dijangkau(): void
+    {
+        Carbon::setTestNow(Carbon::create(2026, 12, 1, 10, 0, 0, 'Asia/Jakarta'));
+
+        $this->assertSame(0, $this->service->estimasiTempuhMenit(0.0));
+        $this->assertSame(30, $this->service->estimasiTempuhMenit(12.5));
+        $this->assertSame(60, $this->service->estimasiTempuhMenit(25.0));
+
+        // Tersisa tepat 30 menit untuk donasi distribusi
+        $donasiDistribusi = new FoodDonation([
+            'route' => 'distribusi',
+            'safe_until' => Carbon::create(2026, 12, 1, 10, 30, 0, 'Asia/Jakarta'),
+        ]);
+
+        // Terjangkau (10 km => 24 menit <= 30 menit)
+        $this->assertTrue($this->service->bisaDijangkau($donasiDistribusi, 10.0));
+
+        // Tepat di batas (12.5 km => 30 menit <= 30 menit)
+        $this->assertTrue($this->service->bisaDijangkau($donasiDistribusi, 12.5));
+
+        // Tidak terjangkau (13.0 km => 32 menit > 30 menit)
+        $this->assertFalse($this->service->bisaDijangkau($donasiDistribusi, 13.0));
+
+        // Tanpa koordinat namun belum kedaluwarsa tetap dianggap tersedia
+        $this->assertTrue($this->service->bisaDijangkau($donasiDistribusi, null));
+
+        // Jalur daur_ulang memakai jendela 24 jam sejak created_at (tersisa 30 menit)
+        $donasiDaurUlang = new FoodDonation([
+            'route' => 'daur_ulang',
+            'safe_until' => Carbon::create(2026, 11, 30, 8, 0, 0, 'Asia/Jakarta'),
+        ]);
+        $donasiDaurUlang->created_at = Carbon::create(2026, 11, 30, 10, 30, 0, 'Asia/Jakarta');
+
+        $this->assertTrue($this->service->bisaDijangkau($donasiDaurUlang, 12.5));
+        $this->assertFalse($this->service->bisaDijangkau($donasiDaurUlang, 13.0));
+    }
 }

@@ -2,7 +2,8 @@ import './bootstrap';
 
 document.addEventListener('DOMContentLoaded', () => {
     initToasts();
-    initCountdowns();
+    const renderCountdowns = initCountdowns();
+    initMitraDonationsPolling(renderCountdowns);
     initFormSubmitGuards();
     initPasswordToggles();
     initDemoAccountChips();
@@ -50,10 +51,10 @@ function initToasts() {
  * setiap 30 detik dan menampilkan "Waktu habis" tanpa reload saat batas terlewati.
  */
 function initCountdowns() {
-    const countdownEls = document.querySelectorAll('.js-countdown');
-    if (!countdownEls.length) return;
-
     const renderAll = () => {
+        const countdownEls = document.querySelectorAll('.js-countdown');
+        if (!countdownEls.length) return;
+
         const nowMs = Date.now();
 
         countdownEls.forEach((el) => {
@@ -115,6 +116,187 @@ function initCountdowns() {
 
     renderAll();
     window.setInterval(renderAll, 30000);
+
+    return renderAll;
+}
+
+/**
+ * Memuat ulang daftar donasi mitra setiap 30 detik secara otomatis tanpa reload penuh,
+ * berhenti ketika tab tersembunyi, dan menghormati respons pembatasan laju (429).
+ */
+function initMitraDonationsPolling(renderCountdowns) {
+    const wrapper = document.getElementById('mitra-donations-live');
+    const listContainer = document.getElementById('mitra-donations-container');
+    if (!wrapper || !listContainer) return;
+
+    const feedUrl = wrapper.dataset.feedUrl;
+    if (!feedUrl) return;
+
+    const baseIntervalMs = Math.max(10000, Number.parseInt(wrapper.dataset.pollInterval || '30000', 10) || 30000);
+    const currentPage = wrapper.dataset.currentPage || '1';
+    const statusTextEl = document.getElementById('mitra-poll-status');
+    const lastUpdatedEl = document.getElementById('mitra-last-updated');
+
+    let timerId = null;
+    let isFetching = false;
+    let lastFetchMs = Date.now();
+    let backoffMs = baseIntervalMs;
+    let activeController = null;
+
+    const formatJamSekarang = () => {
+        const now = new Date();
+        const jam = String(now.getHours()).padStart(2, '0');
+        const menit = String(now.getMinutes()).padStart(2, '0');
+        const detik = String(now.getSeconds()).padStart(2, '0');
+
+        return `${jam}:${menit}:${detik}`;
+    };
+
+    const syncNavBadges = (total) => {
+        const badges = document.querySelectorAll('[data-mitra-available-badge]');
+        const angka = Number.isFinite(total) ? Math.max(0, total) : 0;
+        const formatted = new Intl.NumberFormat('id-ID').format(angka);
+
+        badges.forEach((badge) => {
+            badge.textContent = formatted;
+            if (angka > 0) {
+                badge.classList.remove('hidden');
+                badge.classList.add('inline-flex');
+            } else {
+                badge.classList.add('hidden');
+                badge.classList.remove('inline-flex');
+            }
+        });
+    };
+
+    const clearTimer = () => {
+        if (timerId !== null) {
+            window.clearTimeout(timerId);
+            timerId = null;
+        }
+    };
+
+    const scheduleNext = (delayMs = backoffMs) => {
+        clearTimer();
+
+        if (document.visibilityState !== 'visible') {
+            return;
+        }
+
+        timerId = window.setTimeout(pollFeed, delayMs);
+    };
+
+    const pollFeed = async () => {
+        if (document.visibilityState !== 'visible' || isFetching) {
+            return;
+        }
+
+        // Jangan memicu permintaan bila ada form di daftar yang sedang dikirim
+        if (listContainer.querySelector('form[data-submitting="true"]')) {
+            scheduleNext(baseIntervalMs);
+            return;
+        }
+
+        isFetching = true;
+        activeController = new AbortController();
+
+        try {
+            const url = new URL(feedUrl, window.location.origin);
+            if (currentPage !== '1') {
+                url.searchParams.set('page', currentPage);
+            }
+
+            const response = await window.fetch(url.toString(), {
+                headers: {
+                    Accept: 'application/json',
+                    'X-Requested-With': 'XMLHttpRequest',
+                },
+                credentials: 'same-origin',
+                signal: activeController.signal,
+            });
+
+            if (response.status === 429) {
+                const retryHeader = Number.parseInt(response.headers.get('Retry-After') || '0', 10);
+                backoffMs = Math.max(retryHeader > 0 ? retryHeader * 1000 : backoffMs * 2, baseIntervalMs);
+                if (statusTextEl) {
+                    statusTextEl.textContent = 'Pembaruan otomatis dijeda sementara untuk menghormati batas permintaan.';
+                }
+                scheduleNext(Math.min(backoffMs, 120000));
+                return;
+            }
+
+            if (!response.ok) {
+                scheduleNext(Math.min(backoffMs * 2, 120000));
+                return;
+            }
+
+            const data = await response.json();
+            lastFetchMs = Date.now();
+            backoffMs = baseIntervalMs;
+
+            if (typeof data.html === 'string') {
+                listContainer.innerHTML = data.html;
+            }
+
+            if (typeof data.total === 'number') {
+                syncNavBadges(data.total);
+            }
+
+            if (typeof renderCountdowns === 'function') {
+                renderCountdowns();
+            }
+
+            if (statusTextEl) {
+                statusTextEl.textContent = 'Daftar diperbarui otomatis tiap 30 detik.';
+            }
+
+            if (lastUpdatedEl) {
+                lastUpdatedEl.textContent = `Terakhir diperbarui: ${formatJamSekarang()} WIB`;
+            }
+
+            scheduleNext(baseIntervalMs);
+        } catch (error) {
+            if (error?.name !== 'AbortError') {
+                scheduleNext(Math.min(backoffMs * 2, 120000));
+            }
+        } finally {
+            isFetching = false;
+            activeController = null;
+        }
+    };
+
+    document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'hidden') {
+            clearTimer();
+            if (activeController) {
+                activeController.abort();
+            }
+            if (statusTextEl) {
+                statusTextEl.textContent = 'Pembaruan otomatis dijeda saat tab tidak terlihat.';
+            }
+            return;
+        }
+
+        if (statusTextEl) {
+            statusTextEl.textContent = 'Daftar diperbarui otomatis tiap 30 detik.';
+        }
+
+        const elapsed = Date.now() - lastFetchMs;
+        if (elapsed >= baseIntervalMs) {
+            pollFeed();
+        } else {
+            scheduleNext(Math.max(5000, baseIntervalMs - elapsed));
+        }
+    });
+
+    window.addEventListener('pagehide', () => {
+        clearTimer();
+        if (activeController) {
+            activeController.abort();
+        }
+    });
+
+    scheduleNext(baseIntervalMs);
 }
 
 /**

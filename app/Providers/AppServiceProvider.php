@@ -10,6 +10,7 @@ use App\Policies\ActivityLogPolicy;
 use App\Policies\ClaimPolicy;
 use App\Policies\FoodDonationPolicy;
 use App\Policies\UserPolicy;
+use App\Services\DonationMatchingService;
 use App\Support\Angka;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Database\Eloquent\Model;
@@ -17,6 +18,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
 
 class AppServiceProvider extends ServiceProvider
@@ -45,6 +47,32 @@ class AppServiceProvider extends ServiceProvider
         // Rate limit tambahan untuk aksi sensitif (buat donasi, klaim, selesai, tolak)
         RateLimiter::for('sensitive-actions', function (Request $request): Limit {
             return Limit::perMinute(30)->by((string) ($request->user()?->id ?: $request->ip()));
+        });
+
+        // Rate limit khusus polling daftar donasi mitra
+        RateLimiter::for('mitra-feed', function (Request $request): Limit {
+            return Limit::perMinute(30)->by((string) ($request->user()?->id ?: $request->ip()));
+        });
+
+        // Sisipkan jumlah donasi tersedia pada navigasi khusus mitra terverifikasi
+        View::composer('layouts.app', function (\Illuminate\View\View $view): void {
+            $user = auth()->user();
+
+            if (! $user instanceof User || $user->role !== 'mitra' || ! $user->is_verified) {
+                $view->with('mitraAvailableCount', 0);
+
+                return;
+            }
+
+            $data = $view->getData();
+            if (array_key_exists('mitraAvailableCount', $data)) {
+                return;
+            }
+
+            $view->with(
+                'mitraAvailableCount',
+                app(DonationMatchingService::class)->jumlahTersediaUntukMitra($user)
+            );
         });
 
         // Daftarkan policy otorisasi model secara eksplisit

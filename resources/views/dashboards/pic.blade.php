@@ -7,7 +7,7 @@
     <div class="space-y-6">
         <x-page-header
             title="Dashboard PIC Sekolah"
-            :subtitle="'Selamat datang, ' . $user->name . ' · ' . $user->role_label . '. Catat sisa MBG segera setelah jam makan siswa selesai.'"
+            :subtitle="'Selamat datang, ' . $user->name . ' · ' . $user->role_label . '. Catat surplus ompreng MBG segera setelah jam makan siswa selesai.'"
         />
 
         {{-- Peringatan Terpisah Jika Ada Donasi Tersedia dengan Sisa Waktu di Bawah 30 Menit --}}
@@ -26,7 +26,7 @@
                         {{ $user->role_label }}
                     </span>
                     <h2 class="mt-3 text-xl sm:text-2xl font-bold text-gray-900">
-                        Ada sisa ompreng MBG hari ini?
+                        Ada surplus ompreng MBG hari ini?
                     </h2>
                     <p class="mt-1.5 text-sm text-gray-700 leading-relaxed">
                         Catat kondisi dan jam matang dalam kurang dari 30 detik agar mitra terdekat dapat segera menjemput sebelum batas waktu aman berakhir.

@@ -11,7 +11,7 @@
     <div class="mx-auto w-full max-w-2xl">
         <x-page-header
             title="Catat Sisa MBG"
-            subtitle="Isi data singkat ompreng atau kemasan untuk menentukan jalur penyaluran secara otomatis."
+            subtitle="Catat surplus ompreng MBG atau kemasan sekolah untuk menentukan jalur distribusi atau daur ulang secara otomatis."
             :breadcrumbs="[
                 ['label' => 'Dashboard', 'url' => route('pic.dashboard')],
                 ['label' => 'Daftar Donasi', 'url' => route('pic.donations.index')],
@@ -196,6 +196,9 @@
                     <span class="block text-sm font-bold text-gray-900">
                         4. Kondisi Ompreng <span class="text-red-700" aria-hidden="true">*</span>
                     </span>
+                    <p class="mt-1 text-xs text-gray-600 leading-relaxed">
+                        Hanya ompreng yang <strong>belum dibuka</strong> dan <strong>belum melewati batas waktu aman</strong> yang dapat didistribusikan untuk konsumsi. Kondisi selain itu dialihkan ke jalur <strong>daur ulang</strong>.
+                    </p>
                     <div class="mt-2.5 grid grid-cols-1 sm:grid-cols-3 gap-3">
                         @php
                             $kondisiList = [

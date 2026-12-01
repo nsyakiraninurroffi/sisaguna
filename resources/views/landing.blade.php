@@ -50,7 +50,7 @@
                     </div>
 
                     <h1 class="text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight text-gray-900 leading-[1.15]">
-                        Salurkan sisa MBG sekolah dengan aman sebelum terbuang.
+                        Salurkan surplus ompreng MBG sekolah dengan aman sebelum terbuang.
                     </h1>
 
                     <p class="text-lg sm:text-xl font-semibold text-brand-700">
@@ -58,7 +58,7 @@
                     </p>
 
                     <p class="max-w-xl text-sm sm:text-base text-gray-700 leading-relaxed">
-                        SisaGuna membantu guru PIC sekolah menyalurkan surplus porsi MBG kepada mitra panti dan komunitas terdekat yang layak konsumsi, serta mengalihkan sisa tak layak konsumsi ke mitra daur ulang secara cepat dan tercatat.
+                        SisaGuna membantu guru PIC sekolah menyalurkan surplus ompreng MBG kepada mitra panti dan komunitas terdekat yang layak konsumsi, serta mengalihkan makanan tak layak konsumsi ke mitra daur ulang secara cepat dan tercatat.
                     </p>
 
                     <div class="flex flex-wrap items-center gap-3 pt-1">
@@ -74,7 +74,7 @@
                 {{-- Ilustrasi SVG Hangat --}}
                 <div class="lg:col-span-5">
                     <div class="rounded-3xl border border-cream-200 bg-white p-6 sm:p-8 shadow-[var(--shadow-elevated)]">
-                        <svg viewBox="0 0 360 260" class="w-full h-auto" role="img" aria-label="Ilustrasi alur penyaluran sisa makanan sekolah SisaGuna">
+                        <svg viewBox="0 0 360 260" class="w-full h-auto" role="img" aria-label="Ilustrasi alur penyaluran surplus ompreng MBG sekolah SisaGuna">
                             <rect x="0" y="0" width="360" height="260" rx="20" fill="#fcfaf5" />
                             <circle cx="290" cy="60" r="46" fill="#dff2e5" />
                             <circle cx="72" cy="205" r="36" fill="#ffe4cc" />
@@ -125,7 +125,7 @@
                 <div class="lg:col-span-5">
                     <span class="text-xs font-bold uppercase tracking-wider text-accent-700">Latar Belakang</span>
                     <h2 class="mt-2 text-2xl sm:text-3xl font-bold tracking-tight text-gray-900">
-                        Sisa porsi sekolah punya jendela waktu yang sangat singkat.
+                        Surplus ompreng MBG sekolah punya jendela waktu yang sangat singkat.
                     </h2>
                 </div>
 

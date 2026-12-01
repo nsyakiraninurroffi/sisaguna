@@ -1,3 +1,4 @@
+@use('App\Support\Angka')
 <!DOCTYPE html>
 <html lang="id">
 <head>
@@ -74,6 +75,7 @@
                         'route' => 'mitra.donations.index',
                         'active' => 'mitra.donations.index',
                         'icon' => 'box',
+                        'badge_key' => 'mitra_available',
                     ],
                     [
                         'label' => 'Riwayat Klaim',
@@ -195,7 +197,16 @@
                         class="sg-transition flex items-center gap-3 min-h-[44px] rounded-xl px-3.5 py-2.5 text-sm font-medium {{ $isActive ? 'bg-brand-50 text-brand-800 border border-brand-200 font-semibold shadow-2xs' : 'text-gray-700 border border-transparent hover:bg-cream-100 hover:text-brand-800' }}"
                     >
                         <x-nav-icon :name="$item['icon']" class="h-5 w-5 shrink-0" />
-                        <span class="truncate">{{ $item['label'] }}</span>
+                        <span class="truncate flex-1">{{ $item['label'] }}</span>
+                        @if (($item['badge_key'] ?? null) === 'mitra_available')
+                            @php $jumlahTersediaNav = (int) ($mitraAvailableCount ?? 0); @endphp
+                            <span
+                                data-mitra-available-badge
+                                class="{{ $jumlahTersediaNav > 0 ? 'inline-flex' : 'hidden' }} items-center justify-center min-w-[22px] h-[22px] rounded-full bg-accent-600 px-1.5 text-[11px] font-bold text-white"
+                            >
+                                {{ Angka::format($jumlahTersediaNav) }}
+                            </span>
+                        @endif
                     </a>
                 @endforeach
             </nav>
@@ -301,7 +312,18 @@
                         @if ($isActive) aria-current="page" @endif
                         class="sg-transition flex flex-col items-center justify-center gap-0.5 min-h-[48px] rounded-xl px-2 py-1 text-[11px] font-semibold {{ $isActive ? 'bg-brand-50 text-brand-800' : 'text-gray-600 hover:bg-cream-100 hover:text-brand-800' }}"
                     >
-                        <x-nav-icon :name="$item['icon']" class="h-5 w-5 shrink-0" />
+                        <span class="relative inline-flex">
+                            <x-nav-icon :name="$item['icon']" class="h-5 w-5 shrink-0" />
+                            @if (($item['badge_key'] ?? null) === 'mitra_available')
+                                @php $jumlahTersediaNav = (int) ($mitraAvailableCount ?? 0); @endphp
+                                <span
+                                    data-mitra-available-badge
+                                    class="{{ $jumlahTersediaNav > 0 ? 'inline-flex' : 'hidden' }} absolute -top-1.5 -right-2.5 items-center justify-center min-w-[18px] h-[18px] rounded-full bg-accent-600 px-1 text-[10px] font-bold text-white"
+                                >
+                                    {{ Angka::format($jumlahTersediaNav) }}
+                                </span>
+                            @endif
+                        </span>
                         <span class="truncate max-w-full">{{ $item['short'] }}</span>
                     </a>
                 @endforeach

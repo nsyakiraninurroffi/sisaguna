@@ -4,6 +4,7 @@ namespace Tests\Unit;
 
 use App\Models\User;
 use App\Support\Angka;
+use App\Support\Telepon;
 use Tests\TestCase;
 
 class UiHelperTest extends TestCase
@@ -45,5 +46,24 @@ class UiHelperTest extends TestCase
         $this->assertSame('100,0', Angka::format(100.0, 1));
         $this->assertSame('1,25', Angka::format(1.25, 2));
         $this->assertSame('1.234,56', Angka::format(1234.56, 2));
+    }
+
+    /**
+     * Helper Telepon::keFormatWhatsapp menormalkan ragam format nomor telepon Indonesia ke awalan 62.
+     */
+    public function test_helper_normalisasi_nomor_whatsapp(): void
+    {
+        $this->assertSame('6281234567890', Telepon::keFormatWhatsapp('0812-3456-7890'));
+        $this->assertSame('6281234567890', Telepon::keFormatWhatsapp('+62 812 3456 7890'));
+        $this->assertSame('6281234567890', Telepon::keFormatWhatsapp('6281234567890'));
+        $this->assertSame('6281234567890', Telepon::keFormatWhatsapp('62081234567890'));
+        $this->assertSame('6281234567890', Telepon::keFormatWhatsapp('81234567890'));
+        $this->assertNull(Telepon::keFormatWhatsapp(null));
+        $this->assertNull(Telepon::keFormatWhatsapp(''));
+        $this->assertNull(Telepon::keFormatWhatsapp('---'));
+
+        $url = Telepon::buatUrlWhatsapp('081234567890', 'Halo MBG & Porsi');
+        $this->assertSame('https://wa.me/6281234567890?text=Halo%20MBG%20%26%20Porsi', $url);
+        $this->assertNull(Telepon::buatUrlWhatsapp(null, 'Pesan'));
     }
 }

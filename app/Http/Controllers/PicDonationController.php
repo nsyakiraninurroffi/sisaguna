@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\StoreDonationRequest;
 use App\Models\FoodDonation;
+use App\Services\DonationMatchingService;
 use App\Services\DonationService;
 use App\Services\FoodSafetyService;
 use Illuminate\Http\RedirectResponse;
@@ -15,7 +16,8 @@ class PicDonationController extends Controller
 {
     public function __construct(
         private readonly DonationService $donationService,
-        private readonly FoodSafetyService $foodSafetyService
+        private readonly FoodSafetyService $foodSafetyService,
+        private readonly DonationMatchingService $matchingService
     ) {}
 
     /**
@@ -63,9 +65,12 @@ class PicDonationController extends Controller
     {
         Gate::authorize('view', $foodDonation);
 
+        $donation = $this->donationService->detail($foodDonation);
+
         return view('pic.donations.show', [
-            'donation' => $this->donationService->detail($foodDonation),
+            'donation' => $donation,
             'foodSafetyService' => $this->foodSafetyService,
+            'nearestMitras' => $this->matchingService->mitraTerdekatUntukDonasi($donation, 3),
         ]);
     }
 }

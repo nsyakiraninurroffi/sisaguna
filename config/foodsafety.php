@@ -27,4 +27,7 @@ return [
 
     // ASUMSI AWAL: estimasi berat rata-rata per porsi (kg) untuk perhitungan dampak dan wajib diverifikasi.
     'berat_kg_per_porsi' => 0.4,
+
+    // ASUMSI AWAL: kecepatan rata-rata kendaraan dalam kota (km/jam) untuk estimasi waktu tempuh mitra.
+    'kecepatan_tempuh_kmh' => 25,
 ];

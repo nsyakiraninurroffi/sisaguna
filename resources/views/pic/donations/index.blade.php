@@ -35,7 +35,7 @@
     @if ($donations->isEmpty())
         <x-empty-state
             title="Belum ada donasi makanan"
-            description="Anda belum mencatat sisa makanan MBG. Mulai input donasi pertama untuk menentukan jalur distribusi atau daur ulang secara otomatis."
+            description="Anda belum mencatat surplus ompreng MBG. Mulai input donasi pertama untuk menentukan jalur distribusi atau daur ulang secara otomatis."
         >
             <x-button variant="primary" :href="route('pic.donations.create')">
                 Catat Sisa MBG Pertama

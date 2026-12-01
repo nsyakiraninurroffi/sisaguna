@@ -34,6 +34,10 @@
         : ($sisaMenit < 90 ? 'bg-amber-500' : 'bg-brand-600');
 
     $jarakTampil = $distanceKm ?? $donation->distance_km ?? null;
+    $jarakUntukHitung = $jarakTampil !== null ? round((float) $jarakTampil, 2) : null;
+    $estimasiTempuh = $donation->estimated_travel_minutes
+        ?? ($jarakUntukHitung !== null ? $foodSafetyService->estimasiTempuhMenit($jarakUntukHitung) : null);
+    $bisaDijangkau = $donation->is_reachable ?? $foodSafetyService->bisaDijangkau($donation, $jarakUntukHitung);
     $tampilkanIndikatorSisa = $donation->status === 'tersedia';
 @endphp
 
@@ -139,7 +143,22 @@
                 <p class="text-[11px] text-gray-600">
                     Hingga {{ $batasAmbil->format('d/m/Y H:i') }} WIB
                 </p>
+
+                @if ($mode === 'mitra' && $estimasiTempuh !== null)
+                    <p class="pt-1 border-t border-cream-200/80 text-xs font-medium text-gray-700">
+                        Estimasi tempuh: <span class="font-bold text-gray-900">&plusmn;@angka($estimasiTempuh) menit</span>
+                    </p>
+                @endif
             </div>
+
+            @if ($mode === 'mitra' && ! $bisaDijangkau)
+                <div role="alert" class="rounded-xl border border-amber-300 bg-amber-50 px-3 py-2.5 text-xs text-amber-900">
+                    <p class="font-bold">Mungkin tidak sempat</p>
+                    <p class="mt-0.5 text-[11px] leading-relaxed">
+                        Estimasi perjalanan (&plusmn;@angka($estimasiTempuh ?? 0) menit) melebihi sisa waktu pengambilan ({{ Angka::format($sisaMenit) }} menit).
+                    </p>
+                </div>
+            @endif
         @else
             <div class="rounded-xl bg-cream-50/70 border border-cream-200 px-3 py-2.5 text-xs text-gray-600">
                 <span>{{ $labelBatas }}: {{ $batasAmbil->format('d/m/Y H:i') }} WIB</span>
@@ -158,13 +177,27 @@
                         <path fill-rule="evenodd" d="M3 10a.75.75 0 0 1 .75-.75h10.638L10.23 5.29a.75.75 0 1 1 1.04-1.08l5.5 5.25a.75.75 0 0 1 0 1.08l-5.5 5.25a.75.75 0 1 1-1.04-1.08l4.158-3.96H3.75A.75.75 0 0 1 3 10Z" clip-rule="evenodd" />
                     </svg>
                 </a>
-            @else
+            @elseif ($bisaDijangkau)
                 <form method="POST" action="{{ route('mitra.donations.claim', $donation) }}">
                     @csrf
                     <x-button variant="primary" type="submit" class="w-full" loading-text="Memproses...">
                         Klaim Donasi
                     </x-button>
                 </form>
+            @else
+                <div class="space-y-1.5">
+                    <button
+                        type="button"
+                        disabled
+                        aria-disabled="true"
+                        class="inline-flex items-center justify-center gap-2 min-h-[44px] w-full rounded-[var(--radius-control)] border border-gray-200 bg-gray-100 px-4 py-2.5 text-sm font-semibold text-gray-500 cursor-not-allowed"
+                    >
+                        Klaim Donasi
+                    </button>
+                    <p class="text-[11px] text-center text-gray-600">
+                        Tombol dinonaktifkan karena waktu tempuh melebihi sisa batas pengambilan.
+                    </p>
+                </div>
             @endif
         </div>
     </div>

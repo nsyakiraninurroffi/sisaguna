@@ -102,6 +102,37 @@ class FoodSafetyService
     }
 
     /**
+     * Menghitung estimasi waktu tempuh (menit, dibulatkan ke atas) berdasarkan jarak km dan kecepatan kota.
+     */
+    public function estimasiTempuhMenit(float $jarakKm): int
+    {
+        if ($jarakKm <= 0) {
+            return 0;
+        }
+
+        $kecepatanKmh = max(1.0, (float) config('foodsafety.kecepatan_tempuh_kmh', 25));
+
+        // Pembulatan toleransi floating point sebelum ceil agar nilai tepat di batas tidak naik 1 menit
+        return (int) ceil(round(($jarakKm / $kecepatanKmh) * 60, 4));
+    }
+
+    /**
+     * Memeriksa apakah donasi masih sempat dijangkau mitra sebelum batas waktu pengambilan habis.
+     */
+    public function bisaDijangkau(FoodDonation $donation, ?float $jarakKm): bool
+    {
+        if ($this->sudahLewatBatasAmbil($donation)) {
+            return false;
+        }
+
+        if ($jarakKm === null) {
+            return true;
+        }
+
+        return $this->estimasiTempuhMenit($jarakKm) <= $this->sisaMenitAmbil($donation);
+    }
+
+    /**
      * Mengembalikan teks alasan bahasa Indonesia dari hasil penetapan jalur keamanan pangan.
      */
     public function alasanJalur(

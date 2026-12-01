@@ -426,4 +426,131 @@ class PicDonationTest extends TestCase
         $pageTwo->assertOk();
         $this->assertCount(2, $pageTwo->viewData('donations'));
     }
+
+    /**
+     * Halaman detail donasi PIC menampilkan maks 3 mitra terverifikasi terdekat sesuai jalur
+     * yang masih terjangkau beserta tautan Kabari via WhatsApp berformat 62.
+     */
+    public function test_detail_donasi_pic_menampilkan_tiga_mitra_terdekat_dengan_tautan_whatsapp(): void
+    {
+        Carbon::setTestNow(Carbon::create(2026, 12, 1, 10, 0, 0, 'Asia/Jakarta'));
+
+        $pic = User::factory()->pic()->create([
+            'organization_name' => 'SDN Merdeka 01',
+            'latitude' => -6.8200,
+            'longitude' => 107.1400,
+        ]);
+
+        $mitraSatu = User::factory()->mitra('distribusi')->verified()->create([
+            'organization_name' => 'Panti Terdekat 1',
+            'phone' => '081111111111',
+            'latitude' => -6.8250,
+            'longitude' => 107.1400,
+        ]);
+        $mitraDua = User::factory()->mitra('distribusi')->verified()->create([
+            'organization_name' => 'Panti Terdekat 2',
+            'phone' => '+62 822-2222-2222',
+            'latitude' => -6.8350,
+            'longitude' => 107.1400,
+        ]);
+        $mitraTiga = User::factory()->mitra('distribusi')->verified()->create([
+            'organization_name' => 'Panti Terdekat 3',
+            'phone' => '628333333333',
+            'latitude' => -6.8500,
+            'longitude' => 107.1400,
+        ]);
+        $mitraKeempat = User::factory()->mitra('distribusi')->verified()->create([
+            'organization_name' => 'Panti Keempat Agak Jauh',
+            'phone' => '084444444444',
+            'latitude' => -6.8800,
+            'longitude' => 107.1400,
+        ]);
+        $mitraTidakTerjangkau = User::factory()->mitra('distribusi')->verified()->create([
+            'organization_name' => 'Panti Sangat Jauh',
+            'phone' => '085555555555',
+            'latitude' => -6.5000,
+            'longitude' => 107.1400,
+        ]);
+        $mitraBelumVerifikasi = User::factory()->mitra('distribusi')->unverified()->create([
+            'organization_name' => 'Panti Belum Verifikasi',
+            'phone' => '086666666666',
+            'latitude' => -6.8205,
+            'longitude' => 107.1400,
+        ]);
+        $mitraDaurUlang = User::factory()->mitra('daur_ulang')->verified()->create([
+            'organization_name' => 'Kompos Dekat Sekali',
+            'phone' => '087777777777',
+            'latitude' => -6.8202,
+            'longitude' => 107.1400,
+        ]);
+
+        // Donasi distribusi (tersisa 45 menit: 3 mitra terdekat terjangkau, mitra 35+ km tidak terjangkau)
+        $donasiDistribusi = FoodDonation::factory()->create([
+            'pic_id' => $pic->id,
+            'menu_name' => 'Nasi Box Segel MBG',
+            'portions' => 45,
+            'route' => 'distribusi',
+            'status' => 'tersedia',
+            'safe_until' => now()->addMinutes(45),
+        ]);
+
+        $response = $this->actingAs($pic)->get(route('pic.donations.show', $donasiDistribusi));
+        $response->assertOk()
+            ->assertSee('Kabari Mitra Terdekat via WhatsApp')
+            ->assertSee($mitraSatu->organization_name)
+            ->assertSee($mitraDua->organization_name)
+            ->assertSee($mitraTiga->organization_name)
+            ->assertDontSee($mitraKeempat->organization_name)
+            ->assertDontSee($mitraTidakTerjangkau->organization_name)
+            ->assertDontSee($mitraBelumVerifikasi->organization_name)
+            ->assertDontSee($mitraDaurUlang->organization_name)
+            ->assertSee('https://wa.me/6281111111111?text=', false)
+            ->assertSee('https://wa.me/6282222222222?text=', false)
+            ->assertSee('https://wa.me/628333333333?text=', false)
+            ->assertSee(rawurlencode('Nasi Box Segel MBG'), false)
+            ->assertSee(rawurlencode('45 porsi'), false)
+            ->assertSee(rawurlencode('01/12/2026 10:45 WIB'), false)
+            ->assertSee(rawurlencode(route('mitra.donations.index')), false);
+
+        // Donasi daur_ulang menampilkan mitra daur ulang terverifikasi yang sesuai
+        $donasiDaurUlang = FoodDonation::factory()->create([
+            'pic_id' => $pic->id,
+            'menu_name' => 'Menu Terbuka Sisa',
+            'portions' => 15,
+            'food_condition' => 'dibuka',
+            'route' => 'daur_ulang',
+            'status' => 'tersedia',
+            'safe_until' => now()->subHours(2),
+        ]);
+
+        $this->actingAs($pic)
+            ->get(route('pic.donations.show', $donasiDaurUlang))
+            ->assertOk()
+            ->assertSee($mitraDaurUlang->organization_name)
+            ->assertSee('https://wa.me/6287777777777?text=', false)
+            ->assertDontSee($mitraSatu->organization_name);
+    }
+
+    /**
+     * Halaman utama dan form input PIC menampilkan istilah surplus ompreng MBG,
+     * mempertahankan tagline, serta menjelaskan syarat distribusi ompreng belum dibuka.
+     */
+    public function test_istilah_surplus_ompreng_mbg_dan_penjelasan_syarat_distribusi_tampil(): void
+    {
+        $pic = User::factory()->pic()->create();
+
+        $this->get('/')
+            ->assertOk()
+            ->assertSee('surplus ompreng MBG')
+            ->assertSee('Sisa MBG, jadi guna.')
+            ->assertSee('daur ulang');
+
+        $this->actingAs($pic)
+            ->get(route('pic.donations.create'))
+            ->assertOk()
+            ->assertSee('surplus ompreng MBG')
+            ->assertSee('belum dibuka')
+            ->assertSee('belum melewati batas waktu aman')
+            ->assertSee('didistribusikan');
+    }
 }

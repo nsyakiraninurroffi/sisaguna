@@ -147,6 +147,65 @@
             </dl>
         </x-card>
 
+        @if ($donation->status === 'tersedia' && ! $foodSafetyService->sudahLewatBatasAmbil($donation))
+            <x-card padding="p-5 sm:p-8" class="border-brand-200 bg-brand-50/35">
+                <div class="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-2">
+                    <div>
+                        <h2 class="text-base sm:text-lg font-bold text-gray-900">
+                            Kabari Mitra Terdekat via WhatsApp
+                        </h2>
+                        <p class="mt-1 text-xs sm:text-sm text-gray-600">
+                            Menampilkan maksimal 3 mitra {{ $donation->route === 'daur_ulang' ? 'daur ulang' : 'distribusi' }} terverifikasi terdekat yang masih sempat menjangkau batas pengambilan.
+                        </p>
+                    </div>
+                    <x-status-badge :status="$donation->route" />
+                </div>
+
+                @if ($nearestMitras->isEmpty())
+                    <p class="mt-4 rounded-xl border border-cream-200 bg-white px-4 py-3 text-sm text-gray-600">
+                        Belum ada mitra terverifikasi bernomor WhatsApp yang sesuai jalur dan masih sempat menjangkau donasi ini.
+                    </p>
+                @else
+                    <ul class="mt-4 divide-y divide-cream-200 rounded-2xl border border-cream-200 bg-white">
+                        @foreach ($nearestMitras as $item)
+                            @php
+                                $mitraUser = $item['mitra'];
+                            @endphp
+                            <li class="p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+                                <div class="min-w-0 space-y-1">
+                                    <p class="font-bold text-gray-900 truncate">
+                                        {{ $mitraUser->organization_name ?: $mitraUser->name }}
+                                    </p>
+                                    <p class="text-xs text-gray-600">
+                                        @if ($item['distance_km'] !== null)
+                                            Jarak @angka($item['distance_km'], 2) km
+                                            @if ($item['estimated_travel_minutes'] !== null)
+                                                &middot; Estimasi tempuh &plusmn;@angka($item['estimated_travel_minutes']) menit
+                                            @endif
+                                        @else
+                                            Koordinat lokasi belum lengkap
+                                        @endif
+                                    </p>
+                                </div>
+
+                                <a
+                                    href="{{ $item['whatsapp_url'] }}"
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    class="sg-transition inline-flex items-center justify-center gap-2 min-h-[44px] shrink-0 rounded-[var(--radius-control)] bg-brand-700 px-4 py-2 text-xs sm:text-sm font-semibold text-white shadow-2xs hover:bg-brand-800 focus:outline-none focus:ring-2 focus:ring-brand-700/30"
+                                >
+                                    <svg class="h-4 w-4 shrink-0" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+                                        <path fill-rule="evenodd" d="M10 2c-4.418 0-8 3.313-8 7.4 0 1.622.567 3.122 1.528 4.34L2.5 17.5l3.927-.986A8.31 8.31 0 0 0 10 16.8c4.418 0 8-3.313 8-7.4S14.418 2 10 2Zm-2.5 6.4a.9.9 0 1 1 0 1.8.9.9 0 0 1 0-1.8Zm2.5 0a.9.9 0 1 1 0 1.8.9.9 0 0 1 0-1.8Zm2.5 0a.9.9 0 1 1 0 1.8.9.9 0 0 1 0-1.8Z" clip-rule="evenodd" />
+                                    </svg>
+                                    <span>Kabari via WhatsApp</span>
+                                </a>
+                            </li>
+                        @endforeach
+                    </ul>
+                @endif
+            </x-card>
+        @endif
+
         <x-card padding="p-5 sm:p-8">
             <h2 class="text-base sm:text-lg font-bold text-gray-900">
                 Riwayat Aktivitas

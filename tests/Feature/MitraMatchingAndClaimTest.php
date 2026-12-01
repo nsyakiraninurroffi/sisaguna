@@ -6,6 +6,7 @@ use App\Models\Claim;
 use App\Models\FoodDonation;
 use App\Models\User;
 use App\Services\ClaimService;
+use App\Services\FoodSafetyService;
 use App\Services\HaversineService;
 use Carbon\Carbon;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -433,5 +434,157 @@ class MitraMatchingAndClaimTest extends TestCase
         $pageTwo = $this->actingAs($mitra)->get(route('mitra.claims.index', ['page' => 2]));
         $pageTwo->assertOk();
         $this->assertCount(2, $pageTwo->viewData('claims'));
+    }
+
+    /**
+     * Daftar mitra menampilkan estimasi tempuh, memberi peringatan & menonaktifkan klaim bila tidak sempat,
+     * serta ClaimService menolak klaim yang melampaui sisa waktu baik lewat HTTP maupun service langsung.
+     */
+    public function test_estimasi_tempuh_tepat_batas_berhasil_dan_tidak_terjangkau_ditolak(): void
+    {
+        Carbon::setTestNow(Carbon::create(2026, 12, 1, 10, 0, 0, 'Asia/Jakarta'));
+
+        $pic = User::factory()->pic()->create([
+            'latitude' => -6.8200,
+            'longitude' => 107.1400,
+        ]);
+
+        // Sekitar 11,12 km di sebelah utara PIC (~27 menit tempuh dengan 25 km/jam)
+        $mitra = User::factory()->mitra('distribusi')->verified()->create([
+            'latitude' => -6.7200,
+            'longitude' => 107.1400,
+        ]);
+
+        $haversine = app(HaversineService::class);
+        $foodSafety = app(FoodSafetyService::class);
+        $jarakBulat = round($haversine->hitungJarakKm(-6.8200, 107.1400, -6.7200, 107.1400), 2);
+        $estimasiMenit = $foodSafety->estimasiTempuhMenit($jarakBulat);
+
+        $donasiTerjangkau = FoodDonation::factory()->create([
+            'pic_id' => $pic->id,
+            'menu_name' => 'Menu Terjangkau',
+            'route' => 'distribusi',
+            'status' => 'tersedia',
+            'safe_until' => now()->addMinutes($estimasiMenit + 15),
+        ]);
+
+        $donasiTepatBatas = FoodDonation::factory()->create([
+            'pic_id' => $pic->id,
+            'menu_name' => 'Menu Tepat Batas',
+            'route' => 'distribusi',
+            'status' => 'tersedia',
+            'safe_until' => now()->addMinutes($estimasiMenit),
+        ]);
+
+        $donasiTidakSempat = FoodDonation::factory()->create([
+            'pic_id' => $pic->id,
+            'menu_name' => 'Menu Tidak Sempat',
+            'route' => 'distribusi',
+            'status' => 'tersedia',
+            'safe_until' => now()->addMinutes(max(1, $estimasiMenit - 5)),
+        ]);
+
+        // Daftar mitra menampilkan estimasi tempuh, peringatan "Mungkin tidak sempat", dan menonaktifkan klaim donasi jauh
+        $response = $this->actingAs($mitra)->get(route('mitra.donations.index'));
+        $response->assertOk()
+            ->assertSee('Estimasi tempuh')
+            ->assertSee('Mungkin tidak sempat')
+            ->assertSee('Tombol dinonaktifkan karena waktu tempuh melebihi sisa batas pengambilan.')
+            ->assertSee(route('mitra.donations.claim', $donasiTerjangkau))
+            ->assertSee(route('mitra.donations.claim', $donasiTepatBatas))
+            ->assertDontSee('action="'.route('mitra.donations.claim', $donasiTidakSempat).'"', false);
+
+        // Kasus tidak terjangkau ditolak oleh server saat POST klaim maupun lewat ClaimService langsung
+        $this->actingAs($mitra)
+            ->from(route('mitra.donations.index'))
+            ->post(route('mitra.donations.claim', $donasiTidakSempat))
+            ->assertRedirect(route('mitra.donations.index'))
+            ->assertSessionHasErrors('claim');
+
+        $this->assertSame('tersedia', $donasiTidakSempat->fresh()->status);
+
+        $claimService = app(ClaimService::class);
+        $ditolakService = false;
+        try {
+            $claimService->klaim($mitra, $donasiTidakSempat);
+        } catch (ValidationException $e) {
+            $ditolakService = true;
+            $this->assertArrayHasKey('claim', $e->errors());
+        }
+        $this->assertTrue($ditolakService);
+
+        // Kasus tepat di batas tetap berhasil diklaim
+        $claimTepat = $claimService->klaim($mitra, $donasiTepatBatas);
+        $this->assertSame('menunggu', $claimTepat->status);
+        $this->assertSame('diklaim', $donasiTepatBatas->fresh()->status);
+
+        // Kasus terjangkau juga berhasil diklaim via HTTP
+        $this->actingAs($mitra)
+            ->post(route('mitra.donations.claim', $donasiTerjangkau))
+            ->assertRedirect(route('mitra.claims.index'))
+            ->assertSessionHas('success');
+    }
+
+    /**
+     * Endpoint feed pembaruan otomatis hanya bisa diakses mitra terverifikasi,
+     * sinkron dengan daftar halaman utama, dan jumlahnya tampil pada badge navigasi.
+     */
+    public function test_endpoint_feed_mitra_hanya_mitra_terverifikasi_dan_sinkron(): void
+    {
+        Carbon::setTestNow(Carbon::create(2026, 12, 1, 10, 0, 0, 'Asia/Jakarta'));
+
+        $admin = User::factory()->admin()->create();
+        $pic = User::factory()->pic()->create([
+            'latitude' => -6.8200,
+            'longitude' => 107.1400,
+        ]);
+        $mitraUnverified = User::factory()->mitra('distribusi')->unverified()->create();
+        $mitraVerified = User::factory()->mitra('distribusi')->verified()->create([
+            'latitude' => -6.8220,
+            'longitude' => 107.1410,
+        ]);
+
+        $donasiAktif = FoodDonation::factory()->create([
+            'pic_id' => $pic->id,
+            'menu_name' => 'Paket Segel Live Feed',
+            'route' => 'distribusi',
+            'status' => 'tersedia',
+            'safe_until' => now()->addHours(2),
+        ]);
+
+        // Donasi jalur berbeda tidak masuk daftar maupun badge
+        FoodDonation::factory()->create([
+            'pic_id' => $pic->id,
+            'menu_name' => 'Paket Daur Ulang',
+            'route' => 'daur_ulang',
+            'status' => 'tersedia',
+            'safe_until' => now()->subHours(2),
+        ]);
+
+        // Tamu dan peran lain tidak boleh mengakses endpoint feed
+        $this->get(route('mitra.donations.feed'))->assertRedirect(route('login'));
+        $this->actingAs($admin)->get(route('mitra.donations.feed'))->assertForbidden();
+        $this->actingAs($pic)->get(route('mitra.donations.feed'))->assertForbidden();
+        $this->actingAs($mitraUnverified)->get(route('mitra.donations.feed'))->assertForbidden();
+
+        // Halaman utama memuat konfigurasi polling 30 detik & badge jumlah donasi tersedia
+        $halamanUtama = $this->actingAs($mitraVerified)->get(route('mitra.donations.index'));
+        $halamanUtama->assertOk()
+            ->assertSee('data-feed-url="'.route('mitra.donations.feed').'"', false)
+            ->assertSee('data-poll-interval="30000"', false)
+            ->assertSee('data-mitra-available-badge', false)
+            ->assertSee('Paket Segel Live Feed')
+            ->assertDontSee('Paket Daur Ulang');
+
+        // Endpoint JSON feed mengembalikan data & HTML yang sama dengan halaman utama
+        $feed = $this->actingAs($mitraVerified)->getJson(route('mitra.donations.feed'));
+        $feed->assertOk()
+            ->assertJsonPath('total', 1)
+            ->assertJsonCount(1, 'items')
+            ->assertJsonPath('items.0.id', $donasiAktif->id)
+            ->assertJsonPath('items.0.menu_name', 'Paket Segel Live Feed')
+            ->assertJsonPath('items.0.is_reachable', true);
+
+        $this->assertStringContainsString('Paket Segel Live Feed', $feed->json('html'));
     }
 }

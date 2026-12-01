@@ -63,6 +63,9 @@ Route::middleware('auth')->group(function (): void {
     // Fitur matching donasi dan klaim khusus mitra terverifikasi
     Route::middleware(['role:mitra', 'verified.mitra'])->prefix('mitra')->name('mitra.')->group(function (): void {
         Route::get('/donasi', [MitraDonationController::class, 'index'])->name('donations.index');
+        Route::get('/donasi/data', [MitraDonationController::class, 'feed'])
+            ->middleware('throttle:mitra-feed')
+            ->name('donations.feed');
         Route::post('/donasi/{foodDonation}/klaim', [MitraClaimController::class, 'store'])
             ->middleware('throttle:sensitive-actions')
             ->name('donations.claim');

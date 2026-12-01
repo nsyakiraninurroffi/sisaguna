@@ -65,6 +65,14 @@ class ClaimService
 
             $distanceKm = $this->hitungJarakKm($mitra, $lockedDonation);
 
+            if (! $this->foodSafetyService->bisaDijangkau($lockedDonation, $distanceKm)) {
+                $estimasiMenit = $this->foodSafetyService->estimasiTempuhMenit((float) $distanceKm);
+
+                throw ValidationException::withMessages([
+                    'claim' => "Donasi ini mungkin tidak sempat diambil sebelum batas waktu habis (estimasi tempuh {$estimasiMenit} menit).",
+                ]);
+            }
+
             $claim = Claim::create([
                 'food_donation_id' => $lockedDonation->id,
                 'mitra_id' => $mitra->id,
