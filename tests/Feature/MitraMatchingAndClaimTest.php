@@ -366,7 +366,9 @@ class MitraMatchingAndClaimTest extends TestCase
         $donasiDitolak->refresh();
         $this->assertSame('ditolak', $claimDitolak->status);
         $this->assertSame('Aroma makanan sudah berubah asam.', $claimDitolak->reject_reason);
-        $this->assertSame('ditolak', $donasiDitolak->status);
+        // Penolakan pada jalur distribusi otomatis me-reroute donasi ke daur_ulang dengan status tersedia
+        $this->assertSame('daur_ulang', $donasiDitolak->route);
+        $this->assertSame('tersedia', $donasiDitolak->status);
         $this->assertDatabaseHas('activity_logs', [
             'user_id' => $mitra->id,
             'food_donation_id' => $donasiDitolak->id,

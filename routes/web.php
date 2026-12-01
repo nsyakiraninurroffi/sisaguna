@@ -1,6 +1,8 @@
 <?php
 
 use App\Http\Controllers\AdminDashboardController;
+use App\Http\Controllers\AdminLogController;
+use App\Http\Controllers\AdminMitraController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\MitraClaimController;
 use App\Http\Controllers\MitraDashboardController;
@@ -20,10 +22,14 @@ Route::middleware('guest')->group(function (): void {
 Route::middleware('auth')->group(function (): void {
     Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 
-    // Dashboard placeholder per role
-    Route::get('/admin', [AdminDashboardController::class, 'index'])
-        ->middleware('role:admin')
-        ->name('admin.dashboard');
+    // Dashboard dan fitur administrasi khusus role admin
+    Route::middleware('role:admin')->prefix('admin')->name('admin.')->group(function (): void {
+        Route::get('/', [AdminDashboardController::class, 'index'])->name('dashboard');
+        Route::get('/mitra', [AdminMitraController::class, 'index'])->name('mitra.index');
+        Route::post('/mitra/{mitra}/verifikasi', [AdminMitraController::class, 'verify'])->name('mitra.verify');
+        Route::post('/mitra/{mitra}/cabut-verifikasi', [AdminMitraController::class, 'revoke'])->name('mitra.revoke');
+        Route::get('/log', [AdminLogController::class, 'index'])->name('logs.index');
+    });
 
     Route::get('/pic', [PicDashboardController::class, 'index'])
         ->middleware('role:pic')

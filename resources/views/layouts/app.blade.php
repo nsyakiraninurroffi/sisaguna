@@ -21,7 +21,28 @@
 
                 @auth
                     <div class="flex flex-wrap items-center justify-between sm:justify-end gap-3 sm:gap-5 w-full sm:w-auto">
-                        @if (auth()->user()->role === 'pic')
+                        @if (auth()->user()->role === 'admin')
+                            <nav aria-label="Menu Admin" class="flex flex-wrap items-center gap-2 sm:gap-3 text-sm">
+                                <a
+                                    href="{{ route('admin.dashboard') }}"
+                                    class="rounded-md px-2.5 py-1.5 font-medium {{ request()->routeIs('admin.dashboard') ? 'bg-green-50 text-green-700' : 'text-gray-600 hover:text-green-700' }}"
+                                >
+                                    Dashboard
+                                </a>
+                                <a
+                                    href="{{ route('admin.mitra.index') }}"
+                                    class="rounded-md px-2.5 py-1.5 font-medium {{ request()->routeIs('admin.mitra.*') ? 'bg-green-50 text-green-700' : 'text-gray-600 hover:text-green-700' }}"
+                                >
+                                    Kelola Mitra
+                                </a>
+                                <a
+                                    href="{{ route('admin.logs.index') }}"
+                                    class="rounded-md px-2.5 py-1.5 font-medium {{ request()->routeIs('admin.logs.*') ? 'bg-green-50 text-green-700' : 'text-gray-600 hover:text-green-700' }}"
+                                >
+                                    Log Aktivitas
+                                </a>
+                            </nav>
+                        @elseif (auth()->user()->role === 'pic')
                             <nav aria-label="Menu PIC" class="flex flex-wrap items-center gap-2 sm:gap-3 text-sm">
                                 <a
                                     href="{{ route('pic.dashboard') }}"

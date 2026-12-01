@@ -172,16 +172,29 @@ class ClaimService
                 'reject_reason' => $alasan,
             ]);
 
-            $lockedDonation->update([
-                'status' => 'ditolak',
-            ]);
+            if ($lockedDonation->route === 'distribusi') {
+                // Reroute donasi distribusi yang ditolak menjadi daur_ulang dan tersedia kembali untuk mitra daur ulang
+                $lockedDonation->update([
+                    'route' => 'daur_ulang',
+                    'status' => 'tersedia',
+                ]);
 
-            // Catat penolakan serah terima beserta alasannya ke activity_logs
+                $deskripsi = "Mitra {$mitra->name} menolak serah terima donasi {$lockedDonation->menu_name}. Jalur diubah dari distribusi ke daur_ulang (status tersedia). Alasan: {$alasan}.";
+            } else {
+                // Jika jalur sudah daur_ulang, penolakan bersifat final
+                $lockedDonation->update([
+                    'status' => 'ditolak',
+                ]);
+
+                $deskripsi = "Mitra {$mitra->name} menolak serah terima donasi {$lockedDonation->menu_name} pada jalur daur_ulang (status final ditolak). Alasan: {$alasan}.";
+            }
+
+            // Catat penolakan serah terima beserta perubahan jalur dan alasannya ke activity_logs
             ActivityLog::create([
                 'user_id' => $mitra->id,
                 'food_donation_id' => $lockedDonation->id,
                 'action' => 'serah_terima_ditolak',
-                'description' => "Mitra {$mitra->name} menolak serah terima donasi {$lockedDonation->menu_name}. Alasan: {$alasan}.",
+                'description' => $deskripsi,
             ]);
 
             return $lockedClaim;
