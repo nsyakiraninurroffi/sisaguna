@@ -9,56 +9,103 @@
         foreach ($trenMingguan as $minggu) {
             $maxPorsi = max($maxPorsi, (int) $minggu['tersalurkan'], (int) $minggu['didaur_ulang'], (int) $minggu['kedaluwarsa']);
         }
+        $midPorsi = (int) round($maxPorsi / 2);
+
+        $totalPorsi = max(1, (int) ($impact['total_porsi'] ?? 0));
+        $pctDistribusi = $impact['total_porsi'] > 0 ? round(($impact['total_porsi_tersalurkan'] / $totalPorsi) * 100, 1) : 0.0;
+        $pctDaurUlang = $impact['total_porsi'] > 0 ? round(($impact['total_porsi_didaur_ulang'] / $totalPorsi) * 100, 1) : 0.0;
+        $pctKedaluwarsa = $impact['total_porsi'] > 0 ? round(($impact['total_porsi_kedaluwarsa'] / $totalPorsi) * 100, 1) : 0.0;
     @endphp
 
     <div class="space-y-6">
-        <x-card padding="p-6 sm:p-8">
-            <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
-                <div>
-                    <span class="inline-flex items-center rounded-full bg-brand-50 border border-brand-200 px-3 py-1 text-xs font-semibold text-brand-800">
-                        Role: {{ $user->role }}
-                    </span>
+        <x-page-header
+            :title="'Dashboard Dampak ' . config('app.name', 'SisaGuna')"
+            :subtitle="'Selamat datang, ' . $user->name . ' (Role: ' . $user->role . '). Pantau dampak penyelamatan pangan dan verifikasi mitra.'"
+            :breadcrumbs="[['label' => 'Dashboard Admin']]"
+        >
+            <x-slot:actions>
+                <x-button variant="primary" :href="route('admin.mitra.index')">
+                    Verifikasi Mitra
+                </x-button>
+                <x-button variant="secondary" :href="route('admin.logs.index')">
+                    Lihat Log Aktivitas
+                </x-button>
+            </x-slot:actions>
+        </x-page-header>
 
-                    <h1 class="mt-3 text-xl sm:text-2xl font-bold text-gray-900">
-                        Dashboard Dampak {{ config('app.name', 'SisaGuna') }}
-                    </h1>
+        {{-- Panel Perlu Tindakan: Mitra Belum Terverifikasi --}}
+        @if ($unverifiedMitras->isNotEmpty())
+            <x-card padding="p-5 sm:p-6" class="border-accent-200 bg-accent-50/45">
+                <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-4">
+                    <div class="flex items-center gap-2.5">
+                        <span class="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-accent-100 text-accent-800" aria-hidden="true">
+                            <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m9-.75a9 9 0 1 1-18 0 9 9 0 0 1 18 0Zm-9 3.75h.008v.008H12v-.008Z" />
+                            </svg>
+                        </span>
+                        <div>
+                            <h2 class="text-base font-bold text-gray-900">
+                                Perlu Tindakan: {{ $unverifiedMitras->count() }} Mitra Menunggu Verifikasi
+                            </h2>
+                            <p class="text-xs text-gray-700">
+                                Mitra belum terverifikasi tidak dapat mengklaim donasi sebelum disetujui admin.
+                            </p>
+                        </div>
+                    </div>
 
-                    <p class="mt-1 text-sm text-gray-600">
-                        Selamat datang, <span class="font-semibold text-gray-900">{{ $user->name }}</span>.
-                    </p>
+                    <a href="{{ route('admin.mitra.index') }}" class="text-xs font-bold text-accent-800 hover:underline shrink-0">
+                        Kelola Semua Mitra &rarr;
+                    </a>
                 </div>
 
-                <div class="flex flex-wrap gap-3">
-                    <x-button variant="primary" :href="route('admin.mitra.index')">
-                        Verifikasi Mitra
-                    </x-button>
-                    <x-button variant="secondary" :href="route('admin.logs.index')">
-                        Lihat Log Aktivitas
-                    </x-button>
-                </div>
-            </div>
-        </x-card>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                    @foreach ($unverifiedMitras->take(4) as $mitraPending)
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-xl border border-cream-200 bg-white p-3.5">
+                            <div class="min-w-0">
+                                <p class="truncate text-sm font-bold text-gray-900">
+                                    {{ $mitraPending->organization_name ?: $mitraPending->name }}
+                                </p>
+                                <p class="truncate text-xs text-gray-600">
+                                    {{ $mitraPending->name }} · Tipe: {{ $mitraPending->mitra_type === 'daur_ulang' ? 'Daur Ulang' : 'Distribusi' }}
+                                </p>
+                            </div>
 
+                            <form method="POST" action="{{ route('admin.mitra.verify', $mitraPending) }}" class="shrink-0">
+                                @csrf
+                                <x-button variant="primary" size="sm" type="submit" class="w-full sm:w-auto" loading-text="Memproses...">
+                                    Verifikasi
+                                </x-button>
+                            </form>
+                        </div>
+                    @endforeach
+                </div>
+            </x-card>
+        @endif
+
+        {{-- Kartu Angka Dampak dengan Ikon & Perbandingan --}}
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
             <x-stat-card
                 label="Porsi Tersalurkan"
                 :value="number_format($impact['total_porsi_tersalurkan']) . ' porsi'"
-                :subtitle="'Estimasi ' . number_format($impact['estimasi_kg_tersalurkan'], 1) . ' kg (selesai jalur distribusi)'"
+                :subtitle="'Estimasi ' . number_format($impact['estimasi_kg_tersalurkan'], 1) . ' kg · ' . number_format($pctDistribusi, 1) . '% dari total'"
                 tone="green"
+                icon="check"
             />
 
             <x-stat-card
                 label="Porsi Didaur Ulang"
                 :value="number_format($impact['total_porsi_didaur_ulang']) . ' porsi'"
-                :subtitle="'Estimasi ' . number_format($impact['estimasi_kg_didaur_ulang'], 1) . ' kg (selesai jalur daur ulang)'"
+                :subtitle="'Estimasi ' . number_format($impact['estimasi_kg_didaur_ulang'], 1) . ' kg · ' . number_format($pctDaurUlang, 1) . '% dari total'"
                 tone="amber"
+                icon="recycle"
             />
 
             <x-stat-card
                 label="Porsi Kedaluwarsa"
                 :value="number_format($impact['total_porsi_kedaluwarsa']) . ' porsi'"
-                :subtitle="'Estimasi ' . number_format($impact['estimasi_kg_kedaluwarsa'], 1) . ' kg'"
+                :subtitle="'Estimasi ' . number_format($impact['estimasi_kg_kedaluwarsa'], 1) . ' kg · ' . number_format($pctKedaluwarsa, 1) . '% dari total'"
                 tone="neutral"
+                icon="clock"
             />
 
             <x-stat-card
@@ -66,63 +113,95 @@
                 :value="number_format($impact['tingkat_penyelamatan'], 1) . '%'"
                 :subtitle="number_format($impact['total_porsi_selesai']) . ' dari ' . number_format($impact['total_porsi']) . ' porsi (' . number_format($impact['total_donasi']) . ' donasi)'"
                 tone="green-soft"
+                icon="heart"
             />
         </div>
 
-        <x-card>
+        {{-- Grafik Batang Mingguan dengan Sumbu, Legenda, dan Tooltip --}}
+        <x-card padding="p-5 sm:p-6">
             <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-5">
                 <div>
-                    <h2 class="text-base sm:text-lg font-semibold text-gray-900">
+                    <h2 class="text-base sm:text-lg font-bold text-gray-900">
                         Tren Porsi 8 Minggu Terakhir
                     </h2>
-                    <p class="text-xs text-gray-600">
+                    <p class="text-xs text-gray-600 mt-0.5">
                         Perbandingan porsi tersalurkan, didaur ulang, dan kedaluwarsa per minggu (asumsi {{ number_format($impact['berat_kg_per_porsi'], 1) }} kg/porsi).
                     </p>
                 </div>
 
-                <div class="flex flex-wrap items-center gap-4 text-xs font-medium text-gray-800">
+                <div class="flex flex-wrap items-center gap-4 text-xs font-semibold text-gray-800">
                     <span class="inline-flex items-center gap-1.5">
-                        <span class="h-3 w-3 rounded-sm bg-green-700" aria-hidden="true"></span>
+                        <span class="h-3 w-3 rounded-sm bg-brand-700" aria-hidden="true"></span>
                         Tersalurkan
                     </span>
                     <span class="inline-flex items-center gap-1.5">
-                        <span class="h-3 w-3 rounded-sm bg-amber-600" aria-hidden="true"></span>
+                        <span class="h-3 w-3 rounded-sm bg-accent-500" aria-hidden="true"></span>
                         Didaur Ulang
                     </span>
                     <span class="inline-flex items-center gap-1.5">
-                        <span class="h-3 w-3 rounded-sm bg-gray-500" aria-hidden="true"></span>
+                        <span class="h-3 w-3 rounded-sm bg-stone-400" aria-hidden="true"></span>
                         Kedaluwarsa
                     </span>
                 </div>
             </div>
 
-            <div class="overflow-x-auto">
-                <div class="min-w-[540px] grid grid-cols-8 gap-3 pt-4 border-t border-gray-100">
-                    @foreach ($trenMingguan as $minggu)
-                        @php
-                            $hTersalurkan = $minggu['tersalurkan'] > 0 ? max(8, (int) round(($minggu['tersalurkan'] / $maxPorsi) * 100)) : 0;
-                            $hDaurUlang = $minggu['didaur_ulang'] > 0 ? max(8, (int) round(($minggu['didaur_ulang'] / $maxPorsi) * 100)) : 0;
-                            $hKedaluwarsa = $minggu['kedaluwarsa'] > 0 ? max(8, (int) round(($minggu['kedaluwarsa'] / $maxPorsi) * 100)) : 0;
-                        @endphp
+            <div class="overflow-x-auto pb-1">
+                <div class="min-w-[560px] flex gap-3 pt-2 border-t border-cream-200">
+                    {{-- Sumbu Y --}}
+                    <div class="flex flex-col justify-between h-44 py-2 text-[11px] font-medium text-gray-500 text-right w-10 shrink-0" aria-hidden="true">
+                        <span>{{ number_format($maxPorsi) }}</span>
+                        <span>{{ number_format($midPorsi) }}</span>
+                        <span>0</span>
+                    </div>
 
-                        <div class="flex flex-col items-center">
-                            <div class="w-full h-40 flex items-end justify-center gap-1 rounded-lg bg-gray-50 px-2 py-2 border border-gray-200" title="{{ $minggu['rentang'] }}">
-                                <div class="w-3 rounded-t bg-green-700" style="height: {{ $hTersalurkan }}%;" title="Tersalurkan: {{ $minggu['tersalurkan'] }} porsi"></div>
-                                <div class="w-3 rounded-t bg-amber-600" style="height: {{ $hDaurUlang }}%;" title="Didaur ulang: {{ $minggu['didaur_ulang'] }} porsi"></div>
-                                <div class="w-3 rounded-t bg-gray-500" style="height: {{ $hKedaluwarsa }}%;" title="Kedaluwarsa: {{ $minggu['kedaluwarsa'] }} porsi"></div>
+                    {{-- Kolom 8 Minggu --}}
+                    <div class="flex-1 grid grid-cols-8 gap-2.5">
+                        @foreach ($trenMingguan as $minggu)
+                            @php
+                                $hTersalurkan = $minggu['tersalurkan'] > 0 ? max(8, (int) round(($minggu['tersalurkan'] / $maxPorsi) * 100)) : 0;
+                                $hDaurUlang = $minggu['didaur_ulang'] > 0 ? max(8, (int) round(($minggu['didaur_ulang'] / $maxPorsi) * 100)) : 0;
+                                $hKedaluwarsa = $minggu['kedaluwarsa'] > 0 ? max(8, (int) round(($minggu['kedaluwarsa'] / $maxPorsi) * 100)) : 0;
+                            @endphp
+
+                            <div class="flex flex-col items-center">
+                                <div
+                                    class="relative w-full h-44 flex items-end justify-center gap-1 rounded-xl bg-cream-50 px-1.5 py-2 border border-cream-200"
+                                    title="Minggu {{ $minggu['rentang'] }}: {{ $minggu['tersalurkan'] }} tersalurkan, {{ $minggu['didaur_ulang'] }} daur ulang, {{ $minggu['kedaluwarsa'] }} kedaluwarsa"
+                                >
+                                    <span class="pointer-events-none absolute inset-x-2 top-1/2 border-t border-dashed border-cream-300/70" aria-hidden="true"></span>
+                                    <div
+                                        class="relative z-10 w-3 rounded-t-md bg-brand-700 sg-transition hover:opacity-85"
+                                        style="height: {{ $hTersalurkan }}%;"
+                                        title="Tersalurkan ({{ $minggu['rentang'] }}): {{ $minggu['tersalurkan'] }} porsi"
+                                        aria-label="Minggu {{ $minggu['label'] }} Tersalurkan {{ $minggu['tersalurkan'] }} porsi"
+                                    ></div>
+                                    <div
+                                        class="relative z-10 w-3 rounded-t-md bg-accent-500 sg-transition hover:opacity-85"
+                                        style="height: {{ $hDaurUlang }}%;"
+                                        title="Didaur ulang ({{ $minggu['rentang'] }}): {{ $minggu['didaur_ulang'] }} porsi"
+                                        aria-label="Minggu {{ $minggu['label'] }} Didaur ulang {{ $minggu['didaur_ulang'] }} porsi"
+                                    ></div>
+                                    <div
+                                        class="relative z-10 w-3 rounded-t-md bg-stone-400 sg-transition hover:opacity-85"
+                                        style="height: {{ $hKedaluwarsa }}%;"
+                                        title="Kedaluwarsa ({{ $minggu['rentang'] }}): {{ $minggu['kedaluwarsa'] }} porsi"
+                                        aria-label="Minggu {{ $minggu['label'] }} Kedaluwarsa {{ $minggu['kedaluwarsa'] }} porsi"
+                                    ></div>
+                                </div>
+                                <p class="mt-2 text-xs font-bold text-gray-800">{{ $minggu['label'] }}</p>
+                                <p class="text-[11px] text-gray-600">
+                                    {{ $minggu['tersalurkan'] }}/{{ $minggu['didaur_ulang'] }}/{{ $minggu['kedaluwarsa'] }}
+                                </p>
                             </div>
-                            <p class="mt-2 text-xs font-semibold text-gray-800">{{ $minggu['label'] }}</p>
-                            <p class="text-[11px] text-gray-600">
-                                {{ $minggu['tersalurkan'] }}/{{ $minggu['didaur_ulang'] }}/{{ $minggu['kedaluwarsa'] }}
-                            </p>
-                        </div>
-                    @endforeach
+                        @endforeach
+                    </div>
                 </div>
             </div>
         </x-card>
 
-        <x-card>
-            <h2 class="text-base sm:text-lg font-semibold text-gray-900">
+        {{-- Ekspor Laporan CSV --}}
+        <x-card padding="p-5 sm:p-6">
+            <h2 class="text-base sm:text-lg font-bold text-gray-900">
                 Ekspor Laporan CSV
             </h2>
             <p class="mt-1 text-sm text-gray-600">

@@ -13,9 +13,9 @@ use App\Http\Controllers\PicDashboardController;
 use App\Http\Controllers\PicDonationController;
 use Illuminate\Support\Facades\Route;
 
-// Halaman utama dan autentikasi untuk pengguna yang belum masuk
+// Halaman utama publik dan autentikasi untuk pengguna yang belum masuk
 Route::middleware('guest')->group(function (): void {
-    Route::get('/', [AuthController::class, 'showLogin'])->name('home');
+    Route::get('/', [AuthController::class, 'showLanding'])->name('home');
     Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
     Route::post('/login', [AuthController::class, 'login'])->name('login.attempt');
 });

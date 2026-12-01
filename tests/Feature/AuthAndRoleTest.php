@@ -260,4 +260,42 @@ class AuthAndRoleTest extends TestCase
         $this->assertTrue(Gate::forUser($verifiedMitra)->allows('viewAny', Claim::class));
         $this->assertTrue(Gate::forUser($verifiedMitra)->allows('create', Claim::class));
     }
+
+    /**
+     * Tamu dapat mengakses landing page di / (200), dan pengguna yang sudah login di / atau /login diarahkan sesuai role.
+     */
+    public function test_landing_page_publik_dan_pengguna_terautentikasi_diarahkan_sesuai_role(): void
+    {
+        // Tamu mendapat 200 di halaman landing publik (/) serta halaman login pindah ke /login
+        $this->get('/')
+            ->assertOk()
+            ->assertSee('SisaGuna')
+            ->assertSee('Sisa MBG, jadi guna.')
+            ->assertSee('Masuk ke Aplikasi')
+            ->assertSee('Gerbang Keamanan Pangan BGN')
+            ->assertSee('Jalur Distribusi')
+            ->assertSee('Jalur Daur Ulang');
+
+        $this->get('/login')
+            ->assertOk()
+            ->assertSee('Masuk ke SisaGuna');
+
+        $admin = User::factory()->admin()->create();
+        $pic = User::factory()->pic()->create();
+        $mitra = User::factory()->mitra('distribusi')->verified()->create();
+        $mitraBaru = User::factory()->mitra('distribusi')->unverifiedMitra()->create();
+
+        // Pengguna terautentikasi yang mengakses / atau /login diarahkan ke dashboard perannya
+        $this->actingAs($admin)->get('/login')->assertRedirect(route('admin.dashboard'));
+        $this->actingAs($admin)->get('/')->assertRedirect(route('admin.dashboard'));
+
+        $this->actingAs($pic)->get('/login')->assertRedirect(route('pic.dashboard'));
+        $this->actingAs($pic)->get('/')->assertRedirect(route('pic.dashboard'));
+
+        $this->actingAs($mitra)->get('/login')->assertRedirect(route('mitra.dashboard'));
+        $this->actingAs($mitra)->get('/')->assertRedirect(route('mitra.dashboard'));
+
+        $this->actingAs($mitraBaru)->get('/login')->assertRedirect(route('mitra.pending'));
+        $this->actingAs($mitraBaru)->get('/')->assertRedirect(route('mitra.pending'));
+    }
 }

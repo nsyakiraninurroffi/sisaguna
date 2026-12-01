@@ -10,30 +10,51 @@
         $sisaMenit = $foodSafetyService->sisaMenitAmbil($donation);
         $alasanJalur = $foodSafetyService->alasanJalur($donation->food_condition, $donation->safe_until, $itemType);
         $labelBatas = $donation->route === 'daur_ulang' ? 'Batas pengambilan' : 'Batas Aman (safe_until)';
-        $warnaSisa = $sisaMenit <= 0
+
+        $waktuMulai = match (true) {
+            $donation->route === 'daur_ulang' => $donation->created_at ?? $batasAmbil->copy()->subHours((int) config('foodsafety.jendela_daur_ulang_jam', 24)),
+            $itemType === 'kemasan' => $donation->created_at ?? $batasAmbil->copy()->subDay(),
+            default => $donation->cooked_at ?? $donation->served_at ?? $batasAmbil->copy()->subMinutes((int) config('foodsafety.max_menit_sejak_matang', 240)),
+        };
+
+        $totalDetik = max(60, $waktuMulai->diffInSeconds($batasAmbil, false));
+        $sisaDetik = max(0, now()->diffInSeconds($batasAmbil, false));
+        $persenSisa = $sisaMenit <= 0 ? 0 : (int) max(4, min(100, round(($sisaDetik / $totalDetik) * 100)));
+
+        $warnaSisa = $sisaMenit <= 0 || $sisaMenit < 30
             ? 'text-red-700'
-            : ($sisaMenit < 30 ? 'text-amber-800' : 'text-brand-700');
+            : ($sisaMenit < 90 ? 'text-amber-800' : 'text-brand-700');
+
+        $warnaBarWaktu = $sisaMenit <= 0 || $sisaMenit < 30
+            ? 'bg-red-600'
+            : ($sisaMenit < 90 ? 'bg-amber-500' : 'bg-brand-600');
     @endphp
 
     <div class="mx-auto w-full max-w-3xl space-y-6">
-        <div>
-            <a href="{{ route('pic.donations.index') }}" class="inline-flex items-center min-h-[44px] text-sm font-medium text-brand-700 hover:underline">
-                &larr; Kembali ke Daftar Donasi
-            </a>
-        </div>
+        <x-page-header
+            :title="$donation->menu_name"
+            :subtitle="'Rincian keamanan pangan, status penyaluran, dan riwayat aktivitas donasi.'"
+            :breadcrumbs="[
+                ['label' => 'Dashboard', 'url' => route('pic.dashboard')],
+                ['label' => 'Donasi Saya', 'url' => route('pic.donations.index')],
+                ['label' => 'Detail Donasi'],
+            ]"
+        >
+            <x-slot:actions>
+                <x-button variant="secondary" :href="route('pic.donations.index')">
+                    &larr; Kembali
+                </x-button>
+            </x-slot:actions>
+        </x-page-header>
 
-        <x-card padding="p-6 sm:p-8">
+        <x-card padding="p-5 sm:p-8" data-countdown-wrapper>
             <div class="flex flex-wrap items-center gap-2">
                 <x-status-badge :status="$donation->status" />
                 <x-status-badge :status="$donation->route" />
-                <span class="inline-flex items-center rounded-full border border-gray-200 bg-gray-50 px-3 py-0.5 text-xs font-medium text-gray-800">
+                <span class="inline-flex items-center rounded-full border border-cream-300 bg-cream-100 px-3 py-0.5 text-xs font-semibold text-gray-800">
                     {{ $jenisLabel }}
                 </span>
             </div>
-
-            <h1 class="mt-4 text-xl sm:text-2xl font-bold text-gray-900">
-                {{ $donation->menu_name }}
-            </h1>
 
             <x-alert
                 :type="$donation->route === 'distribusi' ? 'success' : 'warning'"
@@ -44,7 +65,7 @@
             </x-alert>
 
             @if ($donation->photo_path)
-                <div class="mt-5 aspect-video w-full overflow-hidden rounded-lg border border-gray-200 bg-gray-100">
+                <div class="mt-5 aspect-video w-full overflow-hidden rounded-2xl border border-cream-200 bg-cream-100">
                     <img
                         src="{{ route('donations.photo', $donation) }}"
                         alt="Foto makanan {{ $donation->menu_name }}"
@@ -54,52 +75,68 @@
                 </div>
             @endif
 
-            <dl class="mt-6 grid grid-cols-1 sm:grid-cols-2 gap-4 border-t border-gray-100 pt-6 text-sm">
+            {{-- Indikator Hitung Mundur Progresif --}}
+            <div class="mt-5 rounded-2xl border border-cream-200 bg-cream-50 p-4 space-y-2">
+                <div class="flex flex-wrap items-center justify-between gap-2 text-sm">
+                    <span class="font-semibold text-gray-700">Hitung Mundur Sisa Waktu</span>
+                    <span
+                        id="countdown-sisa"
+                        data-deadline="{{ $batasAmbil->toIso8601String() }}"
+                        data-start="{{ $waktuMulai->toIso8601String() }}"
+                        class="font-bold js-countdown {{ $warnaSisa }}"
+                    >
+                        {{ $sisaMenit > 0 ? $sisaMenit . ' menit' : 'Waktu habis' }}
+                    </span>
+                </div>
+                <div class="h-2.5 w-full overflow-hidden rounded-full bg-cream-200">
+                    <div
+                        role="progressbar"
+                        aria-label="Indikator sisa waktu pengambilan"
+                        aria-valuemin="0"
+                        aria-valuemax="100"
+                        aria-valuenow="{{ $persenSisa }}"
+                        class="sg-transition h-full rounded-full js-progress-bar {{ $warnaBarWaktu }}"
+                        style="width: {{ $persenSisa }}%;"
+                    ></div>
+                </div>
+            </div>
+
+            <dl class="mt-6 grid grid-cols-1 sm:grid-cols-2 gap-4 border-t border-cream-200 pt-6 text-sm">
                 <div>
                     <dt class="text-gray-600">Jumlah Porsi</dt>
-                    <dd class="mt-1 font-semibold text-gray-900">{{ $donation->portions }} porsi</dd>
+                    <dd class="mt-1 font-bold text-gray-900">{{ $donation->portions }} porsi</dd>
                 </div>
                 <div>
                     <dt class="text-gray-600">Kondisi Makanan</dt>
-                    <dd class="mt-1 font-semibold text-gray-900">{{ ucfirst($donation->food_condition) }}</dd>
+                    <dd class="mt-1 font-bold text-gray-900">{{ ucfirst($donation->food_condition) }}</dd>
                 </div>
                 <div>
                     <dt class="text-gray-600">Jenis Makanan</dt>
-                    <dd class="mt-1 font-medium text-gray-900">{{ $jenisLabel }}</dd>
+                    <dd class="mt-1 font-semibold text-gray-900">{{ $jenisLabel }}</dd>
                 </div>
                 @if ($itemType === 'kemasan' && $donation->expiry_date)
                     <div>
                         <dt class="text-gray-600">Tanggal Kedaluwarsa</dt>
-                        <dd class="mt-1 font-medium text-gray-900">{{ $donation->expiry_date->format('d/m/Y') }}</dd>
+                        <dd class="mt-1 font-semibold text-gray-900">{{ $donation->expiry_date->format('d/m/Y') }}</dd>
                     </div>
                 @elseif ($donation->cooked_at)
                     <div>
                         <dt class="text-gray-600">Jam Matang</dt>
-                        <dd class="mt-1 font-medium text-gray-900">{{ $donation->cooked_at->format('d/m/Y H:i') }} WIB</dd>
+                        <dd class="mt-1 font-semibold text-gray-900">{{ $donation->cooked_at->format('d/m/Y H:i') }} WIB</dd>
                     </div>
                 @else
                     <div>
                         <dt class="text-gray-600">Jam Disajikan</dt>
-                        <dd class="mt-1 font-medium text-gray-900">{{ $donation->served_at->format('d/m/Y H:i') }} WIB</dd>
+                        <dd class="mt-1 font-semibold text-gray-900">{{ $donation->served_at->format('d/m/Y H:i') }} WIB</dd>
                     </div>
                 @endif
                 <div>
                     <dt class="text-gray-600">{{ $labelBatas }}</dt>
-                    <dd class="mt-1 font-medium text-gray-900">{{ $batasAmbil->format('d/m/Y H:i') }} WIB</dd>
-                </div>
-                <div>
-                    <dt class="text-gray-600">Hitung Mundur Sisa Waktu</dt>
-                    <dd
-                        id="countdown-sisa"
-                        data-deadline="{{ $batasAmbil->toIso8601String() }}"
-                        class="mt-1 font-semibold js-countdown {{ $warnaSisa }}"
-                    >
-                        {{ $sisaMenit > 0 ? $sisaMenit . ' menit' : 'Waktu habis' }}
-                    </dd>
+                    <dd class="mt-1 font-semibold text-gray-900">{{ $batasAmbil->format('d/m/Y H:i') }} WIB</dd>
                 </div>
                 <div>
                     <dt class="text-gray-600">Pernyataan Penyimpanan</dt>
-                    <dd class="mt-1 font-medium text-gray-900">
+                    <dd class="mt-1 font-semibold text-gray-900">
                         {{ $donation->declaration_confirmed ? 'Sudah dikonfirmasi' : 'Tidak dicentang' }}
                     </dd>
                 </div>
@@ -110,22 +147,24 @@
             </dl>
         </x-card>
 
-        <x-card padding="p-6 sm:p-8">
-            <h2 class="text-base sm:text-lg font-semibold text-gray-900">
+        <x-card padding="p-5 sm:p-8">
+            <h2 class="text-base sm:text-lg font-bold text-gray-900">
                 Riwayat Aktivitas
             </h2>
 
             @if ($donation->activityLogs->isEmpty())
                 <p class="mt-3 text-sm text-gray-600">Belum ada catatan aktivitas.</p>
             @else
-                <ul class="mt-4 divide-y divide-gray-100 text-sm">
+                <ul class="mt-4 divide-y divide-cream-200 text-sm">
                     @foreach ($donation->activityLogs as $log)
-                        <li class="py-3">
+                        <li class="py-3.5">
                             <div class="flex flex-wrap items-center justify-between gap-2">
-                                <span class="font-semibold text-gray-900">{{ $log->action }}</span>
+                                <span class="inline-flex items-center rounded-full bg-cream-100 border border-cream-300 px-2.5 py-0.5 text-xs font-semibold text-gray-800">
+                                    {{ $log->action }}
+                                </span>
                                 <span class="text-xs text-gray-600">{{ $log->created_at->format('d/m/Y H:i') }} WIB</span>
                             </div>
-                            <p class="mt-1 text-gray-700">{{ $log->description }}</p>
+                            <p class="mt-1.5 text-gray-800">{{ $log->description }}</p>
                             <p class="mt-0.5 text-xs text-gray-600">Oleh: {{ $log->user?->name ?? 'Sistem' }}</p>
                         </li>
                     @endforeach

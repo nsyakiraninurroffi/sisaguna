@@ -5,7 +5,11 @@
 @section('content')
     <x-page-header
         title="Riwayat Klaim Saya"
-        subtitle="Kelola konfirmasi serah terima donasi yang telah Anda klaim."
+        subtitle="Kelola konfirmasi serah terima donasi yang telah Anda klaim dari sekolah."
+        :breadcrumbs="[
+            ['label' => 'Dashboard', 'url' => route('mitra.dashboard')],
+            ['label' => 'Riwayat Klaim'],
+        ]"
     >
         <x-slot:actions>
             <x-button variant="primary" :href="route('mitra.donations.index')">
@@ -15,7 +19,7 @@
     </x-page-header>
 
     @if ($errors->any())
-        <x-alert type="error" class="mb-5">
+        <x-alert type="error" title="Aksi klaim belum dapat diproses" class="mb-5">
             <ul class="list-disc list-inside space-y-1">
                 @foreach ($errors->all() as $error)
                     <li>{{ $error }}</li>
@@ -40,9 +44,9 @@
                     $donation = $claim->foodDonation;
                 @endphp
 
-                <x-card as="article">
+                <x-card as="article" hover>
                     <div class="flex flex-col lg:flex-row lg:items-start lg:justify-between gap-4">
-                        <div class="min-w-0 space-y-2">
+                        <div class="min-w-0 space-y-2.5">
                             <div class="flex flex-wrap items-center gap-2">
                                 <x-status-badge :status="$claim->status" />
                                 @if ($donation)
@@ -50,18 +54,18 @@
                                 @endif
                             </div>
 
-                            <h2 class="text-base sm:text-lg font-semibold text-gray-900">
+                            <h2 class="text-base sm:text-lg font-bold text-gray-900">
                                 {{ $donation?->menu_name ?? 'Donasi #' . $claim->food_donation_id }}
                             </h2>
 
-                            <div class="flex flex-wrap gap-x-4 gap-y-1 text-xs sm:text-sm text-gray-600">
+                            <div class="flex flex-wrap gap-x-4 gap-y-1.5 text-xs sm:text-sm text-gray-600">
                                 @if ($donation)
-                                    <span>{{ $donation->portions }} porsi</span>
+                                    <span class="font-semibold text-gray-900">{{ $donation->portions }} porsi</span>
                                     <span>Asal: {{ $donation->pic?->organization_name ?? $donation->pic?->name ?? '-' }}</span>
                                 @endif
                                 <span>
                                     Jarak:
-                                    {{ $claim->distance_km !== null ? number_format((float) $claim->distance_km, 2) . ' km' : '-' }}
+                                    <strong class="text-gray-900">{{ $claim->distance_km !== null ? number_format((float) $claim->distance_km, 2) . ' km' : '-' }}</strong>
                                 </span>
                                 <span>Diklaim: {{ $claim->claimed_at->format('d/m/Y H:i') }} WIB</span>
                                 @if ($claim->picked_up_at)
@@ -77,7 +81,7 @@
                         </div>
 
                         @if ($claim->status === 'menunggu')
-                            <div class="flex flex-col sm:flex-row lg:flex-col items-stretch gap-3 border-t lg:border-t-0 pt-3 lg:pt-0 border-gray-100 shrink-0 lg:w-72">
+                            <div class="flex flex-col sm:flex-row lg:flex-col items-stretch gap-3 border-t lg:border-t-0 pt-4 lg:pt-0 border-cream-200 shrink-0 lg:w-72">
                                 <form method="POST" action="{{ route('mitra.claims.complete', $claim) }}">
                                     @csrf
                                     <x-button variant="primary" type="submit" class="w-full" loading-text="Memproses...">
@@ -97,7 +101,7 @@
                                         required
                                         maxlength="255"
                                         placeholder="Alasan penolakan (wajib)"
-                                        class="w-full min-h-[44px] rounded-lg border border-gray-300 bg-white px-3 py-2 text-xs sm:text-sm text-gray-900 placeholder:text-gray-500 focus:border-red-600 focus:outline-none focus:ring-2 focus:ring-red-600/20"
+                                        class="sg-transition w-full min-h-[44px] rounded-[var(--radius-control)] border border-cream-300 bg-white px-3 py-2 text-xs sm:text-sm text-gray-900 placeholder:text-gray-500 focus:border-red-600 focus:outline-none focus:ring-2 focus:ring-red-600/20"
                                     >
                                     <x-button
                                         variant="danger"

@@ -13,7 +13,7 @@ class UiPolishTest extends TestCase
     use RefreshDatabase;
 
     /**
-     * Branding SisaGuna, lang="id", dan akun demo hanya tampil ketika APP_ENV=local.
+     * Branding SisaGuna, lang="id", tombol lihat password, dan chip akun demo hanya tampil ketika APP_ENV=local.
      */
     public function test_branding_dan_akun_demo_hanya_tampil_di_env_local(): void
     {
@@ -23,27 +23,30 @@ class UiPolishTest extends TestCase
             ->assertSee('<html lang="id">', false)
             ->assertSee('SisaGuna')
             ->assertSee('Sisa MBG, jadi guna.')
+            ->assertSee('data-password-toggle', false)
             ->assertDontSee('Akun Demo Lokal');
 
-        // Simulasikan APP_ENV=local untuk memastikan daftar akun demo tampil
+        // Simulasikan APP_ENV=local untuk memastikan chip akun demo interaktif tampil
         app()->detectEnvironment(fn () => 'local');
 
         $this->get(route('login'))
             ->assertOk()
             ->assertSee('Akun Demo Lokal')
-            ->assertSee('admin@foodrescue.test')
-            ->assertSee('pic@foodrescue.test');
+            ->assertSee('data-demo-email="admin@foodrescue.test"', false)
+            ->assertSee('data-demo-email="pic@foodrescue.test"', false);
     }
 
     /**
-     * Navbar memiliki tombol hamburger aksesibel, menu aktif, atribut konfirmasi, dan foto lazy loading.
+     * App shell sidebar + bottom nav, form live preview PIC, kartu donasi progresif, dan dashboard terisi rapi.
      */
-    public function test_komponen_aksesibilitas_hamburger_konfirmasi_dan_foto_lazy_di_halaman(): void
+    public function test_komponen_aksesibilitas_navigasi_konfirmasi_dan_foto_lazy_di_halaman(): void
     {
         $admin = User::factory()->admin()->create();
         $pic = User::factory()->pic()->create();
         $mitra = User::factory()->mitra('distribusi')->verified()->create();
-        $mitraBaru = User::factory()->mitra('distribusi')->unverifiedMitra()->create();
+        $mitraBaru = User::factory()->mitra('distribusi')->unverifiedMitra()->create([
+            'organization_name' => 'Panti Harapan Baru',
+        ]);
 
         $donasi = FoodDonation::factory()->create([
             'pic_id' => $pic->id,
@@ -54,29 +57,60 @@ class UiPolishTest extends TestCase
             'safe_until' => now()->addHours(2),
         ]);
 
-        // Halaman admin: navbar hamburger + menu aktif + tombol Cabut Verifikasi berkonfirmasi
+        // Dashboard admin: panel perlu tindakan (mitra belum verifikasi) + grafik mingguan + bottom nav
+        $this->actingAs($admin)
+            ->get(route('admin.dashboard'))
+            ->assertOk()
+            ->assertSee('id="mobile-bottom-nav"', false)
+            ->assertSee('aria-current="page"', false)
+            ->assertSee('Perlu Tindakan:')
+            ->assertSee('Panti Harapan Baru');
+
+        // Halaman kelola mitra admin: tombol cabut verifikasi berkonfirmasi + submit guard
         $this->actingAs($admin)
             ->get(route('admin.mitra.index'))
             ->assertOk()
-            ->assertSee('id="nav-toggle"', false)
-            ->assertSee('aria-expanded="false"', false)
-            ->assertSee('aria-current="page"', false)
+            ->assertSee('id="mobile-bottom-nav"', false)
             ->assertSee('data-confirm=', false)
             ->assertSee('data-submit-button', false);
 
-        // Detail donasi PIC: gambar pakai loading="lazy", alt, dan aspect-video
+        // Dashboard & form input PIC: tombol utama Catat sisa MBG, tombol cepat jam matang, stepper porsi, live preview
+        $this->actingAs($pic)
+            ->get(route('pic.dashboard'))
+            ->assertOk()
+            ->assertSee('Catat sisa MBG');
+
+        $this->actingAs($pic)
+            ->get(route('pic.donations.create'))
+            ->assertOk()
+            ->assertSee('id="pic-donation-form"', false)
+            ->assertSee('id="live-route-preview"', false)
+            ->assertSee('1 jam lalu')
+            ->assertSee('data-portion-step', false);
+
+        // Detail donasi PIC: gambar pakai loading="lazy", alt, route foto private, dan aspect-video
         $this->actingAs($pic)
             ->get(route('pic.donations.show', $donasi))
             ->assertOk()
             ->assertSee('loading="lazy"', false)
             ->assertSee('alt="Foto makanan Nasi Goreng Sehat"', false)
-            ->assertSee('aspect-video', false);
+            ->assertSee(route('donations.photo', $donasi), false)
+            ->assertSee('aspect-video', false)
+            ->assertSee('js-progress-bar', false);
 
-        // Halaman mitra: daftar donasi tersedia & riwayat klaim memiliki tombol submit guard + konfirmasi tolak
+        // Dashboard & daftar donasi mitra: donasi terdekat di atas, bar progres waktu, submit guard
+        $this->actingAs($mitra)
+            ->get(route('mitra.dashboard'))
+            ->assertOk()
+            ->assertSee('Donasi Terdekat untuk Anda')
+            ->assertSee('Status Klaim Aktif')
+            ->assertSee('Nasi Goreng Sehat');
+
         $this->actingAs($mitra)
             ->get(route('mitra.donations.index'))
             ->assertOk()
             ->assertSee('js-countdown', false)
+            ->assertSee('js-progress-bar', false)
             ->assertSee('data-submit-button', false);
 
         Claim::factory()->create([

@@ -7,62 +7,62 @@
     $config = match ($status) {
         'tersedia' => [
             'text' => 'Tersedia',
-            'classes' => 'bg-green-100 text-green-800 border-green-300',
+            'classes' => 'bg-brand-100 text-brand-900 border-brand-200',
             'icon' => 'check-circle',
         ],
         'diklaim' => [
             'text' => 'Diklaim',
-            'classes' => 'bg-sky-100 text-sky-900 border-sky-300',
+            'classes' => 'bg-sky-100 text-sky-900 border-sky-200',
             'icon' => 'clock',
         ],
         'selesai' => [
             'text' => 'Selesai',
-            'classes' => 'bg-emerald-100 text-emerald-900 border-emerald-300',
+            'classes' => 'bg-emerald-100 text-emerald-900 border-emerald-200',
             'icon' => 'check-circle',
         ],
         'ditolak' => [
             'text' => 'Ditolak',
-            'classes' => 'bg-red-100 text-red-900 border-red-300',
+            'classes' => 'bg-red-100 text-red-900 border-red-200',
             'icon' => 'x-circle',
         ],
         'kedaluwarsa' => [
             'text' => 'Kedaluwarsa',
-            'classes' => 'bg-gray-100 text-gray-800 border-gray-300',
+            'classes' => 'bg-cream-100 text-stone-800 border-cream-300',
             'icon' => 'exclamation',
         ],
         'daur_ulang' => [
             'text' => 'Daur Ulang',
-            'classes' => 'bg-amber-100 text-amber-900 border-amber-300',
+            'classes' => 'bg-accent-100 text-accent-800 border-accent-200',
             'icon' => 'recycle',
         ],
         'distribusi' => [
             'text' => 'Distribusi',
-            'classes' => 'bg-green-50 text-green-800 border-green-300',
+            'classes' => 'bg-brand-50 text-brand-800 border-brand-200',
             'icon' => 'check-circle',
         ],
         'menunggu' => [
             'text' => 'Menunggu',
-            'classes' => 'bg-amber-100 text-amber-900 border-amber-300',
+            'classes' => 'bg-accent-100 text-accent-800 border-accent-200',
             'icon' => 'clock',
         ],
         'dibatalkan' => [
             'text' => 'Dibatalkan',
-            'classes' => 'bg-gray-100 text-gray-800 border-gray-300',
+            'classes' => 'bg-cream-100 text-stone-700 border-cream-300',
             'icon' => 'x-circle',
         ],
         'terverifikasi' => [
             'text' => 'Terverifikasi',
-            'classes' => 'bg-green-100 text-green-800 border-green-300',
+            'classes' => 'bg-brand-100 text-brand-900 border-brand-200',
             'icon' => 'check-circle',
         ],
         'belum_terverifikasi' => [
             'text' => 'Belum Terverifikasi',
-            'classes' => 'bg-amber-100 text-amber-900 border-amber-300',
+            'classes' => 'bg-accent-100 text-accent-800 border-accent-200',
             'icon' => 'clock',
         ],
         default => [
             'text' => ucfirst((string) $status),
-            'classes' => 'bg-gray-100 text-gray-800 border-gray-300',
+            'classes' => 'bg-cream-100 text-stone-800 border-cream-300',
             'icon' => 'exclamation',
         ],
     };

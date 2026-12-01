@@ -15,6 +15,14 @@ class AuthController extends Controller
     ) {}
 
     /**
+     * Menampilkan halaman landing publik untuk tamu.
+     */
+    public function showLanding(): View
+    {
+        return view('landing');
+    }
+
+    /**
      * Menampilkan halaman login.
      */
     public function showLogin(): View

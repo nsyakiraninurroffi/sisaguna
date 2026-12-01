@@ -1,3 +1,6 @@
+@import '@fontsource/plus-jakarta-sans/latin-400.css';
+@import '@fontsource/plus-jakarta-sans/latin-600.css';
+@import '@fontsource/plus-jakarta-sans/latin-700.css';
 @import 'tailwindcss';
 
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
@@ -9,62 +12,111 @@
 |--------------------------------------------------------------------------
 | Design System SisaGuna
 |--------------------------------------------------------------------------
-| - Font Stack    : System UI stack (tanpa font eksternal agar ringan lokal)
-| - Warna Utama   : Skala hijau (brand-50 s.d. brand-900) dengan kontras WCAG AA
-| - Warna Aksen   : Skala amber hangat (accent-50 s.d. accent-800)
-| - Warna Status  : tersedia, diklaim, selesai, ditolak, kedaluwarsa, daur_ulang
-| - Radius/Shadow : --radius-card, --radius-control, --shadow-card, --shadow-elevated
+| Karakter visual : Hangat, tepercaya, modern, ramah guru & pengurus panti.
+| Tipografi       : Self-hosted Plus Jakarta Sans (bobot 400, 600, 700).
+| Palet Warna     : Hijau Daun (brand-*) + Krem Hangat (cream-*) + Oranye (accent-*).
+| Warna Status    : tersedia, diklaim, selesai, ditolak, kedaluwarsa, daur_ulang.
+| Radius/Shadow   : --radius-card, --radius-control, --shadow-card, --shadow-elevated.
 |--------------------------------------------------------------------------
 */
 @theme {
-    /* Font system stack */
-    --font-sans: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto,
-        'Helvetica Neue', Arial, 'Noto Sans', sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji';
+    /* Tipografi utama offline-ready */
+    --font-sans: 'Plus Jakarta Sans', ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont,
+        'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
 
-    /* Skala warna utama hijau */
-    --color-brand-50: #f0fdf4;
-    --color-brand-100: #dcfce7;
-    --color-brand-200: #bbf7d0;
-    --color-brand-600: #16a34a;
-    --color-brand-700: #15803d;
-    --color-brand-800: #166534;
-    --color-brand-900: #14532d;
+    /* Warna utama: Hijau Daun */
+    --color-brand-50: #f2f9f4;
+    --color-brand-100: #dff2e5;
+    --color-brand-200: #bee4cb;
+    --color-brand-500: #2f855a;
+    --color-brand-600: #1f6f4a;
+    --color-brand-700: #165b3c;
+    --color-brand-800: #11472f;
+    --color-brand-900: #0c3523;
 
-    /* Satu warna aksen (amber hangat) */
-    --color-accent-50: #fffbeb;
-    --color-accent-200: #fde68a;
-    --color-accent-600: #d97706;
-    --color-accent-700: #b45309;
+    /* Latar permukaan hangat: Krem Hangat */
+    --color-cream-50: #fcfaf5;
+    --color-cream-100: #f6f1e6;
+    --color-cream-200: #ebe2d0;
+    --color-cream-300: #d8ccb4;
+
+    /* Satu warna aksen: Oranye Hangat */
+    --color-accent-50: #fff5eb;
+    --color-accent-100: #ffe4cc;
+    --color-accent-200: #ffc694;
+    --color-accent-500: #ea6c1e;
+    --color-accent-600: #d4550d;
+    --color-accent-700: #b24207;
+    --color-accent-800: #8f3508;
 
     /* Warna status donasi & klaim */
-    --color-status-tersedia-bg: #dcfce7;
-    --color-status-tersedia-text: #166534;
+    --color-status-tersedia-bg: #dff2e5;
+    --color-status-tersedia-text: #11472f;
     --color-status-diklaim-bg: #e0f2fe;
     --color-status-diklaim-text: #075985;
     --color-status-selesai-bg: #d1fae5;
     --color-status-selesai-text: #065f46;
     --color-status-ditolak-bg: #fee2e2;
     --color-status-ditolak-text: #991b1b;
-    --color-status-kedaluwarsa-bg: #f3f4f6;
-    --color-status-kedaluwarsa-text: #374151;
-    --color-status-daur-ulang-bg: #fef3c7;
-    --color-status-daur-ulang-text: #92400e;
+    --color-status-kedaluwarsa-bg: #f1efe9;
+    --color-status-kedaluwarsa-text: #44403c;
+    --color-status-daur-ulang-bg: #ffe4cc;
+    --color-status-daur-ulang-text: #8f3508;
 
-    /* Radius dan bayangan konsisten */
-    --radius-card: 0.75rem;
-    --radius-control: 0.5rem;
-    --shadow-card: 0 1px 2px 0 rgb(0 0 0 / 0.05);
-    --shadow-elevated: 0 4px 12px -2px rgb(0 0 0 / 0.08);
+    /* Radius dan bayangan lembut konsisten */
+    --radius-card: 1rem;
+    --radius-control: 0.75rem;
+    --shadow-card: 0 2px 8px -2px rgb(16 40 28 / 0.06), 0 1px 2px -1px rgb(16 40 28 / 0.04);
+    --shadow-elevated: 0 12px 28px -6px rgb(16 40 28 / 0.12), 0 4px 10px -6px rgb(16 40 28 / 0.06);
 }
 
 @layer base {
     html {
         font-family: var(--font-sans);
+        scroll-behavior: smooth;
     }
 
-    /* Indikator fokus terlihat jelas untuk aksesibilitas keyboard */
+    body {
+        background-color: var(--color-cream-50);
+        color: #1c2620;
+    }
+
+    /* Indikator fokus jelas dengan kontras tinggi untuk navigasi keyboard */
     :where(a, button, input, select, textarea, [tabindex]):focus-visible {
         outline: 2px solid var(--color-brand-700);
         outline-offset: 2px;
+    }
+
+    /* Hormati preferensi pengguna yang mengurangi animasi/gerakan */
+    @media (prefers-reduced-motion: reduce) {
+        *, *::before, *::after {
+            animation-duration: 0.01ms !important;
+            animation-iteration-count: 1 !important;
+            transition-duration: 0.01ms !important;
+            scroll-behavior: auto !important;
+        }
+    }
+}
+
+/* Efek transisi halus 180ms untuk interaksi UI dan kartu */
+.sg-transition {
+    transition-property: color, background-color, border-color, box-shadow, transform, opacity, width;
+    transition-duration: 180ms;
+    transition-timing-function: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+/* Placeholder shimmer ringan bila foto/konten sedang dimuat */
+.sg-skeleton {
+    background: linear-gradient(90deg, var(--color-cream-100) 25%, var(--color-cream-200) 50%, var(--color-cream-100) 75%);
+    background-size: 200% 100%;
+    animation: sg-shimmer 1.6s infinite linear;
+}
+
+@keyframes sg-shimmer {
+    0% {
+        background-position: 200% 0;
+    }
+    100% {
+        background-position: -200% 0;
     }
 }

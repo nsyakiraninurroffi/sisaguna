@@ -3,6 +3,8 @@
 namespace App\Http\Controllers;
 
 use App\Services\ClaimService;
+use App\Services\DonationMatchingService;
+use App\Services\FoodSafetyService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -10,11 +12,13 @@ use Illuminate\View\View;
 class MitraDashboardController extends Controller
 {
     public function __construct(
-        private readonly ClaimService $claimService
+        private readonly ClaimService $claimService,
+        private readonly DonationMatchingService $matchingService,
+        private readonly FoodSafetyService $foodSafetyService
     ) {}
 
     /**
-     * Menampilkan dashboard ringkasan klaim untuk mitra yang sudah terverifikasi.
+     * Menampilkan dashboard donasi terdekat, klaim aktif, dan ringkasan klaim untuk mitra terverifikasi.
      */
     public function index(Request $request): View|RedirectResponse
     {
@@ -25,9 +29,17 @@ class MitraDashboardController extends Controller
             return redirect()->route('mitra.pending');
         }
 
+        $activeClaims = $this->claimService->daftarKlaimUntukMitra($user, 5)
+            ->getCollection()
+            ->where('status', 'menunggu')
+            ->values();
+
         return view('dashboards.mitra', [
             'user' => $user,
             'summary' => $this->claimService->ringkasanDashboardMitra($user),
+            'nearestDonations' => $this->matchingService->daftarUntukMitra($user, 3),
+            'activeClaims' => $activeClaims,
+            'foodSafetyService' => $this->foodSafetyService,
         ]);
     }
 
