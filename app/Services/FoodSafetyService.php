@@ -1,0 +1,146 @@
+<?php
+
+namespace App\Services;
+
+use Carbon\Carbon;
+use Carbon\CarbonInterface;
+use InvalidArgumentException;
+
+class FoodSafetyService
+{
+    /**
+     * Menghitung batas waktu aman (safe_until) berdasarkan jenis item:
+     * makanan_matang = cookedAt + max_menit_sejak_matang, kemasan = akhir hari expiryDate.
+     */
+    public function hitungBatasAman(
+        string $itemType,
+        CarbonInterface|string|null $cookedAt = null,
+        CarbonInterface|string|null $expiryDate = null
+    ): Carbon {
+        if ($itemType === 'makanan_matang') {
+            if ($cookedAt === null || $cookedAt === '') {
+                throw new InvalidArgumentException('Jam matang (cooked_at) wajib diisi untuk makanan matang.');
+            }
+
+            $maxMenit = (int) config('foodsafety.max_menit_sejak_matang', 240);
+
+            return $this->parseWaktu($cookedAt)->addMinutes($maxMenit);
+        }
+
+        if ($itemType === 'kemasan') {
+            if ($expiryDate === null || $expiryDate === '') {
+                throw new InvalidArgumentException('Tanggal kedaluwarsa (expiry_date) wajib diisi untuk produk kemasan.');
+            }
+
+            return $this->parseWaktu($expiryDate)->endOfDay();
+        }
+
+        throw new InvalidArgumentException("Jenis item tidak dikenali: {$itemType}");
+    }
+
+    /**
+     * Menentukan jalur penyaluran: 'distribusi' hanya jika kondisi diizinkan dan belum lewat safe_until.
+     */
+    public function tentukanJalur(string $kondisi, CarbonInterface|string $safeUntil): string
+    {
+        $kondisiDiizinkan = (array) config('foodsafety.kondisi_boleh_distribusi', ['tersegel']);
+        $batasAman = $this->parseWaktu($safeUntil);
+
+        if (in_array($kondisi, $kondisiDiizinkan, true) && ! Carbon::now()->greaterThan($batasAman)) {
+            return 'distribusi';
+        }
+
+        return 'daur_ulang';
+    }
+
+    /**
+     * Menghitung sisa waktu aman dalam menit (minimal 0 jika sudah lewat batas).
+     */
+    public function sisaMenit(CarbonInterface|string $safeUntil): int
+    {
+        $sekarang = Carbon::now();
+        $batasAman = $this->parseWaktu($safeUntil);
+
+        if ($sekarang->greaterThanOrEqualTo($batasAman)) {
+            return 0;
+        }
+
+        return (int) floor($sekarang->diffInSeconds($batasAman) / 60);
+    }
+
+    /**
+     * Mengembalikan teks alasan bahasa Indonesia dari hasil penetapan jalur keamanan pangan.
+     */
+    public function alasanJalur(
+        string $kondisi,
+        CarbonInterface|string $safeUntil,
+        string $itemType = 'makanan_matang'
+    ): string {
+        $kondisiDiizinkan = (array) config('foodsafety.kondisi_boleh_distribusi', ['tersegel']);
+        $batasAman = $this->parseWaktu($safeUntil);
+
+        $kondisiBoleh = in_array($kondisi, $kondisiDiizinkan, true);
+        $sudahLewat = Carbon::now()->greaterThan($batasAman);
+
+        if ($kondisiBoleh && ! $sudahLewat) {
+            return $itemType === 'kemasan'
+                ? 'Kemasan masih tersegel dan belum melewati tanggal kedaluwarsa'
+                : 'Ompreng masih tersegel dan belum lewat 4 jam sejak matang';
+        }
+
+        if (! $kondisiBoleh && $sudahLewat) {
+            $alasanKondisi = $this->alasanKondisiTidakTersegel($kondisi, $itemType);
+            $alasanWaktu = $this->alasanLewatBatas($itemType);
+
+            return "{$alasanKondisi} serta {$alasanWaktu}";
+        }
+
+        if (! $kondisiBoleh) {
+            return $this->alasanKondisiTidakTersegel($kondisi, $itemType);
+        }
+
+        return $this->alasanLewatBatas($itemType);
+    }
+
+    /**
+     * Menghasilkan keterangan kondisi makanan/kemasan yang tidak lagi tersegel.
+     */
+    private function alasanKondisiTidakTersegel(string $kondisi, string $itemType): string
+    {
+        if ($kondisi === 'dibuka') {
+            return $itemType === 'kemasan' ? 'Kemasan sudah dibuka' : 'Ompreng sudah dibuka';
+        }
+
+        if ($kondisi === 'disajikan') {
+            return 'Makanan sudah disajikan (tidak tersegel)';
+        }
+
+        return 'Kondisi tidak tersegel';
+    }
+
+    /**
+     * Menghasilkan keterangan batas waktu aman yang sudah terlampaui.
+     */
+    private function alasanLewatBatas(string $itemType): string
+    {
+        if ($itemType === 'kemasan') {
+            return 'Melewati tanggal kedaluwarsa';
+        }
+
+        $jamMaks = intdiv((int) config('foodsafety.max_menit_sejak_matang', 240), 60);
+
+        return "Lewat {$jamMaks} jam sejak matang";
+    }
+
+    /**
+     * Mengubah input waktu menjadi instance Carbon baru dengan timezone aplikasi.
+     */
+    private function parseWaktu(CarbonInterface|string $waktu): Carbon
+    {
+        if ($waktu instanceof CarbonInterface) {
+            return Carbon::instance($waktu)->copy()->setTimezone(config('app.timezone'));
+        }
+
+        return Carbon::parse($waktu, config('app.timezone'));
+    }
+}

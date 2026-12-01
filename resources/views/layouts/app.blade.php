@@ -20,7 +20,30 @@
                 </div>
 
                 @auth
-                    <div class="flex flex-wrap items-center justify-between sm:justify-end gap-3 sm:gap-4 w-full sm:w-auto">
+                    <div class="flex flex-wrap items-center justify-between sm:justify-end gap-3 sm:gap-5 w-full sm:w-auto">
+                        @if (auth()->user()->role === 'pic')
+                            <nav aria-label="Menu PIC" class="flex flex-wrap items-center gap-2 sm:gap-3 text-sm">
+                                <a
+                                    href="{{ route('pic.dashboard') }}"
+                                    class="rounded-md px-2.5 py-1.5 font-medium {{ request()->routeIs('pic.dashboard') ? 'bg-green-50 text-green-700' : 'text-gray-600 hover:text-green-700' }}"
+                                >
+                                    Dashboard
+                                </a>
+                                <a
+                                    href="{{ route('pic.donations.index') }}"
+                                    class="rounded-md px-2.5 py-1.5 font-medium {{ request()->routeIs('pic.donations.index', 'pic.donations.show') ? 'bg-green-50 text-green-700' : 'text-gray-600 hover:text-green-700' }}"
+                                >
+                                    Donasi Saya
+                                </a>
+                                <a
+                                    href="{{ route('pic.donations.create') }}"
+                                    class="rounded-md px-2.5 py-1.5 font-medium {{ request()->routeIs('pic.donations.create') ? 'bg-green-50 text-green-700' : 'text-gray-600 hover:text-green-700' }}"
+                                >
+                                    Buat Donasi
+                                </a>
+                            </nav>
+                        @endif
+
                         <div class="min-w-0 text-left sm:text-right">
                             <p class="truncate text-sm font-semibold text-gray-900">
                                 {{ auth()->user()->name }}
@@ -46,6 +69,12 @@
     </header>
 
     <main class="flex-1 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-10">
+        @if (session('success'))
+            <div role="status" class="mb-6 rounded-xl border border-green-200 bg-green-50 p-4 text-sm text-green-800">
+                {{ session('success') }}
+            </div>
+        @endif
+
         @yield('content')
     </main>
 

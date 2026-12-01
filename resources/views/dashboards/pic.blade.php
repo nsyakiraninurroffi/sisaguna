@@ -26,5 +26,20 @@
                 <dd class="mt-1 font-medium text-gray-900">{{ $user->role }}</dd>
             </div>
         </dl>
+
+        <div class="mt-6 flex flex-wrap gap-3 border-t border-gray-100 pt-6">
+            <a
+                href="{{ route('pic.donations.create') }}"
+                class="inline-flex items-center justify-center rounded-lg bg-green-700 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-green-800 focus:outline-none focus:ring-2 focus:ring-green-600 focus:ring-offset-2"
+            >
+                Input Donasi Baru
+            </a>
+            <a
+                href="{{ route('pic.donations.index') }}"
+                class="inline-flex items-center justify-center rounded-lg border border-green-700 bg-white px-4 py-2.5 text-sm font-semibold text-green-700 transition hover:bg-green-50 focus:outline-none focus:ring-2 focus:ring-green-600 focus:ring-offset-2"
+            >
+                Lihat Daftar Donasi
+            </a>
+        </div>
     </div>
 @endsection

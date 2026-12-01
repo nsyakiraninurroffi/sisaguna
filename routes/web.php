@@ -4,6 +4,7 @@ use App\Http\Controllers\AdminDashboardController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\MitraDashboardController;
 use App\Http\Controllers\PicDashboardController;
+use App\Http\Controllers\PicDonationController;
 use Illuminate\Support\Facades\Route;
 
 // Halaman utama dan autentikasi untuk pengguna yang belum masuk
@@ -25,6 +26,14 @@ Route::middleware('auth')->group(function (): void {
     Route::get('/pic', [PicDashboardController::class, 'index'])
         ->middleware('role:pic')
         ->name('pic.dashboard');
+
+    // Fitur input dan daftar donasi khusus PIC sekolah
+    Route::middleware('role:pic')->prefix('pic/donasi')->name('pic.donations.')->group(function (): void {
+        Route::get('/', [PicDonationController::class, 'index'])->name('index');
+        Route::get('/buat', [PicDonationController::class, 'create'])->name('create');
+        Route::post('/', [PicDonationController::class, 'store'])->name('store');
+        Route::get('/{foodDonation}', [PicDonationController::class, 'show'])->name('show');
+    });
 
     Route::get('/mitra', [MitraDashboardController::class, 'index'])
         ->middleware('role:mitra')

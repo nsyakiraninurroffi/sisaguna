@@ -2,6 +2,11 @@
 
 namespace App\Providers;
 
+use App\Models\Claim;
+use App\Models\FoodDonation;
+use App\Policies\ClaimPolicy;
+use App\Policies\FoodDonationPolicy;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\ServiceProvider;
 
 class AppServiceProvider extends ServiceProvider
@@ -19,6 +24,8 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
-        //
+        // Daftarkan policy otorisasi model secara eksplisit
+        Gate::policy(FoodDonation::class, FoodDonationPolicy::class);
+        Gate::policy(Claim::class, ClaimPolicy::class);
     }
 }

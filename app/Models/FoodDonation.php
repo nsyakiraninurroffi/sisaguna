@@ -22,8 +22,11 @@ class FoodDonation extends Model
         'pic_id',
         'menu_name',
         'portions',
+        'item_type',
         'food_condition',
         'served_at',
+        'cooked_at',
+        'expiry_date',
         'safe_until',
         'photo_path',
         'notes',
@@ -42,6 +45,8 @@ class FoodDonation extends Model
         return [
             'portions' => 'integer',
             'served_at' => 'datetime',
+            'cooked_at' => 'datetime',
+            'expiry_date' => 'date',
             'safe_until' => 'datetime',
             'declaration_confirmed' => 'boolean',
         ];

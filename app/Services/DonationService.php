@@ -1,0 +1,131 @@
+<?php
+
+namespace App\Services;
+
+use App\Models\ActivityLog;
+use App\Models\FoodDonation;
+use App\Models\User;
+use Illuminate\Contracts\Pagination\LengthAwarePaginator;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
+use Throwable;
+
+class DonationService
+{
+    public function __construct(
+        private readonly FoodSafetyService $foodSafetyService
+    ) {}
+
+    /**
+     * Membuat donasi baru oleh PIC beserta perhitungan batas aman BGN dan pencatatan log aktivitas.
+     *
+     * @param  array<string, mixed>  $data
+     */
+    public function buat(User $pic, array $data): FoodDonation
+    {
+        $itemType = (string) ($data['item_type'] ?? 'makanan_matang');
+        $kondisi = (string) $data['food_condition'];
+        $cookedAt = $itemType === 'makanan_matang' ? ($data['cooked_at'] ?? null) : null;
+        $expiryDate = $itemType === 'kemasan' ? ($data['expiry_date'] ?? null) : null;
+
+        $safeUntil = $this->foodSafetyService->hitungBatasAman($itemType, $cookedAt, $expiryDate);
+        $route = $this->foodSafetyService->tentukanJalur($kondisi, $safeUntil);
+        $alasan = $this->foodSafetyService->alasanJalur($kondisi, $safeUntil, $itemType);
+
+        $photoPath = null;
+        if (! empty($data['photo']) && $data['photo'] instanceof UploadedFile) {
+            // Simpan ke disk public dengan nama acak (hash) agar tidak memakai nama file asli pengguna
+            $photoPath = $data['photo']->store('donations', 'public');
+        }
+
+        try {
+            return DB::transaction(function () use (
+                $pic,
+                $data,
+                $itemType,
+                $kondisi,
+                $cookedAt,
+                $expiryDate,
+                $safeUntil,
+                $route,
+                $alasan,
+                $photoPath
+            ): FoodDonation {
+                $donation = FoodDonation::create([
+                    'pic_id' => $pic->id,
+                    'menu_name' => $data['menu_name'],
+                    'portions' => (int) $data['portions'],
+                    'item_type' => $itemType,
+                    'food_condition' => $kondisi,
+                    'served_at' => $cookedAt ?? now(),
+                    'cooked_at' => $cookedAt,
+                    'expiry_date' => $expiryDate,
+                    'safe_until' => $safeUntil,
+                    'photo_path' => $photoPath,
+                    'notes' => $data['notes'] ?? null,
+                    'declaration_confirmed' => (bool) ($data['declaration_confirmed'] ?? false),
+                    'route' => $route,
+                    'status' => 'tersedia',
+                ]);
+
+                $jalurLabel = $route === 'distribusi' ? 'distribusi' : 'daur ulang';
+
+                // Catat status awal donasi ke activity_logs beserta jalur dan alasannya
+                ActivityLog::create([
+                    'user_id' => $pic->id,
+                    'food_donation_id' => $donation->id,
+                    'action' => 'donasi_dibuat',
+                    'description' => "PIC {$pic->name} menambahkan donasi {$donation->menu_name} ({$donation->portions} porsi) melalui jalur {$jalurLabel}. Alasan: {$alasan}.",
+                ]);
+
+                return $donation;
+            });
+        } catch (Throwable $exception) {
+            // Hapus file foto yang terlanjur tersimpan jika transaksi database gagal
+            if ($photoPath !== null) {
+                Storage::disk('public')->delete($photoPath);
+            }
+
+            throw $exception;
+        }
+    }
+
+    /**
+     * Mengambil daftar donasi milik PIC tertentu dengan eager loading dan paginasi.
+     *
+     * @return LengthAwarePaginator<int, FoodDonation>
+     */
+    public function daftarUntukPic(User $pic, int $perPage = 10): LengthAwarePaginator
+    {
+        return FoodDonation::query()
+            ->with(['pic', 'claims.mitra'])
+            ->where('pic_id', $pic->id)
+            ->latest()
+            ->paginate($perPage);
+    }
+
+    /**
+     * Memuat relasi detail donasi beserta log aktivitasnya.
+     */
+    public function detail(FoodDonation $donation): FoodDonation
+    {
+        return $donation->load(['pic', 'claims.mitra', 'activityLogs.user']);
+    }
+
+    /**
+     * Menyusun pesan sukses setelah donasi disimpan beserta jalur, alasanJalur(), batas aman, dan sisa waktu.
+     */
+    public function pesanSuksesPembuatan(FoodDonation $donation): string
+    {
+        $jalurLabel = $donation->route === 'distribusi' ? 'distribusi' : 'daur ulang';
+        $alasan = $this->foodSafetyService->alasanJalur(
+            $donation->food_condition,
+            $donation->safe_until,
+            $donation->item_type ?? 'makanan_matang'
+        );
+        $sisaMenit = $this->foodSafetyService->sisaMenit($donation->safe_until);
+
+        return "Donasi berhasil disimpan pada jalur {$jalurLabel}. Alasan: {$alasan}. Batas aman hingga {$donation->safe_until->format('d/m/Y H:i')} WIB (sisa waktu: {$sisaMenit} menit).";
+    }
+}

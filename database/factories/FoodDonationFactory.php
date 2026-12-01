@@ -18,7 +18,7 @@ class FoodDonationFactory extends Factory
      */
     public function definition(): array
     {
-        $servedAt = now()->subMinutes(30);
+        $cookedAt = now()->subMinutes(30);
 
         return [
             'pic_id' => User::factory()->pic(),
@@ -29,9 +29,12 @@ class FoodDonationFactory extends Factory
                 'Nasi Semur Daging & Oseng Tempe',
             ]),
             'portions' => fake()->numberBetween(10, 50),
+            'item_type' => 'makanan_matang',
             'food_condition' => 'tersegel',
-            'served_at' => $servedAt,
-            'safe_until' => $servedAt->copy()->addHours(4),
+            'served_at' => $cookedAt,
+            'cooked_at' => $cookedAt,
+            'expiry_date' => null,
+            'safe_until' => $cookedAt->copy()->addMinutes(240),
             'photo_path' => null,
             'notes' => fake()->optional()->sentence(),
             'declaration_confirmed' => true,
@@ -46,12 +49,15 @@ class FoodDonationFactory extends Factory
     public function daurUlang(): static
     {
         return $this->state(function (array $attributes) {
-            $servedAt = now()->subHours(6);
+            $cookedAt = now()->subHours(5);
 
             return [
-                'food_condition' => 'disajikan',
-                'served_at' => $servedAt,
-                'safe_until' => $servedAt->copy()->addHours(2),
+                'item_type' => 'makanan_matang',
+                'food_condition' => 'dibuka',
+                'served_at' => $cookedAt,
+                'cooked_at' => $cookedAt,
+                'expiry_date' => null,
+                'safe_until' => $cookedAt->copy()->addMinutes(240),
                 'route' => 'daur_ulang',
             ];
         });
