@@ -24,10 +24,10 @@
             :subtitle="'Selamat datang, ' . $user->name . ' · ' . $user->role_label . '. Pantau dampak penyelamatan pangan dan verifikasi mitra.'"
         >
             <x-slot:actions>
-                <x-button variant="primary" :href="route('admin.mitra.index')">
+                <x-button variant="glass-primary" :href="route('admin.mitra.index')">
                     Verifikasi Mitra
                 </x-button>
-                <x-button variant="secondary" :href="route('admin.logs.index')">
+                <x-button variant="glass" :href="route('admin.logs.index')">
                     Lihat Log Aktivitas
                 </x-button>
             </x-slot:actions>
@@ -83,8 +83,9 @@
         @endif
 
         {{-- Kartu Angka Dampak dengan Ikon & Perbandingan --}}
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div data-stagger-group class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
             <x-stat-card
+                data-stagger-item
                 label="Porsi Tersalurkan"
                 :value="Angka::format($impact['total_porsi_tersalurkan']) . ' porsi'"
                 :subtitle="'Estimasi ' . Angka::format($impact['estimasi_kg_tersalurkan'], 1) . ' kg · ' . Angka::format($pctDistribusi, 1) . '% dari total'"
@@ -93,6 +94,7 @@
             />
 
             <x-stat-card
+                data-stagger-item
                 label="Porsi Didaur Ulang"
                 :value="Angka::format($impact['total_porsi_didaur_ulang']) . ' porsi'"
                 :subtitle="'Estimasi ' . Angka::format($impact['estimasi_kg_didaur_ulang'], 1) . ' kg · ' . Angka::format($pctDaurUlang, 1) . '% dari total'"
@@ -101,6 +103,7 @@
             />
 
             <x-stat-card
+                data-stagger-item
                 label="Porsi Kedaluwarsa"
                 :value="Angka::format($impact['total_porsi_kedaluwarsa']) . ' porsi'"
                 :subtitle="'Estimasi ' . Angka::format($impact['estimasi_kg_kedaluwarsa'], 1) . ' kg · ' . Angka::format($pctKedaluwarsa, 1) . '% dari total'"
@@ -109,6 +112,7 @@
             />
 
             <x-stat-card
+                data-stagger-item
                 label="Tingkat Penyelamatan"
                 :value="Angka::format($impact['tingkat_penyelamatan'], 1) . '%'"
                 :subtitle="Angka::format($impact['total_porsi_selesai']) . ' dari ' . Angka::format($impact['total_porsi']) . ' porsi (' . Angka::format($impact['total_donasi']) . ' donasi)'"
@@ -170,20 +174,23 @@
                                 >
                                     <span class="pointer-events-none absolute inset-x-2 top-1/2 border-t border-dashed border-cream-300/70" aria-hidden="true"></span>
                                     <div
+                                        data-chart-bar
                                         class="relative z-10 w-3 rounded-t-md bg-brand-700 sg-transition hover:opacity-85"
-                                        style="height: {{ $hTersalurkan }}%;"
+                                        style="transform-origin: bottom; height: {{ $hTersalurkan }}%;"
                                         title="Tersalurkan ({{ $minggu['rentang'] }}): {{ Angka::format($minggu['tersalurkan']) }} porsi"
                                         aria-label="Minggu {{ $minggu['label'] }} Tersalurkan {{ Angka::format($minggu['tersalurkan']) }} porsi"
                                     ></div>
                                     <div
+                                        data-chart-bar
                                         class="relative z-10 w-3 rounded-t-md bg-accent-500 sg-transition hover:opacity-85"
-                                        style="height: {{ $hDaurUlang }}%;"
+                                        style="transform-origin: bottom; height: {{ $hDaurUlang }}%;"
                                         title="Didaur ulang ({{ $minggu['rentang'] }}): {{ Angka::format($minggu['didaur_ulang']) }} porsi"
                                         aria-label="Minggu {{ $minggu['label'] }} Didaur ulang {{ Angka::format($minggu['didaur_ulang']) }} porsi"
                                     ></div>
                                     <div
+                                        data-chart-bar
                                         class="relative z-10 w-3 rounded-t-md bg-stone-400 sg-transition hover:opacity-85"
-                                        style="height: {{ $hKedaluwarsa }}%;"
+                                        style="transform-origin: bottom; height: {{ $hKedaluwarsa }}%;"
                                         title="Kedaluwarsa ({{ $minggu['rentang'] }}): {{ Angka::format($minggu['kedaluwarsa']) }} porsi"
                                         aria-label="Minggu {{ $minggu['label'] }} Kedaluwarsa {{ Angka::format($minggu['kedaluwarsa']) }} porsi"
                                     ></div>

@@ -41,13 +41,13 @@
             ]"
         >
             <x-slot:actions>
-                <x-button variant="secondary" :href="route('pic.donations.index')">
+                <x-button variant="glass" :href="route('pic.donations.index')">
                     &larr; Kembali
                 </x-button>
             </x-slot:actions>
         </x-page-header>
 
-        <x-card padding="p-5 sm:p-8" data-countdown-wrapper>
+        <x-card padding="p-5 sm:p-8" data-countdown-wrapper style="view-transition-name: donation-card-{{ $donation->id }};">
             <div class="flex flex-wrap items-center gap-2">
                 <x-status-badge :status="$donation->status" />
                 <x-status-badge :status="$donation->route" />
@@ -95,7 +95,7 @@
                         aria-valuemin="0"
                         aria-valuemax="100"
                         aria-valuenow="{{ $persenSisa }}"
-                        class="sg-transition h-full rounded-full js-progress-bar {{ $warnaBarWaktu }}"
+                        class="sg-progress-bar h-full rounded-full js-progress-bar {{ $warnaBarWaktu }} {{ $sisaMenit > 0 && $sisaMenit < 30 ? 'sg-pulse-urgent' : '' }}"
                         style="width: {{ $persenSisa }}%;"
                     ></div>
                 </div>

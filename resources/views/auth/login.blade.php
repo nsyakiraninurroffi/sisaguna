@@ -3,7 +3,7 @@
 @section('title', 'Masuk')
 
 @section('guest_header')
-    <header class="border-b border-cream-200 bg-cream-50/90 backdrop-blur">
+    <header class="sticky top-0 z-30 glass-strong rounded-none border-x-0 border-t-0">
         <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
             <a href="{{ route('home') }}" class="flex items-center gap-2.5 min-w-0">
                 <span class="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-brand-700 text-white" aria-hidden="true">
@@ -72,15 +72,15 @@
 
             {{-- Kolom Kanan: Form Masuk + Chip Akun Demo (khusus APP_ENV=local) --}}
             <div class="lg:col-span-7 space-y-5">
-                <x-card padding="p-6 sm:p-8">
+                <x-card variant="glass" padding="p-6 sm:p-8">
                     <div class="mb-6">
-                        <span class="inline-flex items-center rounded-full border border-brand-200 bg-brand-50 px-3 py-1 text-xs font-semibold text-brand-800">
+                        <span class="inline-flex items-center rounded-full border border-brand-200 bg-brand-50 px-3 py-1 text-xs font-semibold text-brand-900">
                             {{ config('app.name', 'SisaGuna') }}
                         </span>
-                        <h1 class="mt-3 text-xl sm:text-2xl font-bold text-gray-900">
+                        <h1 class="mt-3 text-xl sm:text-2xl font-bold text-brand-900">
                             Masuk ke {{ config('app.name', 'SisaGuna') }}
                         </h1>
-                        <p class="mt-1 text-sm text-gray-600">
+                        <p class="mt-1 text-sm font-medium text-brand-800">
                             Sisa MBG, jadi guna. Masukkan email dan kata sandi akun sekolah, mitra, atau admin Anda.
                         </p>
                     </div>
@@ -129,7 +129,7 @@
                             </label>
                         </div>
 
-                        <x-button variant="primary" size="lg" type="submit" class="w-full" loading-text="Memproses...">
+                        <x-button variant="glass-primary" size="lg" type="submit" class="w-full" loading-text="Memproses...">
                             Masuk
                         </x-button>
                     </form>

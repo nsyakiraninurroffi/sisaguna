@@ -41,12 +41,21 @@
     $tampilkanIndikatorSisa = $donation->status === 'tersedia';
 @endphp
 
-<article
+<x-card
+    as="article"
+    variant="glass"
+    :interactive="true"
+    padding="p-0"
     data-countdown-wrapper
-    class="group relative sg-transition flex flex-col overflow-hidden rounded-[var(--radius-card)] border border-cream-200 bg-white shadow-[var(--shadow-card)] hover:shadow-[var(--shadow-elevated)] hover:border-brand-300"
+    data-donation-card
+    data-stagger-item
+    data-donation-id="{{ $donation->id }}"
+    data-reachable="{{ $bisaDijangkau ? 'true' : 'false' }}"
+    style="view-transition-name: donation-card-{{ $donation->id }};"
+    class="group flex flex-col overflow-hidden"
 >
     {{-- Media Foto Donasi / Ilustrasi Placeholder Hangat --}}
-    <div class="relative aspect-video w-full overflow-hidden bg-cream-100 border-b border-cream-200">
+    <div class="relative aspect-video w-full overflow-hidden bg-cream-100/80 border-b border-white/60">
         @if ($donation->photo_path)
             <img
                 src="{{ route('donations.photo', $donation) }}"
@@ -72,7 +81,7 @@
             </div>
         @endif
 
-        <span class="absolute top-3 left-3 inline-flex items-center rounded-full border border-white/80 bg-white/95 backdrop-blur px-2.5 py-0.5 text-[11px] font-semibold text-gray-800 shadow-2xs">
+        <span class="absolute top-3 left-3 inline-flex items-center rounded-full border border-white/90 bg-white/95 px-2.5 py-0.5 text-[11px] font-semibold text-brand-900 shadow-2xs">
             {{ $jenisLabel }}
         </span>
 
@@ -96,18 +105,18 @@
                         <x-status-badge :status="$donation->status" />
                     @endif
                 </div>
-                <span class="text-xs text-gray-600">{{ $waktuRelatif }}</span>
+                <span class="text-xs font-medium text-brand-800">{{ $waktuRelatif }}</span>
             </div>
 
-            <h2 class="text-base sm:text-lg font-bold text-gray-900 leading-snug">
+            <h2 class="text-base sm:text-lg font-bold text-brand-900 leading-snug">
                 {{ $donation->menu_name }}
             </h2>
 
-            <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs sm:text-sm text-gray-600">
-                <span class="font-bold text-gray-900">{{ Angka::format($donation->portions) }} porsi</span>
+            <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs sm:text-sm text-brand-800">
+                <span class="font-bold text-brand-900">{{ Angka::format($donation->portions) }} porsi</span>
                 <span aria-hidden="true">·</span>
                 @if ($mode === 'mitra')
-                    <span class="truncate">{{ $donation->pic?->organization_name ?? $donation->pic?->name ?? '-' }}</span>
+                    <span class="truncate font-medium">{{ $donation->pic?->organization_name ?? $donation->pic?->name ?? '-' }}</span>
                 @else
                     <span>Kondisi: {{ ucfirst($donation->food_condition) }}</span>
                 @endif
@@ -116,9 +125,9 @@
 
         {{-- Indikator Sisa Waktu (hijau, kuning, merah) khusus status tersedia --}}
         @if ($tampilkanIndikatorSisa)
-            <div class="space-y-1.5 rounded-xl bg-cream-50 border border-cream-200 p-3">
+            <div class="space-y-1.5 rounded-xl bg-white/80 border border-white/75 p-3">
                 <div class="flex items-center justify-between gap-2 text-xs">
-                    <span class="font-medium text-gray-600">{{ $labelBatas }}</span>
+                    <span class="font-semibold text-brand-800">{{ $labelBatas }}</span>
                     <span
                         class="font-bold js-countdown {{ $warnaTeksWaktu }}"
                         data-deadline="{{ $batasAmbil->toIso8601String() }}"
@@ -128,31 +137,31 @@
                     </span>
                 </div>
 
-                <div class="h-2 w-full overflow-hidden rounded-full bg-cream-200">
+                <div class="h-2 w-full overflow-hidden rounded-full bg-cream-200/80">
                     <div
                         role="progressbar"
                         aria-label="Sisa waktu pengambilan {{ $donation->menu_name }}"
                         aria-valuemin="0"
                         aria-valuemax="100"
                         aria-valuenow="{{ $persenSisa }}"
-                        class="sg-transition h-full rounded-full js-progress-bar {{ $warnaBarWaktu }}"
+                        class="sg-progress-bar h-full rounded-full js-progress-bar {{ $warnaBarWaktu }} {{ $sisaMenit > 0 && $sisaMenit < 30 ? 'sg-pulse-urgent' : '' }}"
                         style="width: {{ $persenSisa }}%;"
                     ></div>
                 </div>
 
-                <p class="text-[11px] text-gray-600">
+                <p class="text-[11px] font-medium text-brand-800">
                     Hingga {{ $batasAmbil->format('d/m/Y H:i') }} WIB
                 </p>
 
                 @if ($mode === 'mitra' && $estimasiTempuh !== null)
-                    <p class="pt-1 border-t border-cream-200/80 text-xs font-medium text-gray-700">
-                        Estimasi tempuh: <span class="font-bold text-gray-900">&plusmn;@angka($estimasiTempuh) menit</span>
+                    <p class="pt-1 border-t border-cream-200/80 text-xs font-medium text-brand-800">
+                        Estimasi tempuh: <span class="font-bold text-brand-900">&plusmn;@angka($estimasiTempuh) menit</span>
                     </p>
                 @endif
             </div>
 
             @if ($mode === 'mitra' && ! $bisaDijangkau)
-                <div role="alert" class="rounded-xl border border-amber-300 bg-amber-50 px-3 py-2.5 text-xs text-amber-900">
+                <div role="alert" class="rounded-xl border border-amber-300 bg-amber-50/95 px-3 py-2.5 text-xs text-amber-900">
                     <p class="font-bold">Mungkin tidak sempat</p>
                     <p class="mt-0.5 text-[11px] leading-relaxed">
                         Estimasi perjalanan (&plusmn;@angka($estimasiTempuh ?? 0) menit) melebihi sisa waktu pengambilan ({{ Angka::format($sisaMenit) }} menit).
@@ -160,7 +169,7 @@
                 </div>
             @endif
         @else
-            <div class="rounded-xl bg-cream-50/70 border border-cream-200 px-3 py-2.5 text-xs text-gray-600">
+            <div class="rounded-xl bg-white/80 border border-white/75 px-3 py-2.5 text-xs font-medium text-brand-800">
                 <span>{{ $labelBatas }}: {{ $batasAmbil->format('d/m/Y H:i') }} WIB</span>
             </div>
         @endif
@@ -170,7 +179,7 @@
             @if ($mode === 'pic')
                 <a
                     href="{{ route('pic.donations.show', $donation) }}"
-                    class="sg-transition inline-flex items-center justify-between w-full min-h-[44px] rounded-[var(--radius-control)] border border-cream-300 bg-white px-4 py-2.5 text-sm font-semibold text-brand-800 group-hover:bg-brand-50 group-hover:border-brand-300 after:absolute after:inset-0"
+                    class="sg-transition inline-flex items-center justify-between w-full min-h-[44px] rounded-[var(--radius-control)] border border-cream-300 bg-white/95 px-4 py-2.5 text-sm font-semibold text-brand-900 group-hover:bg-brand-50 group-hover:border-brand-300 after:absolute after:inset-0"
                 >
                     <span>Lihat Detail</span>
                     <svg class="h-4 w-4 shrink-0 sg-transition group-hover:translate-x-0.5" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
@@ -180,25 +189,20 @@
             @elseif ($bisaDijangkau)
                 <form method="POST" action="{{ route('mitra.donations.claim', $donation) }}">
                     @csrf
-                    <x-button variant="primary" type="submit" class="w-full" loading-text="Memproses...">
+                    <x-button variant="glass-primary" type="submit" class="w-full" loading-text="Memproses...">
                         Klaim Donasi
                     </x-button>
                 </form>
             @else
                 <div class="space-y-1.5">
-                    <button
-                        type="button"
-                        disabled
-                        aria-disabled="true"
-                        class="inline-flex items-center justify-center gap-2 min-h-[44px] w-full rounded-[var(--radius-control)] border border-gray-200 bg-gray-100 px-4 py-2.5 text-sm font-semibold text-gray-500 cursor-not-allowed"
-                    >
+                    <x-button variant="glass" type="button" disabled aria-disabled="true" class="w-full">
                         Klaim Donasi
-                    </button>
-                    <p class="text-[11px] text-center text-gray-600">
+                    </x-button>
+                    <p class="text-[11px] text-center font-medium text-brand-800">
                         Tombol dinonaktifkan karena waktu tempuh melebihi sisa batas pengambilan.
                     </p>
                 </div>
             @endif
         </div>
     </div>
-</article>
+</x-card>

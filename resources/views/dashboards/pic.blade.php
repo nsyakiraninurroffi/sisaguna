@@ -34,13 +34,13 @@
                 </div>
 
                 <div class="flex flex-col sm:flex-row gap-3 shrink-0">
-                    <x-button variant="primary" size="lg" :href="route('pic.donations.create')" class="shadow-sm">
+                    <x-button variant="glass-primary" size="lg" :href="route('pic.donations.create')">
                         <svg class="h-5 w-5 shrink-0" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
                             <path d="M10.75 4.75a.75.75 0 0 0-1.5 0v4.5h-4.5a.75.75 0 0 0 0 1.5h4.5v4.5a.75.75 0 0 0 1.5 0v-4.5h4.5a.75.75 0 0 0 0-1.5h-4.5v-4.5Z" />
                         </svg>
                         <span>Catat sisa MBG</span>
                     </x-button>
-                    <x-button variant="secondary" size="lg" :href="route('pic.donations.index')">
+                    <x-button variant="glass" size="lg" :href="route('pic.donations.index')">
                         Lihat Semua Donasi
                     </x-button>
                 </div>
@@ -51,18 +51,19 @@
         @php
             $jumlahTersedia = (int) ($summary['per_status']['tersedia'] ?? 0);
         @endphp
-        <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
-            <x-stat-card label="Total Porsi" :value="Angka::format($summary['total_porsi'])" tone="green-soft" />
+        <div data-stagger-group class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
+            <x-stat-card data-stagger-item label="Total Porsi" :value="Angka::format($summary['total_porsi'])" tone="green-soft" />
             <x-stat-card
+                data-stagger-item
                 label="Tersedia"
                 :value="Angka::format($jumlahTersedia)"
                 :tone="$jumlahTersedia > 0 ? 'emphasis' : 'neutral'"
                 :badge="$jumlahTersedia > 0 ? 'Aktif' : null"
             />
-            <x-stat-card label="Diklaim" :value="Angka::format($summary['per_status']['diklaim'] ?? 0)" />
-            <x-stat-card label="Selesai" :value="Angka::format($summary['per_status']['selesai'] ?? 0)" tone="green" />
-            <x-stat-card label="Ditolak" :value="Angka::format($summary['per_status']['ditolak'] ?? 0)" tone="neutral" />
-            <x-stat-card label="Kedaluwarsa" :value="Angka::format($summary['per_status']['kedaluwarsa'] ?? 0)" tone="neutral" />
+            <x-stat-card data-stagger-item label="Diklaim" :value="Angka::format($summary['per_status']['diklaim'] ?? 0)" />
+            <x-stat-card data-stagger-item label="Selesai" :value="Angka::format($summary['per_status']['selesai'] ?? 0)" tone="green" />
+            <x-stat-card data-stagger-item label="Ditolak" :value="Angka::format($summary['per_status']['ditolak'] ?? 0)" tone="neutral" />
+            <x-stat-card data-stagger-item label="Kedaluwarsa" :value="Angka::format($summary['per_status']['kedaluwarsa'] ?? 0)" tone="neutral" />
         </div>
 
         {{-- Daftar 5 Donasi Terbaru --}}
@@ -82,7 +83,7 @@
                     description="Tekan tombol Catat sisa MBG di atas untuk mencatat donasi makanan pertama dari sekolah Anda."
                 />
             @else
-                <div class="space-y-3">
+                <div data-stagger-group class="space-y-3">
                     @foreach ($summary['terbaru'] as $donation)
                         @php
                             $waktuRelatif = $donation->created_at?->locale('id')->diffForHumans() ?? '-';
@@ -97,6 +98,7 @@
                         @endphp
                         <a
                             href="{{ route('pic.donations.show', $donation) }}"
+                            data-stagger-item
                             class="group sg-transition flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-xl border border-cream-200 bg-cream-50/60 p-4 hover:border-brand-400 hover:bg-brand-50/40"
                         >
                             <div class="min-w-0 space-y-1.5">

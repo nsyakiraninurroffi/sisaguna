@@ -19,7 +19,7 @@
         ]"
     >
         <x-slot:actions>
-            <x-button variant="primary" :href="route('pic.donations.create')">
+            <x-button variant="glass-primary" :href="route('pic.donations.create')">
                 + Catat Sisa MBG
             </x-button>
         </x-slot:actions>
@@ -37,12 +37,12 @@
             title="Belum ada donasi makanan"
             description="Anda belum mencatat surplus ompreng MBG. Mulai input donasi pertama untuk menentukan jalur distribusi atau daur ulang secara otomatis."
         >
-            <x-button variant="primary" :href="route('pic.donations.create')">
+            <x-button variant="glass-primary" :href="route('pic.donations.create')">
                 Catat Sisa MBG Pertama
             </x-button>
         </x-empty-state>
     @else
-        <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5">
+        <div data-stagger-group class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5">
             @foreach ($donations as $donation)
                 <x-donation-card
                     :donation="$donation"

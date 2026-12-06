@@ -3,7 +3,7 @@
 @section('title', 'Penyaluran Sisa MBG Sekolah')
 
 @section('guest_header')
-    <header class="sticky top-0 z-30 border-b border-cream-200 bg-cream-50/95 backdrop-blur">
+    <header class="sticky top-0 z-30 glass-strong rounded-none border-x-0 border-t-0">
         <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
             <a href="{{ route('home') }}" class="flex items-center gap-2.5 min-w-0">
                 <span class="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-brand-700 text-white shadow-xs" aria-hidden="true">
@@ -40,40 +40,41 @@
 
 @section('content')
     {{-- Hero --}}
-    <section class="relative overflow-hidden border-b border-cream-200 bg-gradient-to-b from-brand-50/70 via-cream-50 to-cream-50">
-        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16 lg:py-20">
-            <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
-                <div class="lg:col-span-7 space-y-6">
-                    <div class="inline-flex items-center gap-2 rounded-full border border-brand-200 bg-white px-3.5 py-1.5 text-xs font-semibold text-brand-800 shadow-2xs">
-                        <span class="h-2 w-2 rounded-full bg-brand-600" aria-hidden="true"></span>
-                        <span>Penyaluran Surplus Makan Bergizi Gratis (MBG) Sekolah</span>
+    <section class="relative overflow-hidden border-b border-cream-200/70">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14 lg:py-16">
+            <div class="glass rounded-3xl p-6 sm:p-10 lg:p-12">
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
+                    <div class="lg:col-span-7 space-y-6">
+                        <div class="inline-flex items-center gap-2 rounded-full border border-brand-200 bg-white/95 px-3.5 py-1.5 text-xs font-semibold text-brand-900 shadow-2xs">
+                            <span class="h-2 w-2 rounded-full bg-brand-600" aria-hidden="true"></span>
+                            <span>Penyaluran Surplus Makan Bergizi Gratis (MBG) Sekolah</span>
+                        </div>
+
+                        <h1 class="text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight text-brand-900 leading-[1.15]">
+                            Salurkan surplus ompreng MBG sekolah dengan aman sebelum terbuang.
+                        </h1>
+
+                        <p class="text-lg sm:text-xl font-semibold text-brand-800">
+                            Sisa MBG, jadi guna.
+                        </p>
+
+                        <p class="max-w-xl text-sm sm:text-base text-brand-900/90 leading-relaxed">
+                            SisaGuna membantu guru PIC sekolah menyalurkan surplus ompreng MBG kepada mitra panti dan komunitas terdekat yang layak konsumsi, serta mengalihkan makanan tak layak konsumsi ke mitra daur ulang secara cepat dan tercatat.
+                        </p>
+
+                        <div class="flex flex-wrap items-center gap-3 pt-1">
+                            <x-button variant="glass-primary" size="lg" :href="route('login')">
+                                Masuk ke Aplikasi
+                            </x-button>
+                            <x-button variant="glass" size="lg" href="#cara-kerja">
+                                Pelajari Cara Kerja
+                            </x-button>
+                        </div>
                     </div>
 
-                    <h1 class="text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight text-gray-900 leading-[1.15]">
-                        Salurkan surplus ompreng MBG sekolah dengan aman sebelum terbuang.
-                    </h1>
-
-                    <p class="text-lg sm:text-xl font-semibold text-brand-700">
-                        Sisa MBG, jadi guna.
-                    </p>
-
-                    <p class="max-w-xl text-sm sm:text-base text-gray-700 leading-relaxed">
-                        SisaGuna membantu guru PIC sekolah menyalurkan surplus ompreng MBG kepada mitra panti dan komunitas terdekat yang layak konsumsi, serta mengalihkan makanan tak layak konsumsi ke mitra daur ulang secara cepat dan tercatat.
-                    </p>
-
-                    <div class="flex flex-wrap items-center gap-3 pt-1">
-                        <x-button variant="primary" size="lg" :href="route('login')">
-                            Masuk ke Aplikasi
-                        </x-button>
-                        <x-button variant="secondary" size="lg" href="#cara-kerja">
-                            Pelajari Cara Kerja
-                        </x-button>
-                    </div>
-                </div>
-
-                {{-- Ilustrasi SVG Hangat --}}
-                <div class="lg:col-span-5">
-                    <div class="rounded-3xl border border-cream-200 bg-white p-6 sm:p-8 shadow-[var(--shadow-elevated)]">
+                    {{-- Ilustrasi SVG Hangat --}}
+                    <div class="lg:col-span-5">
+                        <div class="rounded-3xl border border-white/80 bg-white/90 p-5 sm:p-7 shadow-[var(--shadow-elevated)]">
                         <svg viewBox="0 0 360 260" class="w-full h-auto" role="img" aria-label="Ilustrasi alur penyaluran surplus ompreng MBG sekolah SisaGuna">
                             <rect x="0" y="0" width="360" height="260" rx="20" fill="#fcfaf5" />
                             <circle cx="290" cy="60" r="46" fill="#dff2e5" />
@@ -107,9 +108,10 @@
                             <rect x="112" y="195" width="60" height="6" rx="3" fill="#9ca3af" />
                         </svg>
 
-                        <div class="mt-4 flex items-center justify-between gap-3 rounded-2xl bg-cream-100 px-4 py-3 text-xs text-gray-700">
+                        <div class="mt-4 flex items-center justify-between gap-3 rounded-2xl bg-cream-100/90 px-4 py-3 text-xs text-brand-900">
                             <span class="font-semibold text-brand-900">Aturan Keamanan BGN</span>
                             <span class="font-medium text-brand-800">Maksimal 4 jam sejak matang</span>
+                        </div>
                         </div>
                     </div>
                 </div>
@@ -118,7 +120,7 @@
     </section>
 
     {{-- Bagian Masalah --}}
-    <section id="masalah" class="py-14 sm:py-16 border-b border-cream-200 bg-white">
+    <section id="masalah" class="py-14 sm:py-16 border-b border-cream-200/70 bg-white/45">
         <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
             {{-- TODO: Lengkapi bagian ini dengan angka resmi nasional/daerah tentang sisa pangan & implementasi MBG beserta sumber resmi (mis. BGN/BPS/KLHK) apabila telah diverifikasi. --}}
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
@@ -130,14 +132,14 @@
                 </div>
 
                 <div class="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    <x-card padding="p-5" class="bg-cream-50/70">
+                    <x-card data-reveal padding="p-5" class="bg-cream-50/70">
                         <h3 class="text-base font-bold text-gray-900">Surplus harian di sekolah</h3>
                         <p class="mt-2 text-sm text-gray-700 leading-relaxed">
                             Ketidakhadiran siswa atau perubahan jadwal belajar sering menyisakan ompreng MBG utuh yang seharusnya masih dapat dinikmati penerima manfaat lain.
                         </p>
                     </x-card>
 
-                    <x-card padding="p-5" class="bg-cream-50/70">
+                    <x-card data-reveal padding="p-5" class="bg-cream-50/70">
                         <h3 class="text-base font-bold text-gray-900">Risiko basi bila lambat</h3>
                         <p class="mt-2 text-sm text-gray-700 leading-relaxed">
                             Tanpa penyaluran terstruktur, guru kesulitan mencari penerima dalam hitungan jam, sementara makanan yang terlanjur terbuka tidak lagi aman untuk dikonsumsi.
@@ -189,7 +191,7 @@
                 @endphp
 
                 @foreach ($langkah as $step)
-                    <x-card hover padding="p-6" class="flex flex-col">
+                    <x-card data-reveal hover padding="p-6" class="flex flex-col">
                         <div class="flex items-center justify-between">
                             <span class="inline-flex h-11 w-11 items-center justify-center rounded-2xl bg-brand-100 text-brand-800" aria-hidden="true">
                                 @if ($step['icon'] === 'edit')
@@ -229,9 +231,9 @@
         $maxMenitBgn = (int) config('foodsafety.max_menit_sejak_matang');
         $jamMaksBgn = intdiv($maxMenitBgn, 60);
     @endphp
-    <section id="keamanan-pangan" class="py-14 sm:py-16 bg-white">
+    <section id="keamanan-pangan" class="py-14 sm:py-16 bg-white/45">
         <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
-            <div class="rounded-3xl border border-brand-200 bg-brand-50/70 p-6 sm:p-8 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
+            <div data-reveal class="rounded-3xl border border-brand-200 bg-brand-50/70 p-6 sm:p-8 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
                 <div class="max-w-2xl">
                     <span class="inline-flex items-center rounded-full bg-brand-700 px-3 py-1 text-xs font-semibold text-white">
                         Gerbang Keamanan Pangan BGN
@@ -257,7 +259,7 @@
             </div>
 
             <div id="dua-jalur" class="grid grid-cols-1 md:grid-cols-2 gap-6">
-                <x-card padding="p-6 sm:p-7" class="border-brand-200">
+                <x-card data-reveal padding="p-6 sm:p-7" class="border-brand-200">
                     <div class="flex items-center gap-3">
                         <x-status-badge status="distribusi" />
                         <span class="text-xs font-medium text-gray-600">Untuk konsumsi manusia</span>

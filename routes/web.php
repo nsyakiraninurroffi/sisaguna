@@ -22,6 +22,13 @@ Route::middleware('guest')->group(function (): void {
 
 // Rute terautentikasi berbasis session
 Route::middleware('auth')->group(function (): void {
+    // Galeri komponen visual Liquid Glass khusus lingkungan lokal (tidak muncul di navigasi)
+    Route::get('/komponen', function () {
+        abort_unless(app()->environment('local'), 404);
+
+        return view('dev.komponen');
+    })->name('dev.komponen');
+
     Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 
     // Penyajian foto donasi dari disk private dengan otorisasi Policy

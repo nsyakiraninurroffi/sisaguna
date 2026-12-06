@@ -9,37 +9,36 @@
 
 @php
     $toneClasses = match ($tone) {
-        'emphasis' => 'border-2 border-brand-600 bg-brand-50 shadow-sm ring-2 ring-brand-600/10',
-        'green' => 'border-brand-200 bg-white',
-        'green-soft' => 'border-brand-200 bg-brand-50/75',
-        'amber' => 'border-accent-200 bg-white',
-        'red' => 'border-red-300 bg-red-50/70',
-        default => 'border-cream-200 bg-white',
+        'emphasis' => 'border-brand-700/70 ring-2 ring-brand-700/20',
+        'green', 'green-soft' => 'border-brand-600/35',
+        'amber' => 'border-accent-500/35',
+        'red' => 'border-red-500/35',
+        default => '',
     };
 
     $iconBgClasses = match ($tone) {
         'emphasis' => 'bg-brand-700 text-white',
-        'green', 'green-soft' => 'bg-brand-100 text-brand-700',
-        'amber' => 'bg-accent-100 text-accent-700',
-        'red' => 'bg-red-100 text-red-700',
-        default => 'bg-cream-100 text-stone-700',
+        'green', 'green-soft' => 'bg-brand-100 text-brand-800',
+        'amber' => 'bg-accent-100 text-accent-800',
+        'red' => 'bg-red-100 text-red-800',
+        default => 'bg-brand-100/80 text-brand-900',
     };
 
     $labelClasses = match ($tone) {
-        'emphasis', 'green', 'green-soft' => 'text-brand-800',
+        'emphasis', 'green', 'green-soft' => 'text-brand-900',
         'amber' => 'text-accent-800',
-        'red' => 'text-red-800',
-        default => 'text-gray-700',
+        'red' => 'text-red-900',
+        default => 'text-brand-900',
     };
 
     $valueClasses = match ($tone) {
         'emphasis', 'green-soft' => 'text-brand-900',
-        'red' => 'text-red-800',
-        default => 'text-gray-900',
+        'red' => 'text-red-900',
+        default => 'text-brand-900',
     };
 @endphp
 
-<div {{ $attributes->class(['rounded-[var(--radius-card)] border p-5 shadow-[var(--shadow-card)] flex items-start justify-between gap-3', $toneClasses]) }}>
+<x-card variant="glass" padding="p-5" {{ $attributes->class(['flex items-start justify-between gap-3', $toneClasses]) }}>
     <div class="min-w-0">
         <div class="flex flex-wrap items-center gap-2">
             <p class="text-xs font-semibold uppercase tracking-wide {{ $labelClasses }}">
@@ -51,11 +50,11 @@
                 </span>
             @endif
         </div>
-        <p class="mt-2 text-2xl font-bold tracking-tight {{ $valueClasses }}">
+        <p data-countup class="mt-2 text-2xl font-bold tracking-tight {{ $valueClasses }}">
             {{ $value }}
         </p>
         @if ($subtitle)
-            <p class="mt-1 text-xs text-gray-600 leading-relaxed">
+            <p class="mt-1 text-xs font-medium text-brand-800 leading-relaxed">
                 {{ $subtitle }}
             </p>
         @endif
@@ -87,4 +86,4 @@
             @endif
         </span>
     @endif
-</div>
+</x-card>

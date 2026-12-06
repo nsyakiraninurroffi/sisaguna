@@ -18,13 +18,13 @@
     ])->filter()->implode(' ');
 @endphp
 
-<div>
-    <label for="{{ $inputId }}" class="block text-sm font-semibold text-gray-800">
+<div data-input-wrap>
+    <label for="{{ $inputId }}" class="block text-sm font-semibold text-brand-900">
         {{ $label }}
         @if ($required)
             <span class="text-red-700" aria-hidden="true">*</span>
         @elseif ($optional)
-            <span class="font-normal text-gray-500">(Opsional)</span>
+            <span class="font-normal text-gray-600">(Opsional)</span>
         @endif
     </label>
 
@@ -36,7 +36,7 @@
             @if ($describedBy !== '') aria-describedby="{{ $describedBy }}" @endif
             @if ($hasError) aria-invalid="true" @endif
             {{ $attributes->class([
-                'sg-transition mt-1.5 block w-full rounded-[var(--radius-control)] border bg-white px-3.5 py-2.5 text-sm text-gray-900 placeholder:text-gray-500 focus:border-brand-700 focus:outline-none focus:ring-2 focus:ring-brand-700/20',
+                'sg-transition mt-1.5 block w-full rounded-[var(--radius-control)] border bg-white/92 px-3.5 py-2.5 text-sm text-brand-900 placeholder:text-gray-500 focus:border-brand-700 focus:outline-none focus:ring-2 focus:ring-brand-700/20',
                 $hasError ? 'border-red-600' : 'border-cream-300',
             ]) }}
         >{{ old($name, $value) }}</textarea>
@@ -50,7 +50,7 @@
                 @if ($describedBy !== '') aria-describedby="{{ $describedBy }}" @endif
                 @if ($hasError) aria-invalid="true" @endif
                 {{ $attributes->class([
-                    'sg-transition block w-full min-h-[46px] rounded-[var(--radius-control)] border bg-white pl-3.5 pr-12 py-2.5 text-sm text-gray-900 placeholder:text-gray-500 focus:border-brand-700 focus:outline-none focus:ring-2 focus:ring-brand-700/20',
+                    'sg-transition block w-full min-h-[46px] rounded-[var(--radius-control)] border bg-white/92 pl-3.5 pr-12 py-2.5 text-sm text-brand-900 placeholder:text-gray-500 focus:border-brand-700 focus:outline-none focus:ring-2 focus:ring-brand-700/20',
                     $hasError ? 'border-red-600' : 'border-cream-300',
                 ]) }}
             >
@@ -72,23 +72,36 @@
             </button>
         </div>
     @else
-        <input
-            id="{{ $inputId }}"
-            name="{{ $name }}"
-            type="{{ $type }}"
-            @if ($type !== 'file')
-                value="{{ old($name, $value) }}"
+        <div class="relative mt-1.5">
+            <input
+                id="{{ $inputId }}"
+                name="{{ $name }}"
+                type="{{ $type }}"
+                @if ($type !== 'file')
+                    value="{{ old($name, $value) }}"
+                @endif
+                @required($required)
+                @if ($describedBy !== '') aria-describedby="{{ $describedBy }}" @endif
+                @if ($hasError) aria-invalid="true" @endif
+                {{ $attributes->class([
+                    $type === 'file'
+                        ? 'block w-full min-h-[44px] text-sm text-gray-700 file:mr-3 file:min-h-[44px] file:rounded-[var(--radius-control)] file:border file:border-cream-300 file:bg-cream-50 file:px-4 file:py-2 file:text-sm file:font-semibold file:text-brand-800 hover:file:bg-brand-50'
+                        : 'sg-transition block w-full min-h-[46px] rounded-[var(--radius-control)] border bg-white/92 pl-3.5 pr-10 py-2.5 text-sm text-brand-900 placeholder:text-gray-500 focus:border-brand-700 focus:outline-none focus:ring-2 focus:ring-brand-700/20',
+                    $hasError && $type !== 'file' ? 'border-red-600' : ($type !== 'file' ? 'border-cream-300' : ''),
+                ]) }}
+            >
+            @if ($type !== 'file' && ! in_array($type, ['date', 'datetime-local', 'time'], true))
+                <span
+                    data-valid-indicator
+                    aria-hidden="true"
+                    class="sg-transition pointer-events-none absolute inset-y-0 right-3 flex items-center text-brand-700 opacity-0 scale-75"
+                >
+                    <svg class="h-4 w-4" viewBox="0 0 20 20" fill="currentColor">
+                        <path fill-rule="evenodd" d="M16.704 4.153a.75.75 0 0 1 .143 1.052l-8 10.5a.75.75 0 0 1-1.127.075l-4.5-4.5a.75.75 0 0 1 1.06-1.06l3.894 3.893 7.48-9.817a.75.75 0 0 1 1.05-.143Z" clip-rule="evenodd" />
+                    </svg>
+                </span>
             @endif
-            @required($required)
-            @if ($describedBy !== '') aria-describedby="{{ $describedBy }}" @endif
-            @if ($hasError) aria-invalid="true" @endif
-            {{ $attributes->class([
-                $type === 'file'
-                    ? 'mt-1.5 block w-full min-h-[44px] text-sm text-gray-700 file:mr-3 file:min-h-[44px] file:rounded-[var(--radius-control)] file:border file:border-cream-300 file:bg-cream-50 file:px-4 file:py-2 file:text-sm file:font-semibold file:text-brand-800 hover:file:bg-brand-50'
-                    : 'sg-transition mt-1.5 block w-full min-h-[46px] rounded-[var(--radius-control)] border bg-white px-3.5 py-2.5 text-sm text-gray-900 placeholder:text-gray-500 focus:border-brand-700 focus:outline-none focus:ring-2 focus:ring-brand-700/20',
-                $hasError && $type !== 'file' ? 'border-red-600' : ($type !== 'file' ? 'border-cream-300' : ''),
-            ]) }}
-        >
+        </div>
     @endif
 
     @if ($hint)
@@ -98,7 +111,7 @@
     @endif
 
     @error($name)
-        <p id="{{ $inputId }}-error" role="alert" class="mt-1.5 text-xs font-semibold text-red-700">
+        <p id="{{ $inputId }}-error" role="alert" class="sg-error-msg mt-1.5 text-xs font-semibold text-red-700">
             {{ $message }}
         </p>
     @enderror

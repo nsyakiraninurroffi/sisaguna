@@ -38,13 +38,13 @@
             </x-button>
         </x-empty-state>
     @else
-        <div class="space-y-4">
+        <div data-stagger-group class="space-y-4">
             @foreach ($claims as $claim)
                 @php
                     $donation = $claim->foodDonation;
                 @endphp
 
-                <x-card as="article" hover>
+                <x-card as="article" data-stagger-item hover>
                     <div class="flex flex-col lg:flex-row lg:items-start lg:justify-between gap-4">
                         <div class="min-w-0 space-y-2.5">
                             <div class="flex flex-wrap items-center gap-2">
@@ -89,7 +89,7 @@
                                     </x-button>
                                 </form>
 
-                                <form method="POST" action="{{ route('mitra.claims.reject', $claim) }}" class="flex flex-col sm:flex-row lg:flex-col gap-2">
+                                <form method="POST" action="{{ route('mitra.claims.reject', $claim) }}" class="hidden md:flex md:flex-col gap-2">
                                     @csrf
                                     <label for="reject_reason_{{ $claim->id }}" class="sr-only">
                                         Alasan penolakan
@@ -101,7 +101,7 @@
                                         required
                                         maxlength="255"
                                         placeholder="Alasan penolakan (wajib)"
-                                        class="sg-transition w-full min-h-[44px] rounded-[var(--radius-control)] border border-cream-300 bg-white px-3 py-2 text-xs sm:text-sm text-gray-900 placeholder:text-gray-500 focus:border-red-600 focus:outline-none focus:ring-2 focus:ring-red-600/20"
+                                        class="sg-transition w-full min-h-[44px] rounded-[var(--radius-control)] border border-cream-300 bg-white/92 px-3 py-2 text-xs sm:text-sm text-brand-900 placeholder:text-gray-500 focus:border-red-600 focus:outline-none focus:ring-2 focus:ring-red-600/20"
                                     >
                                     <x-button
                                         variant="danger"
@@ -113,12 +113,80 @@
                                         Tolak
                                     </x-button>
                                 </form>
+
+                                <x-button
+                                    variant="danger"
+                                    type="button"
+                                    class="md:hidden w-full"
+                                    data-open-reject-sheet
+                                    data-action="{{ route('mitra.claims.reject', $claim) }}"
+                                    data-menu-name="{{ $donation?->menu_name ?? 'Donasi #' . $claim->food_donation_id }}"
+                                >
+                                    Tolak dengan Alasan
+                                </x-button>
                             </div>
                         @endif
                     </div>
                 </x-card>
             @endforeach
         </div>
+
+        {{-- Bottom Sheet Mobile untuk Penolakan Klaim dengan Alasan --}}
+        <dialog
+            id="sg-reject-sheet"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="sg-reject-sheet-title"
+            class="sg-bottom-sheet glass-strong fixed inset-x-0 bottom-0 top-auto m-0 w-full max-w-none rounded-t-3xl border-b-0 p-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] text-brand-900"
+        >
+            <div class="mx-auto mb-4 h-1.5 w-10 rounded-full bg-brand-900/25" aria-hidden="true"></div>
+            <div class="flex items-start justify-between gap-3">
+                <div>
+                    <h2 id="sg-reject-sheet-title" class="text-base font-bold text-brand-900">
+                        Tolak Serah Terima
+                    </h2>
+                    <p id="sg-reject-sheet-menu" class="mt-0.5 text-xs font-semibold text-brand-800"></p>
+                </div>
+                <button
+                    id="sg-reject-sheet-close"
+                    type="button"
+                    aria-label="Tutup panel penolakan"
+                    class="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-brand-800 hover:bg-white/60 cursor-pointer"
+                >
+                    <svg class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+                        <path d="M6.28 5.22a.75.75 0 0 0-1.06 1.06L8.94 10l-3.72 3.72a.75.75 0 1 0 1.06 1.06L10 11.06l3.72 3.72a.75.75 0 1 0 1.06-1.06L11.06 10l3.72-3.72a.75.75 0 0 0-1.06-1.06L10 8.94 6.28 5.22Z" />
+                    </svg>
+                </button>
+            </div>
+
+            <form id="sg-reject-sheet-form" method="POST" action="" class="mt-4 space-y-4">
+                @csrf
+                <div>
+                    <label for="sg-reject-sheet-reason" class="block text-sm font-semibold text-brand-900">
+                        Alasan Penolakan <span class="text-red-700" aria-hidden="true">*</span>
+                    </label>
+                    <input
+                        id="sg-reject-sheet-reason"
+                        type="text"
+                        name="reject_reason"
+                        required
+                        maxlength="255"
+                        placeholder="Tuliskan alasan penolakan serah terima"
+                        class="sg-transition mt-1.5 block w-full min-h-[46px] rounded-[var(--radius-control)] border border-cream-300 bg-white/95 px-3.5 py-2.5 text-sm text-brand-900 placeholder:text-gray-500 focus:border-red-600 focus:outline-none focus:ring-2 focus:ring-red-600/20"
+                    >
+                </div>
+
+                <x-button
+                    variant="danger"
+                    type="submit"
+                    class="w-full"
+                    loading-text="Memproses..."
+                    confirm="Yakin ingin menolak serah terima donasi ini?"
+                >
+                    Konfirmasi Tolak
+                </x-button>
+            </form>
+        </dialog>
 
         @if ($claims->hasPages())
             <div class="mt-6">

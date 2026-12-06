@@ -24,13 +24,13 @@
         />
     @else
         {{-- Tampilan Kartu Mobile / Tablet --}}
-        <div class="space-y-4 lg:hidden">
+        <div data-stagger-group class="space-y-4 lg:hidden">
             @foreach ($mitras as $mitra)
                 @php
                     $tipeLabel = $mitra->mitra_type === 'daur_ulang' ? 'Daur Ulang' : 'Distribusi';
                 @endphp
 
-                <x-card as="article">
+                <x-card as="article" data-stagger-item>
                     <div class="space-y-3">
                         <div class="flex flex-wrap items-center gap-2">
                             <x-status-badge :status="$mitra->is_verified ? 'terverifikasi' : 'belum_terverifikasi'" />
@@ -81,10 +81,10 @@
             @endforeach
         </div>
 
-        {{-- Tampilan Tabel Desktop --}}
+        {{-- Tampilan Tabel Desktop (tanpa efek kaca demi keterbacaan tabel panjang) --}}
         <x-card padding="p-0 overflow-hidden" class="hidden lg:block">
             <div class="overflow-x-auto">
-                <table class="w-full text-left text-sm">
+                <table id="admin-mitra-table" class="w-full text-left text-sm">
                     <thead class="bg-cream-100 border-b border-cream-200 text-xs font-bold uppercase tracking-wide text-gray-700">
                         <tr>
                             <th scope="col" class="px-5 py-3.5">Organisasi &amp; Penanggung Jawab</th>
@@ -94,12 +94,12 @@
                             <th scope="col" class="px-5 py-3.5 text-right">Aksi</th>
                         </tr>
                     </thead>
-                    <tbody class="divide-y divide-cream-200 bg-white">
+                    <tbody data-stagger-group class="divide-y divide-cream-200 bg-white">
                         @foreach ($mitras as $mitra)
                             @php
                                 $tipeLabel = $mitra->mitra_type === 'daur_ulang' ? 'Daur Ulang' : 'Distribusi';
                             @endphp
-                            <tr class="hover:bg-cream-50/70 sg-transition">
+                            <tr data-stagger-item class="hover:bg-cream-50/70 sg-transition">
                                 <td class="px-5 py-4 align-top">
                                     <p class="font-bold text-gray-900">{{ $mitra->organization_name ?: $mitra->name }}</p>
                                     <p class="text-xs text-gray-600 mt-0.5">{{ $mitra->name }} · {{ $mitra->email }}</p>

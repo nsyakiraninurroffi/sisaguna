@@ -122,7 +122,7 @@
                                 required
                                 value="{{ old('portions', 20) }}"
                                 @if ($errors->has('portions')) aria-invalid="true" aria-describedby="portions-error" @endif
-                                class="block w-full min-h-[46px] rounded-[var(--radius-control)] border {{ $errors->has('portions') ? 'border-red-600' : 'border-cream-300' }} bg-white px-3 py-2 text-center text-base font-bold text-gray-900 focus:border-brand-700 focus:outline-none focus:ring-2 focus:ring-brand-700/20"
+                                class="block w-full min-h-[46px] rounded-[var(--radius-control)] border {{ $errors->has('portions') ? 'border-red-600' : 'border-cream-300' }} bg-white/92 px-3 py-2 text-center text-base font-bold text-brand-900 focus:border-brand-700 focus:outline-none focus:ring-2 focus:ring-brand-700/20"
                             >
                             <button
                                 type="button"
@@ -235,7 +235,7 @@
                     id="live-route-preview"
                     role="status"
                     aria-live="polite"
-                    class="sg-transition rounded-2xl border border-brand-200 bg-brand-50 p-4 sm:p-5 space-y-2"
+                    class="sg-crossfade-panel rounded-2xl border border-brand-200 bg-brand-50 p-4 sm:p-5 space-y-2"
                 >
                     <div class="flex flex-wrap items-center justify-between gap-2">
                         <span id="live-route-badge" class="inline-flex items-center rounded-full bg-brand-700 px-3 py-1 text-xs font-bold text-white">

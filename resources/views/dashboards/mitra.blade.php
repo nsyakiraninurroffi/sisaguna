@@ -18,10 +18,10 @@
             :subtitle="'Selamat datang, ' . $user->name . ' · ' . $user->role_label . '.'"
         >
             <x-slot:actions>
-                <x-button variant="primary" :href="route('mitra.donations.index')">
+                <x-button variant="glass-primary" :href="route('mitra.donations.index')">
                     Lihat Semua Donasi
                 </x-button>
-                <x-button variant="secondary" :href="route('mitra.claims.index')">
+                <x-button variant="glass" :href="route('mitra.claims.index')">
                     Riwayat Klaim
                 </x-button>
             </x-slot:actions>
@@ -61,7 +61,7 @@
                     </x-button>
                 </x-empty-state>
             @else
-                <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5">
+                <div data-stagger-group class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5">
                     @foreach ($nearestDonations as $donation)
                         <x-donation-card
                             :donation="$donation"
@@ -132,15 +132,16 @@
         </section>
 
         {{-- Bagian 3: Ringkasan Total Klaim --}}
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-            <x-stat-card label="Klaim Selesai" :value="Angka::format($summary['selesai'] ?? 0)" tone="green" icon="check" />
+        <div data-stagger-group class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <x-stat-card data-stagger-item label="Klaim Selesai" :value="Angka::format($summary['selesai'] ?? 0)" tone="green" icon="check" />
             <x-stat-card
+                data-stagger-item
                 label="Klaim Menunggu"
                 :value="Angka::format($jumlahMenunggu)"
                 :tone="$jumlahMenunggu > 0 ? 'amber' : 'neutral'"
                 icon="clock"
             />
-            <x-stat-card label="Klaim Ditolak" :value="Angka::format($summary['ditolak'] ?? 0)" tone="neutral" icon="x" />
+            <x-stat-card data-stagger-item label="Klaim Ditolak" :value="Angka::format($summary['ditolak'] ?? 0)" tone="neutral" icon="x" />
         </div>
     </div>
 @endsection
