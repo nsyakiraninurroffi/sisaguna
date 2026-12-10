@@ -48,7 +48,14 @@ function springFrames(from, to, itemWidth) {
 
 function haptic() {
     try {
-        if (navigator.vibrate && !reduceMotion.matches) navigator.vibrate(10);
+        if (reduceMotion.matches) return;
+        // Aplikasi Capacitor: umpan balik native bila plugin Haptics tersedia, jika tidak getaran peramban
+        const native = window.Capacitor?.Plugins?.Haptics;
+        if (native?.impact) {
+            native.impact({ style: 'LIGHT' });
+        } else if (navigator.vibrate) {
+            navigator.vibrate(10);
+        }
     } catch {
         /* tidak semua perangkat mendukung getaran */
     }
