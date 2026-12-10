@@ -2,6 +2,7 @@
 @import '@fontsource/plus-jakarta-sans/latin-600.css';
 @import '@fontsource/plus-jakarta-sans/latin-700.css';
 @import 'tailwindcss';
+@import './maskot.css';
 
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
 @source '../../storage/framework/views/*.php';
@@ -89,12 +90,14 @@
 
 
 :root {
-    --dur-instant: 100ms;
-    --dur-fast: 160ms;
-    --dur-base: 240ms;
+    /* Motion tenang dan fisik: tanpa overshoot, tanpa lompatan kartun */
+    --dur-instant: 120ms;
+    --dur-fast: 200ms;
+    --dur-base: 360ms;
+    --dur-slow: 560ms;
     --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
-    /* Pegas (spring) dengan sedikit overshoot ~4,6% untuk lensa tab bar */
-    --ease-spring: linear(0, 0.0299, 0.1053, 0.2081, 0.3242, 0.4429, 0.5568, 0.6609, 0.7524, 0.8299, 0.8933, 0.9434, 0.9814, 1.0089, 1.0275, 1.0388, 1.0445, 1.046, 1.0444, 1.0408, 1.036, 1.0306, 1.0252, 1.02, 1.0152, 1.0111, 1.0076, 1.0047, 1.0024, 1.0007, 1);
+    /* Kurva "meluncur lalu berhenti": mirip pegas teredam kritis, selalu berhenti tepat di tujuan */
+    --ease-spring: cubic-bezier(0.32, 0.72, 0, 1);
 
     --glass-blur: 22px;
     --glass-saturate: 1.7;
@@ -271,7 +274,7 @@ html[data-glass='solid'] {
     }
 
     dialog.sg-bottom-sheet[open] {
-        animation: sg-sheet-enter 420ms var(--ease-spring);
+        animation: sg-sheet-enter var(--dur-slow) var(--ease-spring);
     }
 
     /* Indikator fokus keyboard tebal 3px dan kontras tinggi */
@@ -295,9 +298,13 @@ html[data-glass='solid'] {
         view-transition-name: sg-lens;
     }
 
-    ::view-transition-old(root),
+    /* Halaman lama memudar dengan blur halus, halaman baru muncul menyusul */
+    ::view-transition-old(root) {
+        animation: sg-vt-out 260ms var(--ease-out) both;
+    }
+
     ::view-transition-new(root) {
-        animation-duration: var(--dur-base);
+        animation: sg-vt-in var(--dur-slow) var(--ease-out) 90ms both;
     }
 
     /* Header dan bar tab tetap diam, hanya lensa yang meluncur dengan pegas */
@@ -309,7 +316,7 @@ html[data-glass='solid'] {
     }
 
     ::view-transition-group(sg-lens) {
-        animation-duration: 640ms;
+        animation-duration: 760ms;
         animation-timing-function: var(--ease-spring);
     }
 
@@ -364,7 +371,7 @@ html[data-glass='solid'] {
     }
 
     .sg-btn-tactile:active:not(:disabled):not([aria-disabled='true']) {
-        transform: scale(0.96);
+        transform: scale(0.985);
     }
 
     /* ---------- Sakelar (komponen x-toggle) ---------- */
@@ -418,7 +425,7 @@ html[data-glass='solid'] {
         background-color: #ffffff;
         box-shadow: 0 1px 3px rgb(0 0 0 / 0.3);
         color: #165b3c;
-        transition: transform 380ms var(--ease-spring);
+        transition: transform var(--dur-base) var(--ease-spring);
     }
 
     .sg-switch-check {
@@ -528,14 +535,14 @@ html[data-glass='solid'] {
         padding: 0.3125rem;
         border-radius: 9999px;
         translate: -50% 0;
-        transition: scale 320ms var(--ease-spring);
+        transition: scale var(--dur-base) var(--ease-spring);
         touch-action: pan-y;
         -webkit-user-select: none;
         user-select: none;
     }
 
     .sg-tabbar[data-pressed] {
-        scale: 1.035;
+        scale: 1.012;
     }
 
     .sg-tabbar-track {
@@ -594,7 +601,7 @@ html[data-glass='solid'] {
         border-radius: 9999px;
         pointer-events: none;
         scale: 1;
-        transition: scale 360ms var(--ease-spring);
+        transition: scale var(--dur-base) var(--ease-spring);
         background: var(--lens-bg);
         border: 1px solid var(--glass-edge);
         box-shadow: var(--glass-highlight), 0 4px 14px -4px rgb(16 40 28 / 0.35);
@@ -609,7 +616,7 @@ html[data-glass='solid'] {
 
     /* Saat ditekan: lensa membesar dan lebih bening seperti kaca yang diangkat */
     .sg-tabbar[data-pressed] .sg-lens {
-        scale: 1.14;
+        scale: 1.05;
         background: linear-gradient(135deg, rgb(255 255 255 / 0.55), rgb(255 255 255 / 0.2));
         box-shadow: var(--glass-highlight), 0 10px 26px -6px rgb(16 40 28 / 0.4);
     }
@@ -626,17 +633,33 @@ html[data-glass='solid'] {
 
     @media (min-width: 1024px) {
         .sg-tabbar {
+            position: relative;
+            z-index: 1;
+            grid-column: 2;
+            justify-self: center;
+            left: auto;
             bottom: auto;
-            top: max(0.75rem, env(safe-area-inset-top));
             width: auto;
+            translate: none;
+            padding: 0.25rem;
+            background: transparent;
+            border-color: transparent;
+            box-shadow: none;
+            -webkit-backdrop-filter: none;
+            backdrop-filter: none;
         }
 
         .sg-tab {
             flex-direction: row;
             gap: 0.5rem;
-            min-height: 46px;
+            min-height: 44px;
             padding-inline: 1.1rem;
             font-size: 0.875rem;
+        }
+
+        .sg-tab > span:last-child {
+            overflow: visible;
+            max-width: none;
         }
     }
 
@@ -646,8 +669,58 @@ html[data-glass='solid'] {
         top: 0;
         z-index: 30;
         padding-top: env(safe-area-inset-top);
-        border-radius: 0 0 var(--radius-panel) var(--radius-panel);
+    }
+
+    .sg-header-inner {
+        position: relative;
+        display: grid;
+        grid-template-columns: auto 1fr auto;
+        align-items: center;
+        gap: 0.75rem;
+        height: 3.5rem;
+        padding-inline: 1rem;
+        margin-inline: auto;
+    }
+
+    /* Latar kaca bilah: di HP selebar layar, di desktop panel melayang */
+    .sg-header-bg {
+        position: absolute;
+        inset: 0;
+        z-index: -1;
+        border-radius: 0 0 1.5rem 1.5rem;
         border-top: 0;
+    }
+
+    .sg-header-logo {
+        grid-column: 1;
+    }
+
+    .sg-header-user {
+        grid-column: 3;
+        justify-self: end;
+    }
+
+    @media (min-width: 640px) {
+        .sg-header-inner {
+            padding-inline: 1.5rem;
+        }
+    }
+
+    @media (min-width: 1024px) {
+        .sg-header {
+            padding: calc(0.75rem + env(safe-area-inset-top)) 2rem 0;
+        }
+
+        .sg-header-inner {
+            max-width: 68rem;
+            height: 3.75rem;
+            padding-inline: 1.25rem 1rem;
+        }
+
+        .sg-header-bg {
+            border-radius: 1.75rem;
+            border-top: 1px solid var(--glass-edge);
+        }
     }
 
     /* ---------- Sheet akun & dialog ---------- */
@@ -743,6 +816,20 @@ html[data-glass='solid'] {
     }
 }
 
+@keyframes sg-vt-out {
+    to {
+        opacity: 0;
+        filter: blur(6px);
+    }
+}
+
+@keyframes sg-vt-in {
+    from {
+        opacity: 0;
+        filter: blur(6px);
+    }
+}
+
 @keyframes sg-fade-in {
     from {
         opacity: 0;
@@ -835,12 +922,12 @@ html[data-glass='solid'] {
     html.sg-reveal #konten-utama > * {
         transition:
             opacity var(--dur-base) var(--ease-out) var(--sg-delay, 0ms),
-            transform 420ms var(--ease-out) var(--sg-delay, 0ms);
+            transform var(--dur-slow) var(--ease-out) var(--sg-delay, 0ms);
     }
 
     html.sg-reveal #konten-utama > *:not([data-in]) {
         opacity: 0;
-        transform: translate3d(0, 16px, 0);
+        transform: translate3d(0, 12px, 0);
         animation: sg-reveal-failsafe 1ms linear 2.5s forwards;
     }
 }

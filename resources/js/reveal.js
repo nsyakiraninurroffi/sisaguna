@@ -27,7 +27,7 @@ export function initReveal() {
                     return;
                 }
                 // Jeda bertingkat hanya untuk blok yang muncul bersamaan (maksimal 5 langkah).
-                e.target.style.setProperty('--sg-delay', `${Math.min(urutan, 5) * 70}ms`);
+                e.target.style.setProperty('--sg-delay', `${Math.min(urutan, 5) * 90}ms`);
                 e.target.setAttribute('data-in', '');
                 pengamat.unobserve(e.target);
                 urutan += 1;

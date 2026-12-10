@@ -4,6 +4,10 @@ import { initTheme } from './theme';
 import { initLiquidTabbar } from './liquid-tabbar';
 import { initPwa } from './pwa';
 import { initReveal } from './reveal';
+import { initMascots } from './mascot';
+import { initSky } from './sky';
+import { initPulse } from './pulse';
+import { initLiquid } from './liquid';
 
 document.addEventListener('DOMContentLoaded', () => {
     initTheme();
@@ -11,6 +15,10 @@ document.addEventListener('DOMContentLoaded', () => {
     initLiquidTabbar();
     initMotion();
     initReveal();
+    initMascots();
+    initSky();
+    initPulse();
+    initLiquid();
     initPasswordToggles();
     initDemoAccountChips();
 });
@@ -64,6 +72,8 @@ function initDemoAccountChips() {
 
             emailInput.value = demoEmail;
             passwordInput.value = demoPassword;
+            // Beri tahu maskot (dan pendengar lain) bahwa kolom email berubah
+            emailInput.dispatchEvent(new Event('input', { bubbles: true }));
 
             chips.forEach((item) => {
                 item.classList.remove('border-brand-700', 'bg-brand-100', 'ring-2', 'ring-brand-700/20');

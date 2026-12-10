@@ -39,6 +39,8 @@
         d.dataset.theme = dark ? 'dark' : 'light';
         d.dataset.themePref = theme;
         if (glass === 'solid') d.dataset.glass = 'solid';
+        var jam = new Date().getHours();
+        d.dataset.sky = jam >= 5 && jam < 11 ? 'pagi' : (jam >= 11 && jam < 15 ? 'siang' : 'sore');
         if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) d.classList.add('sg-reveal');
         var brands = navigator.userAgentData && navigator.userAgentData.brands;
         if (glass !== 'solid' && brands && brands.some(function (b) { return b.brand === 'Chromium'; })) {

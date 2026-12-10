@@ -82,8 +82,25 @@
             </x-card>
         @endif
 
+        {{-- Tingkat penyelamatan: indikator air cair, sentuh untuk memberi riak --}}
+        <x-card padding="p-5 sm:p-6">
+            <div class="flex flex-col items-center gap-5 sm:flex-row sm:gap-8">
+                <div class="sg-gauge shrink-0" data-gauge data-value="{{ $impact['tingkat_penyelamatan'] }}" role="img" aria-label="Tingkat penyelamatan {{ Angka::format($impact['tingkat_penyelamatan'], 1) }} persen">
+                    <canvas aria-hidden="true"></canvas>
+                    <span class="sg-gauge-value" data-countup>{{ Angka::format($impact['tingkat_penyelamatan'], 1) }}%</span>
+                </div>
+                <div class="min-w-0 text-center sm:text-left">
+                    <p class="text-xs font-semibold uppercase tracking-wide text-brand-900">Tingkat Penyelamatan</p>
+                    <p class="mt-1 text-sm font-medium leading-relaxed text-brand-800">
+                        {{ Angka::format($impact['total_porsi_selesai']) }} dari {{ Angka::format($impact['total_porsi']) }} porsi tersalurkan atau didaur ulang ({{ Angka::format($impact['total_donasi']) }} donasi).
+                    </p>
+                    <p class="mt-2 text-xs text-gray-700">Sentuh atau geser airnya. Di ponsel, miringkan perangkat.</p>
+                </div>
+            </div>
+        </x-card>
+
         {{-- Kartu Angka Dampak dengan Ikon & Perbandingan --}}
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
             <x-stat-card
                 label="Porsi Tersalurkan"
                 :value="Angka::format($impact['total_porsi_tersalurkan']) . ' porsi'"
@@ -108,17 +125,10 @@
                 icon="clock"
             />
 
-            <x-stat-card
-                label="Tingkat Penyelamatan"
-                :value="Angka::format($impact['tingkat_penyelamatan'], 1) . '%'"
-                :subtitle="Angka::format($impact['total_porsi_selesai']) . ' dari ' . Angka::format($impact['total_porsi']) . ' porsi (' . Angka::format($impact['total_donasi']) . ' donasi)'"
-                tone="green-soft"
-                icon="heart"
-            />
         </div>
 
         {{-- Grafik Batang Mingguan dengan Sumbu, Legenda, dan Tooltip --}}
-        <x-card padding="p-5 sm:p-6">
+        <x-card padding="p-5 sm:p-6" data-chart>
             <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-5">
                 <div>
                     <h2 class="text-base sm:text-lg font-bold text-gray-900">
@@ -145,6 +155,8 @@
                 </div>
             </div>
 
+            <p data-chart-readout aria-live="polite" class="mb-3 min-h-[2.5rem] rounded-xl glass-inset px-3 py-2 text-sm font-semibold text-brand-900"></p>
+
             <div class="overflow-x-auto pb-1">
                 <div class="min-w-[560px] flex gap-3 pt-2 border-t border-cream-200">
                     {{-- Sumbu Y --}}
@@ -164,30 +176,37 @@
                             @endphp
 
                             <div class="flex flex-col items-center">
-                                <div
-                                    class="relative w-full h-44 flex items-end justify-center gap-1 rounded-xl bg-cream-50 px-1.5 py-2 border border-cream-200"
+                                <button
+                                    type="button"
+                                    data-week
+                                    data-range="{{ $minggu['rentang'] }}"
+                                    data-a="{{ $minggu['tersalurkan'] }}"
+                                    data-b="{{ $minggu['didaur_ulang'] }}"
+                                    data-c="{{ $minggu['kedaluwarsa'] }}"
+                                    aria-pressed="false"
+                                    class="sg-week relative w-full h-44 flex items-end justify-center gap-1 rounded-xl bg-cream-50 px-1.5 py-2 border border-cream-200 cursor-pointer"
                                     title="Minggu {{ $minggu['rentang'] }}: {{ Angka::format($minggu['tersalurkan']) }} tersalurkan, {{ Angka::format($minggu['didaur_ulang']) }} daur ulang, {{ Angka::format($minggu['kedaluwarsa']) }} kedaluwarsa"
                                 >
                                     <span class="pointer-events-none absolute inset-x-2 top-1/2 border-t border-dashed border-cream-300/70" aria-hidden="true"></span>
                                     <div
-                                        class="relative z-10 w-3 rounded-t-md bg-solid sg-transition hover:opacity-85"
-                                        style="transform-origin: bottom; height: {{ $hTersalurkan }}%;"
+                                        class="sg-bar relative z-10 w-3 rounded-t-md bg-solid"
+                                        style="--bar-i: {{ $loop->index }}; height: {{ $hTersalurkan }}%;"
                                         title="Tersalurkan ({{ $minggu['rentang'] }}): {{ Angka::format($minggu['tersalurkan']) }} porsi"
                                         aria-label="Minggu {{ $minggu['label'] }} Tersalurkan {{ Angka::format($minggu['tersalurkan']) }} porsi"
                                     ></div>
                                     <div
-                                        class="relative z-10 w-3 rounded-t-md bg-accent-500 sg-transition hover:opacity-85"
-                                        style="transform-origin: bottom; height: {{ $hDaurUlang }}%;"
+                                        class="sg-bar relative z-10 w-3 rounded-t-md bg-accent-500"
+                                        style="--bar-i: {{ $loop->index }}; height: {{ $hDaurUlang }}%;"
                                         title="Didaur ulang ({{ $minggu['rentang'] }}): {{ Angka::format($minggu['didaur_ulang']) }} porsi"
                                         aria-label="Minggu {{ $minggu['label'] }} Didaur ulang {{ Angka::format($minggu['didaur_ulang']) }} porsi"
                                     ></div>
                                     <div
-                                        class="relative z-10 w-3 rounded-t-md bg-stone-400 sg-transition hover:opacity-85"
-                                        style="transform-origin: bottom; height: {{ $hKedaluwarsa }}%;"
+                                        class="sg-bar relative z-10 w-3 rounded-t-md bg-stone-400"
+                                        style="--bar-i: {{ $loop->index }}; height: {{ $hKedaluwarsa }}%;"
                                         title="Kedaluwarsa ({{ $minggu['rentang'] }}): {{ Angka::format($minggu['kedaluwarsa']) }} porsi"
                                         aria-label="Minggu {{ $minggu['label'] }} Kedaluwarsa {{ Angka::format($minggu['kedaluwarsa']) }} porsi"
                                     ></div>
-                                </div>
+                                </button>
                                 <p class="mt-2 text-xs font-bold text-gray-800">{{ $minggu['label'] }}</p>
                                 <p class="text-[11px] text-gray-600">
                                     @angka($minggu['tersalurkan'])/@angka($minggu['didaur_ulang'])/@angka($minggu['kedaluwarsa'])

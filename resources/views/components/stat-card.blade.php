@@ -50,7 +50,7 @@
                 </span>
             @endif
         </div>
-        <p class="mt-2 text-2xl font-bold tracking-tight {{ $valueClasses }}">
+        <p data-countup class="mt-2 text-2xl font-bold tracking-tight {{ $valueClasses }}">
             {{ $value }}
         </p>
         @if ($subtitle)

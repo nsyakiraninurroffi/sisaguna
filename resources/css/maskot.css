@@ -1,0 +1,540 @@
+/*
+ * Maskot "Guna", panel langit, dan efek terkait.
+ * Semua gerak memakai token motion tenang (--dur-*, --ease-*) dan mati bila pengguna
+ * meminta gerakan dikurangi.
+ */
+
+@property --blink {
+    syntax: '<number>';
+    inherits: true;
+    initial-value: 0;
+}
+
+@property --px {
+    syntax: '<number>';
+    inherits: true;
+    initial-value: 0;
+}
+
+@property --py {
+    syntax: '<number>';
+    inherits: true;
+    initial-value: 0;
+}
+
+@property --tilt {
+    syntax: '<number>';
+    inherits: true;
+    initial-value: 0;
+}
+
+/* ---------- Maskot ---------- */
+.sg-mascot {
+    position: relative;
+    display: block;
+    aspect-ratio: 5 / 6;
+    transition:
+        --blink 110ms ease-out,
+        --px 420ms var(--ease-out),
+        --py 420ms var(--ease-out),
+        --tilt 520ms var(--ease-out);
+}
+
+.sg-mascot[data-blink],
+.sg-mascot[data-shy] {
+    --blink: 1;
+}
+
+.sg-mascot-stage {
+    position: absolute;
+    inset: 0;
+}
+
+.sg-mascot-stage > .sg-m-layer {
+    position: absolute;
+    inset: 0;
+}
+
+.sg-mascot svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+}
+
+.sg-m-tilt {
+    transform-box: fill-box;
+    transform-origin: 50% 100%;
+    transform: rotate(calc(var(--tilt) * 1deg));
+}
+
+.sg-m-breathe {
+    transform-box: fill-box;
+    transform-origin: 50% 100%;
+    animation: sg-breathe 4.8s ease-in-out infinite alternate;
+}
+
+.sg-m-pupil {
+    transform: translate(calc(var(--px) * 1px), calc(var(--py) * 1px));
+}
+
+.sg-m-lid {
+    transform-box: fill-box;
+    transform-origin: 50% 0;
+    transform: scaleY(max(var(--blink), var(--lid-base, 0)));
+}
+
+.sg-m-arm-wave {
+    transform-box: view-box;
+    transform-origin: 168px 150px;
+    animation: sg-wave 1.9s ease-in-out infinite alternate;
+}
+
+/* Gelembung ucapan */
+.sg-mascot-bubble {
+    position: absolute;
+    z-index: 2;
+    left: 50%;
+    bottom: 94%;
+    width: max-content;
+    max-width: min(16rem, 90vw);
+    padding: 0.4rem 0.8rem;
+    border-radius: 1rem;
+    background: var(--glass-solid-bg);
+    border: 1px solid var(--glass-edge);
+    box-shadow: var(--shadow-elevated);
+    color: var(--color-brand-900);
+    font-size: 0.8125rem;
+    font-weight: 700;
+    line-height: 1.35;
+    transform: translate(-50%, 0);
+    transition:
+        opacity var(--dur-base) var(--ease-out),
+        transform var(--dur-base) var(--ease-out);
+}
+
+.sg-mascot-bubble::after {
+    content: '';
+    position: absolute;
+    left: 50%;
+    top: 100%;
+    width: 0.7rem;
+    height: 0.7rem;
+    background: inherit;
+    border-right: 1px solid var(--glass-edge);
+    border-bottom: 1px solid var(--glass-edge);
+    transform: translate(-50%, -50%) rotate(45deg);
+}
+
+.sg-mascot[data-bubble-side='right'] .sg-mascot-bubble {
+    left: 96%;
+    bottom: 46%;
+    transform: translate(0, 0);
+}
+
+.sg-mascot[data-bubble-side='right'] .sg-mascot-bubble::after {
+    left: 0;
+    top: 50%;
+    border: 0;
+    border-left: 1px solid var(--glass-edge);
+    border-bottom: 1px solid var(--glass-edge);
+}
+
+.sg-mascot-bubble[data-hiding] {
+    opacity: 0;
+    transform: translate(-50%, 6px);
+}
+
+.sg-mascot[data-bubble-side='right'] .sg-mascot-bubble[data-hiding] {
+    transform: translate(6px, 0);
+}
+
+.sg-dots {
+    display: inline-flex;
+    gap: 0.25rem;
+    padding-block: 0.3rem;
+}
+
+.sg-dots i {
+    width: 0.4rem;
+    height: 0.4rem;
+    border-radius: 9999px;
+    background: currentColor;
+    opacity: 0.35;
+    animation: sg-dot 1.2s ease-in-out infinite;
+}
+
+.sg-dots i:nth-child(2) {
+    animation-delay: 0.18s;
+}
+
+.sg-dots i:nth-child(3) {
+    animation-delay: 0.36s;
+}
+
+/* ---------- Langit ---------- */
+.sg-sky {
+    position: relative;
+    overflow: hidden;
+    border-radius: var(--radius-panel);
+    border: 1px solid var(--glass-edge);
+    box-shadow: var(--glass-highlight), var(--shadow-elevated);
+    isolation: isolate;
+    container-type: inline-size;
+}
+
+.sg-sky-bg {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+}
+
+.sg-sky-layer {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    transition: opacity 900ms var(--ease-out);
+}
+
+.sg-sky[data-mode='pagi'] [data-sky-layer='pagi'],
+.sg-sky[data-mode='siang'] [data-sky-layer='siang'],
+.sg-sky[data-mode='sore'] [data-sky-layer='sore'] {
+    opacity: 1;
+}
+
+[data-sky-layer='pagi'] {
+    background: linear-gradient(180deg, #7fb8f5 0%, #bfdcff 50%, #ffd3b3 100%);
+}
+
+[data-sky-layer='siang'] {
+    background: linear-gradient(180deg, #3d9be9 0%, #8fd0ff 55%, #e4f5ff 100%);
+}
+
+[data-sky-layer='sore'] {
+    background: linear-gradient(180deg, #172554 0%, #4b3a7a 52%, #ee7f9d 100%);
+}
+
+.sg-stars {
+    position: absolute;
+    inset: 0 0 40%;
+    opacity: 0;
+    transition: opacity 900ms var(--ease-out);
+    background-image:
+        radial-gradient(1.5px 1.5px at 12% 18%, #fff, transparent),
+        radial-gradient(1px 1px at 28% 38%, #fff, transparent),
+        radial-gradient(1.5px 1.5px at 44% 12%, #fff, transparent),
+        radial-gradient(1px 1px at 58% 30%, #fff, transparent),
+        radial-gradient(1.5px 1.5px at 72% 16%, #fff, transparent),
+        radial-gradient(1px 1px at 86% 34%, #fff, transparent),
+        radial-gradient(1px 1px at 20% 52%, #fff, transparent),
+        radial-gradient(1.5px 1.5px at 66% 50%, #fff, transparent),
+        radial-gradient(1px 1px at 92% 8%, #fff, transparent);
+}
+
+.sg-sky[data-mode='sore'] .sg-stars {
+    opacity: 0.9;
+    animation: sg-twinkle 6s ease-in-out infinite alternate;
+}
+
+.sg-celestial {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 3.2rem;
+    height: 3.2rem;
+    border-radius: 9999px;
+    transition: opacity 700ms var(--ease-out), background 900ms var(--ease-out);
+}
+
+.sg-sun {
+    background: radial-gradient(circle at 35% 35%, #fff7d6, #ffd166 60%, #ffb347);
+    box-shadow: 0 0 44px 12px rgb(255 209 102 / 0.55);
+}
+
+.sg-sky[data-mode='sore'] .sg-sun {
+    background: radial-gradient(circle at 35% 35%, #ffe0c2, #ff9d6c 60%, #ff6f61);
+    box-shadow: 0 0 44px 12px rgb(255 120 90 / 0.5);
+}
+
+.sg-moon {
+    width: 2.4rem;
+    height: 2.4rem;
+    background: radial-gradient(circle at 35% 35%, #ffffff, #e5e9f5 70%);
+    box-shadow: 0 0 30px 6px rgb(220 230 255 / 0.4);
+    opacity: 0;
+}
+
+.sg-sky[data-mode='sore'] .sg-moon {
+    opacity: 1;
+}
+
+.sg-hills {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    width: 100%;
+    height: 34%;
+    transition: filter 900ms var(--ease-out);
+}
+
+.sg-sky[data-mode='siang'] .sg-hills {
+    filter: brightness(1.12) saturate(1.1);
+}
+
+.sg-sky[data-mode='sore'] .sg-hills {
+    filter: brightness(0.45) saturate(0.8) hue-rotate(10deg);
+}
+
+.sg-sky-mascot {
+    position: absolute;
+    left: 50%;
+    bottom: 7%;
+    width: min(62%, 17rem);
+    translate: -50% 0;
+}
+
+.sg-sky-chips {
+    position: absolute;
+    left: 50%;
+    top: 0.75rem;
+    z-index: 2;
+    display: inline-flex;
+    gap: 0.25rem;
+    padding: 0.25rem;
+    translate: -50% 0;
+    border-radius: 9999px;
+    background: rgb(255 255 255 / 0.26);
+    border: 1px solid rgb(255 255 255 / 0.4);
+    -webkit-backdrop-filter: blur(14px);
+    backdrop-filter: blur(14px);
+}
+
+.sg-sky-chip {
+    min-height: 40px;
+    padding-inline: 0.9rem;
+    border-radius: 9999px;
+    color: #0e2f20;
+    font-size: 0.8125rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background-color var(--dur-fast) var(--ease-out);
+}
+
+.sg-sky-chip[aria-pressed='true'] {
+    background: #ffffff;
+}
+
+.sg-sky[data-mode='sore'] .sg-sky-chip {
+    color: #fdf2f8;
+}
+
+.sg-sky[data-mode='sore'] .sg-sky-chip[aria-pressed='true'] {
+    background: rgb(255 255 255 / 0.9);
+    color: #1e1b4b;
+}
+
+/* ---------- Serpihan goresan ---------- */
+.sg-fleck {
+    pointer-events: none;
+}
+
+/* ---------- Langit mewarnai latar halaman (tipis, mengikuti jam) ---------- */
+html[data-sky='pagi'] {
+    --mesh-2: rgb(255 160 110 / 0.28);
+    --mesh-3: rgb(120 190 255 / 0.28);
+}
+
+html[data-sky='sore'] {
+    --mesh-2: rgb(240 110 150 / 0.24);
+    --mesh-3: rgb(120 100 220 / 0.2);
+}
+
+html[data-theme='dark'][data-sky='pagi'] {
+    --mesh-2: rgb(255 160 110 / 0.14);
+    --mesh-3: rgb(90 150 240 / 0.18);
+}
+
+html[data-theme='dark'][data-sky='sore'] {
+    --mesh-2: rgb(240 100 150 / 0.16);
+    --mesh-3: rgb(110 90 220 / 0.2);
+}
+
+@keyframes sg-breathe {
+    from {
+        transform: scale(1, 1);
+    }
+
+    to {
+        transform: scale(1.018, 0.982);
+    }
+}
+
+@keyframes sg-wave {
+    from {
+        transform: rotate(-9deg);
+    }
+
+    to {
+        transform: rotate(13deg);
+    }
+}
+
+@keyframes sg-dot {
+    0%,
+    100% {
+        opacity: 0.3;
+        transform: translateY(0);
+    }
+
+    50% {
+        opacity: 0.9;
+        transform: translateY(-2px);
+    }
+}
+
+@keyframes sg-twinkle {
+    from {
+        opacity: 0.55;
+    }
+
+    to {
+        opacity: 0.95;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .sg-m-breathe,
+    .sg-m-arm-wave,
+    .sg-dots i,
+    .sg-sky[data-mode='sore'] .sg-stars {
+        animation: none;
+    }
+
+    .sg-mascot,
+    .sg-sky-layer,
+    .sg-celestial {
+        transition-duration: var(--dur-instant);
+    }
+}
+
+/* ---------- Indikator air cair ---------- */
+.sg-gauge {
+    --gauge-top: rgb(116 214 160 / 0.9);
+    --gauge-bottom: rgb(22 110 70 / 0.96);
+    --gauge-back: rgb(150 226 186 / 0.5);
+    --gauge-ray: rgb(255 255 255 / 0.08);
+    position: relative;
+    width: 11rem;
+    height: 11rem;
+    overflow: hidden;
+    border-radius: 9999px;
+    border: 1px solid var(--glass-edge);
+    background: var(--color-field);
+    box-shadow: var(--glass-highlight), var(--shadow-elevated), inset 0 0 0 4px rgb(255 255 255 / 0.25);
+    touch-action: pan-y;
+    cursor: pointer;
+}
+
+html[data-theme='dark'] .sg-gauge {
+    --gauge-top: rgb(70 170 120 / 0.85);
+    --gauge-bottom: rgb(10 70 44 / 0.98);
+    --gauge-back: rgb(90 190 140 / 0.35);
+    --gauge-ray: rgb(255 255 255 / 0.05);
+    box-shadow: var(--glass-highlight), var(--shadow-elevated), inset 0 0 0 4px rgb(255 255 255 / 0.06);
+}
+
+.sg-gauge canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+}
+
+.sg-gauge-value {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    translate: -50% -50%;
+    padding: 0.3rem 0.8rem;
+    border-radius: 9999px;
+    background: var(--glass-solid-bg);
+    border: 1px solid var(--glass-edge);
+    box-shadow: var(--shadow-card);
+    color: var(--color-brand-900);
+    font-size: 1.25rem;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    pointer-events: none;
+}
+
+/* ---------- Grafik mingguan: batang tumbuh dan pilihan aktif ---------- */
+.sg-week {
+    transition: border-color var(--dur-fast) var(--ease-out), box-shadow var(--dur-fast) var(--ease-out);
+}
+
+.sg-week[aria-pressed='true'] {
+    border-color: var(--color-brand-700);
+    box-shadow: 0 0 0 2px rgb(47 133 90 / 0.25);
+}
+
+.sg-bar {
+    transform-origin: bottom;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    html.sg-reveal [data-chart]:not([data-in]) .sg-bar {
+        transform: scaleY(0);
+        animation: sg-bar-failsafe 1ms linear 2.5s forwards;
+    }
+
+    html.sg-reveal [data-chart] .sg-bar {
+        transition: transform var(--dur-slow) var(--ease-out) calc(var(--bar-i, 0) * 45ms);
+    }
+}
+
+@keyframes sg-bar-failsafe {
+    to {
+        transform: none;
+    }
+}
+
+/* ---------- Segmen dengan penanda yang meluncur ---------- */
+.sg-segment {
+    position: relative;
+    --seg-gap: 0.25rem;
+}
+
+.sg-segment::before {
+    content: '';
+    position: absolute;
+    top: 0.25rem;
+    bottom: 0.25rem;
+    left: 0.25rem;
+    width: calc((100% - 0.5rem - (var(--seg-n, 3) - 1) * var(--seg-gap)) / var(--seg-n, 3));
+    border-radius: 9999px;
+    background: var(--color-solid);
+    transform: translateX(calc(var(--seg-i, 0) * (100% + var(--seg-gap))));
+    transition: transform var(--dur-base) var(--ease-spring);
+}
+
+.sg-segment[data-empty]::before {
+    opacity: 0;
+}
+
+.sg-segment button {
+    position: relative;
+    z-index: 1;
+}
+
+.sg-segment button[aria-pressed='true'] {
+    background: transparent;
+}
+
+/* ---------- Kartu donasi membesar menjadi halaman detail ---------- */
+@supports (view-transition-name: none) {
+    ::view-transition-group(sg-zoom) {
+        animation-duration: var(--dur-slow);
+        animation-timing-function: var(--ease-spring);
+    }
+}

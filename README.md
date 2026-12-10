@@ -205,6 +205,7 @@ mobile/                  # Pembungkus Capacitor Android/iOS (lihat mobile/README
 - **Tautan unduh:** isi `APP_ANDROID_APK_URL`, `APP_PLAY_STORE_URL`, `APP_IOS_URL` di `.env`. Yang kosong tampil sebagai "Segera hadir".
 - **Memasang sebagai aplikasi:** buka situs lewat Chrome/Edge lalu pilih "Pasang aplikasi", atau di iPhone lewat Safari: Bagikan, lalu Tambah ke Layar Utama. Service worker butuh HTTPS (atau `localhost`).
 - **APK/iOS:** lihat `mobile/README.md`. Build iOS hanya bisa dilakukan di macOS.
+- **Motion & maskot:** gerak dibuat tenang (tanpa memantul) dan mati otomatis bila sistem meminta gerakan dikurangi. Prinsip lengkap ada di `docs/MOTION.md`. Maskot Guna dan panel langit tampil di beranda dan login.
 - **API:** lihat `docs/API.md`. Migrasi `api_tokens` ikut dijalankan oleh `php artisan migrate`.
 
 ---
