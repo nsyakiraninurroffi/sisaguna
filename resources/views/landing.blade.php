@@ -3,10 +3,10 @@
 @section('title', 'Penyaluran Sisa MBG Sekolah')
 
 @section('guest_header')
-    <header class="sticky top-0 z-30 bg-white border-b border-cream-200">
+    <header class="sticky top-0 z-30 bg-field border-b border-cream-200">
         <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
             <a href="{{ route('home') }}" class="flex items-center gap-2.5 min-w-0">
-                <span class="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-brand-700 text-white shadow-xs" aria-hidden="true">
+                <span class="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-solid text-on-solid shadow-xs" aria-hidden="true">
                     <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M12 3c4.5 2.5 7 6.5 7 11a7 7 0 1 1-14 0c0-4.5 2.5-8.5 7-11Z" />
                         <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v9m0-4.5 3-2.5M12 14.5 9 12" />
@@ -40,13 +40,13 @@
 
 @section('content')
     {{-- Hero --}}
-    <section class="sg-hero border-b border-cream-200">
+    <section class="border-b border-cream-200">
         <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14 lg:py-16">
             <div class="glass rounded-3xl p-6 sm:p-10 lg:p-12">
                 <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
                     <div class="lg:col-span-7 space-y-6">
-                        <div class="inline-flex items-center gap-2 rounded-full border border-brand-200 bg-white px-3.5 py-1.5 text-xs font-semibold text-brand-900 shadow-2xs">
-                            <span class="h-2 w-2 rounded-full bg-brand-600" aria-hidden="true"></span>
+                        <div class="inline-flex items-center gap-2 rounded-full border border-brand-200 bg-field px-3.5 py-1.5 text-xs font-semibold text-brand-900 shadow-2xs">
+                            <span class="h-2 w-2 rounded-full bg-solid" aria-hidden="true"></span>
                             <span>Penyaluran Surplus Makan Bergizi Gratis (MBG) Sekolah</span>
                         </div>
 
@@ -74,7 +74,7 @@
 
                     {{-- Ilustrasi SVG Hangat --}}
                     <div class="lg:col-span-5">
-                        <div class="rounded-3xl border border-cream-200 bg-white p-5 sm:p-7 shadow-[var(--shadow-elevated)]">
+                        <div class="rounded-3xl border border-cream-200 bg-field p-5 sm:p-7 shadow-[var(--shadow-elevated)]">
                         <svg viewBox="0 0 360 260" class="w-full h-auto" role="img" aria-label="Ilustrasi alur penyaluran surplus ompreng MBG sekolah SisaGuna">
                             <rect x="0" y="0" width="360" height="260" rx="20" fill="#fcfaf5" />
                             <circle cx="290" cy="60" r="46" fill="#dff2e5" />
@@ -120,7 +120,7 @@
     </section>
 
     {{-- Bagian Masalah --}}
-    <section id="masalah" class="py-14 sm:py-16 border-b border-cream-200 bg-white">
+    <section id="masalah" class="py-14 sm:py-16 border-b border-cream-200 bg-field">
         <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
                 <div class="lg:col-span-5">
@@ -230,11 +230,11 @@
         $maxMenitBgn = (int) config('foodsafety.max_menit_sejak_matang');
         $jamMaksBgn = intdiv($maxMenitBgn, 60);
     @endphp
-    <section id="keamanan-pangan" class="py-14 sm:py-16 bg-white">
+    <section id="keamanan-pangan" class="py-14 sm:py-16 bg-field">
         <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
             <div class="rounded-3xl border border-brand-200 bg-brand-50/70 p-6 sm:p-8 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
                 <div class="max-w-2xl">
-                    <span class="inline-flex items-center rounded-full bg-brand-700 px-3 py-1 text-xs font-semibold text-white">
+                    <span class="inline-flex items-center rounded-full bg-solid px-3 py-1 text-xs font-semibold text-on-solid">
                         Gerbang Keamanan Pangan BGN
                     </span>
                     <h2 class="mt-3 text-2xl sm:text-3xl font-bold tracking-tight text-gray-900">
@@ -246,11 +246,11 @@
                 </div>
 
                 <div class="grid grid-cols-2 gap-3 shrink-0">
-                    <div class="rounded-2xl bg-white border border-brand-200 px-5 py-4 text-center">
+                    <div class="rounded-2xl bg-field border border-brand-200 px-5 py-4 text-center">
                         <p class="text-2xl sm:text-3xl font-bold text-brand-800">{{ $jamMaksBgn }} Jam</p>
                         <p class="text-xs font-medium text-gray-600 mt-1">Batas sejak matang</p>
                     </div>
-                    <div class="rounded-2xl bg-white border border-brand-200 px-5 py-4 text-center">
+                    <div class="rounded-2xl bg-field border border-brand-200 px-5 py-4 text-center">
                         <p class="text-2xl sm:text-3xl font-bold text-brand-800">Tersegel</p>
                         <p class="text-xs font-medium text-gray-600 mt-1">Syarat konsumsi</p>
                     </div>

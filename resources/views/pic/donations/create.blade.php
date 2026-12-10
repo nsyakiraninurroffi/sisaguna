@@ -51,7 +51,7 @@
                                 required
                                 class="sr-only"
                             >
-                            <span class="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-white border border-cream-200 text-brand-700" aria-hidden="true">
+                            <span class="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-field border border-cream-200 text-brand-700" aria-hidden="true">
                                 <svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
                                     <path stroke-linecap="round" stroke-linejoin="round" d="M4 13h16a8 8 0 0 1-16 0Z" />
                                     <path stroke-linecap="round" stroke-linejoin="round" d="M8.5 9c0-1.5 1-2.5 1-4M12 9c0-1.5 1-2.5 1-4M15.5 9c0-1.5 1-2.5 1-4" />
@@ -69,7 +69,7 @@
                                 required
                                 class="sr-only"
                             >
-                            <span class="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-white border border-cream-200 text-accent-700" aria-hidden="true">
+                            <span class="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-field border border-cream-200 text-accent-700" aria-hidden="true">
                                 <svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
                                     <path stroke-linecap="round" stroke-linejoin="round" d="M7.5 7.5h9v12h-9v-12Z" />
                                     <path stroke-linecap="round" stroke-linejoin="round" d="M7.5 7.5 9.5 4h5l2 3.5M10 12h4" />
@@ -118,7 +118,7 @@
                                 required
                                 value="{{ old('portions', 20) }}"
                                 @if ($errors->has('portions')) aria-invalid="true" aria-describedby="portions-error" @endif
-                                class="block w-full min-h-[46px] rounded-[var(--radius-control)] border {{ $errors->has('portions') ? 'border-red-600' : 'border-cream-300' }} bg-white/92 px-3 py-2 text-center text-base font-bold text-brand-900 focus:border-brand-700 focus:outline-none focus:ring-2 focus:ring-brand-700/20"
+                                class="block w-full min-h-[46px] rounded-[var(--radius-control)] border {{ $errors->has('portions') ? 'border-red-600' : 'border-cream-300' }} bg-field px-3 py-2 text-center text-base font-bold text-brand-900 focus:border-brand-700 focus:outline-none focus:ring-2 focus:ring-brand-700/20"
                             >
                             <button
                                 type="button"
@@ -234,7 +234,7 @@
                     class="sg-crossfade-panel rounded-2xl border border-brand-200 bg-brand-50 p-4 sm:p-5 space-y-2"
                 >
                     <div class="flex flex-wrap items-center justify-between gap-2">
-                        <span id="live-route-badge" class="inline-flex items-center rounded-full bg-brand-700 px-3 py-1 text-xs font-bold text-white">
+                        <span id="live-route-badge" class="inline-flex items-center rounded-full bg-solid px-3 py-1 text-xs font-bold text-on-solid">
                             Perkiraan Jalur: Distribusi
                         </span>
                         <span class="text-[11px] font-medium text-gray-600">
@@ -295,7 +295,7 @@
                             id="photo-empty-prompt"
                             class="flex flex-col items-center justify-center gap-2 min-h-[112px] text-center cursor-pointer"
                         >
-                            <span class="inline-flex h-11 w-11 items-center justify-center rounded-2xl bg-white border border-cream-200 text-brand-700 shadow-2xs" aria-hidden="true">
+                            <span class="inline-flex h-11 w-11 items-center justify-center rounded-2xl bg-field border border-cream-200 text-brand-700 shadow-2xs" aria-hidden="true">
                                 <svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
                                     <path stroke-linecap="round" stroke-linejoin="round" d="M6.827 6.175A2.31 2.31 0 0 1 5.186 7.23c-.38.054-.757.112-1.134.175C2.999 7.58 2.25 8.507 2.25 9.574V18a2.25 2.25 0 0 0 2.25 2.25h15A2.25 2.25 0 0 0 21.75 18V9.574c0-1.067-.75-1.994-1.802-2.169a47.865 47.865 0 0 0-1.134-.175 2.31 2.31 0 0 1-1.64-1.055l-.822-1.316a2.192 2.192 0 0 0-1.736-1.039 48.774 48.774 0 0 0-5.232 0 2.192 2.192 0 0 0-1.736 1.039l-.821 1.316Z" />
                                     <circle cx="12" cy="13.5" r="3.25" />
@@ -306,7 +306,7 @@
                         </label>
 
                         <div id="photo-preview-wrap" class="hidden space-y-3">
-                            <div class="aspect-video w-full overflow-hidden rounded-xl border border-cream-200 bg-white">
+                            <div class="aspect-video w-full overflow-hidden rounded-xl border border-cream-200 bg-field">
                                 <img
                                     id="photo-preview-img"
                                     alt="Pratinjau foto makanan yang dipilih"
@@ -316,13 +316,13 @@
                             <div class="flex flex-wrap items-center justify-between gap-2">
                                 <span id="photo-file-name" class="truncate text-xs font-medium text-gray-700"></span>
                                 <div class="flex items-center gap-2">
-                                    <label for="photo" class="inline-flex items-center min-h-[44px] rounded-xl border border-cream-300 bg-white px-3 text-xs font-semibold text-brand-800 hover:bg-brand-50 cursor-pointer">
+                                    <label for="photo" class="inline-flex items-center min-h-[44px] rounded-xl border border-cream-300 bg-field px-3 text-xs font-semibold text-brand-800 hover:bg-brand-50 cursor-pointer">
                                         Ganti Foto
                                     </label>
                                     <button
                                         id="photo-clear-btn"
                                         type="button"
-                                        class="inline-flex items-center min-h-[44px] rounded-xl border border-red-200 bg-white px-3 text-xs font-semibold text-red-700 hover:bg-red-50 cursor-pointer"
+                                        class="inline-flex items-center min-h-[44px] rounded-xl border border-red-200 bg-field px-3 text-xs font-semibold text-red-700 hover:bg-red-50 cursor-pointer"
                                     >
                                         Hapus
                                     </button>

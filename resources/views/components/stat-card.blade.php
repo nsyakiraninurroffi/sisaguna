@@ -17,7 +17,7 @@
     };
 
     $iconBgClasses = match ($tone) {
-        'emphasis' => 'bg-brand-700 text-white',
+        'emphasis' => 'bg-solid text-on-solid',
         'green', 'green-soft' => 'bg-brand-100 text-brand-800',
         'amber' => 'bg-accent-100 text-accent-800',
         'red' => 'bg-red-100 text-red-800',
@@ -45,7 +45,7 @@
                 {{ $label }}
             </p>
             @if ($badge)
-                <span class="inline-flex items-center rounded-full bg-brand-700 px-2 py-0.5 text-[10px] font-bold text-white">
+                <span class="inline-flex items-center rounded-full bg-solid px-2 py-0.5 text-[10px] font-bold text-on-solid">
                     {{ $badge }}
                 </span>
             @endif

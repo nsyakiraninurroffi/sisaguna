@@ -8,8 +8,8 @@
 <{{ $as }} {{ $attributes->class([
     'rounded-[var(--radius-card)]',
     'glass' => $glass,
-    'border border-cream-200 bg-white shadow-[var(--shadow-card)]' => ! $glass,
-    'sg-transition hover:border-cream-300' => $hover,
+    'glass-card' => ! $glass,
+    'sg-transition hover:-translate-y-0.5 hover:shadow-[var(--shadow-elevated)]' => $hover,
     $padding,
 ]) }}>
     {{ $slot }}

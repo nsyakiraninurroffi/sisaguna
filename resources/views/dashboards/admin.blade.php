@@ -60,7 +60,7 @@
 
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
                     @foreach ($unverifiedMitras->take(4) as $mitraPending)
-                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-xl border border-cream-200 bg-white p-3.5">
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-xl border border-cream-200 bg-field p-3.5">
                             <div class="min-w-0">
                                 <p class="truncate text-sm font-bold text-gray-900">
                                     {{ $mitraPending->organization_name ?: $mitraPending->name }}
@@ -131,7 +131,7 @@
 
                 <div class="flex flex-wrap items-center gap-4 text-xs font-semibold text-gray-800">
                     <span class="inline-flex items-center gap-1.5">
-                        <span class="h-3 w-3 rounded-sm bg-brand-700" aria-hidden="true"></span>
+                        <span class="h-3 w-3 rounded-sm bg-solid" aria-hidden="true"></span>
                         Tersalurkan
                     </span>
                     <span class="inline-flex items-center gap-1.5">
@@ -170,7 +170,7 @@
                                 >
                                     <span class="pointer-events-none absolute inset-x-2 top-1/2 border-t border-dashed border-cream-300/70" aria-hidden="true"></span>
                                     <div
-                                        class="relative z-10 w-3 rounded-t-md bg-brand-700 sg-transition hover:opacity-85"
+                                        class="relative z-10 w-3 rounded-t-md bg-solid sg-transition hover:opacity-85"
                                         style="transform-origin: bottom; height: {{ $hTersalurkan }}%;"
                                         title="Tersalurkan ({{ $minggu['rentang'] }}): {{ Angka::format($minggu['tersalurkan']) }} porsi"
                                         aria-label="Minggu {{ $minggu['label'] }} Tersalurkan {{ Angka::format($minggu['tersalurkan']) }} porsi"

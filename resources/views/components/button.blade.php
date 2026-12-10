@@ -9,10 +9,10 @@
 
 @php
     $variantClasses = match ($variant) {
-        'secondary' => 'border-cream-300 bg-white text-brand-800 hover:bg-brand-50 hover:border-brand-200',
-        'accent' => 'border-transparent bg-accent-600 text-white hover:bg-accent-700',
-        'danger' => 'border-red-300 bg-white text-red-700 hover:bg-red-50 hover:border-red-400',
-        default => 'border-transparent bg-brand-700 text-white hover:bg-brand-800',
+        'secondary' => 'border-cream-300 bg-field text-brand-800 hover:bg-brand-50 hover:border-brand-200',
+        'accent' => 'border-transparent bg-accent-solid text-white hover:bg-accent-solid-hover',
+        'danger' => 'border-red-300 bg-field text-red-700 hover:bg-red-50 hover:border-red-400',
+        default => 'border-transparent bg-solid text-on-solid hover:bg-solid-hover',
     };
 
     $sizeClasses = match ($size) {

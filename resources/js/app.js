@@ -1,7 +1,11 @@
 import './bootstrap';
 import { initMotion } from './motion';
+import { initTheme } from './theme';
+import { initLiquidTabbar } from './liquid-tabbar';
 
 document.addEventListener('DOMContentLoaded', () => {
+    initTheme();
+    initLiquidTabbar();
     initMotion();
     initPasswordToggles();
     initDemoAccountChips();

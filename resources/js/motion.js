@@ -197,7 +197,7 @@ function initCountdowns() {
 
             el.classList.remove('text-brand-700', 'text-amber-700', 'text-amber-800', 'text-red-700');
 
-            let barColorClass = 'bg-brand-600';
+            let barColorClass = 'bg-solid';
             let textColorClass = 'text-brand-700';
             let pct = 100;
 
@@ -241,7 +241,7 @@ function initCountdowns() {
             el.classList.add(textColorClass);
 
             if (bar) {
-                bar.classList.remove('bg-brand-600', 'bg-amber-500', 'bg-red-600');
+                bar.classList.remove('bg-solid', 'bg-amber-500', 'bg-red-600');
                 bar.classList.add(barColorClass);
                 bar.style.width = `${pct}%`;
                 bar.setAttribute('aria-valuenow', String(pct));
@@ -289,7 +289,7 @@ function initMitraDonationsPolling(renderCountdowns) {
     const setStatusDisplay = (text, active) => {
         if (statusTextEl) statusTextEl.textContent = text;
         if (statusDotEl) {
-            statusDotEl.classList.toggle('bg-brand-600', active);
+            statusDotEl.classList.toggle('bg-solid', active);
             statusDotEl.classList.toggle('bg-stone-400', !active);
         }
     };
@@ -728,11 +728,11 @@ function initPicDonationMotion() {
         const masukDistribusi = kondisiBoleh && batasAman !== null && !lewatBatas;
 
         previewBox.classList.remove('border-brand-200', 'bg-brand-50', 'border-accent-200', 'bg-accent-50');
-        previewBadge.classList.remove('bg-brand-700', 'text-white', 'bg-accent-600');
+        previewBadge.classList.remove('bg-solid', 'text-on-solid', 'text-white', 'bg-accent-solid');
 
         if (masukDistribusi) {
             previewBox.classList.add('border-brand-200', 'bg-brand-50');
-            previewBadge.classList.add('bg-brand-700', 'text-white');
+            previewBadge.classList.add('bg-solid', 'text-on-solid');
             previewBadge.textContent = 'Perkiraan Jalur: Distribusi';
             previewTitle.textContent = 'Layak disalurkan untuk konsumsi mitra/panti';
 
@@ -750,7 +750,7 @@ function initPicDonationMotion() {
             }
         } else {
             previewBox.classList.add('border-accent-200', 'bg-accent-50');
-            previewBadge.classList.add('bg-accent-600', 'text-white');
+            previewBadge.classList.add('bg-accent-solid', 'text-white');
             previewBadge.textContent = 'Perkiraan Jalur: Daur Ulang';
             previewTitle.textContent = 'Dialihkan ke mitra pakan/kompos (non-konsumsi)';
 

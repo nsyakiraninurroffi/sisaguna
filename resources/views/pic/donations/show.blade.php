@@ -28,7 +28,7 @@
 
         $warnaBarWaktu = $sisaMenit <= 0 || $sisaMenit < 30
             ? 'bg-red-600'
-            : ($sisaMenit < 90 ? 'bg-amber-500' : 'bg-brand-600');
+            : ($sisaMenit < 90 ? 'bg-amber-500' : 'bg-solid');
     @endphp
 
     <div class="mx-auto w-full max-w-3xl space-y-6">
@@ -158,11 +158,11 @@
                 </div>
 
                 @if ($nearestMitras->isEmpty())
-                    <p class="mt-4 rounded-xl border border-cream-200 bg-white px-4 py-3 text-sm text-gray-600">
+                    <p class="mt-4 rounded-xl border border-cream-200 bg-field px-4 py-3 text-sm text-gray-600">
                         Belum ada mitra terverifikasi bernomor WhatsApp yang sesuai jalur dan masih sempat menjangkau donasi ini.
                     </p>
                 @else
-                    <ul class="mt-4 divide-y divide-cream-200 rounded-2xl border border-cream-200 bg-white">
+                    <ul class="mt-4 divide-y divide-cream-200 rounded-2xl border border-cream-200 bg-field">
                         @foreach ($nearestMitras as $item)
                             @php
                                 $mitraUser = $item['mitra'];
@@ -188,7 +188,7 @@
                                     href="{{ $item['whatsapp_url'] }}"
                                     target="_blank"
                                     rel="noopener noreferrer"
-                                    class="sg-transition inline-flex items-center justify-center gap-2 min-h-[44px] shrink-0 rounded-[var(--radius-control)] bg-brand-700 px-4 py-2 text-xs sm:text-sm font-semibold text-white shadow-2xs hover:bg-brand-800 focus:outline-none focus:ring-2 focus:ring-brand-700/30"
+                                    class="sg-transition inline-flex items-center justify-center gap-2 min-h-[44px] shrink-0 rounded-[var(--radius-control)] bg-solid px-4 py-2 text-xs sm:text-sm font-semibold text-on-solid shadow-2xs hover:bg-solid-hover focus:outline-none focus:ring-2 focus:ring-brand-700/30"
                                 >
                                     <svg class="h-4 w-4 shrink-0" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
                                         <path fill-rule="evenodd" d="M10 2c-4.418 0-8 3.313-8 7.4 0 1.622.567 3.122 1.528 4.34L2.5 17.5l3.927-.986A8.31 8.31 0 0 0 10 16.8c4.418 0 8-3.313 8-7.4S14.418 2 10 2Zm-2.5 6.4a.9.9 0 1 1 0 1.8.9.9 0 0 1 0-1.8Zm2.5 0a.9.9 0 1 1 0 1.8.9.9 0 0 1 0-1.8Zm2.5 0a.9.9 0 1 1 0 1.8.9.9 0 0 1 0-1.8Z" clip-rule="evenodd" />

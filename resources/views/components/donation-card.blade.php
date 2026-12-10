@@ -31,7 +31,7 @@
 
     $warnaBarWaktu = $sisaMenit <= 0 || $sisaMenit < 30
         ? 'bg-red-600'
-        : ($sisaMenit < 90 ? 'bg-amber-500' : 'bg-brand-600');
+        : ($sisaMenit < 90 ? 'bg-amber-500' : 'bg-solid');
 
     $jarakTampil = $distanceKm ?? $donation->distance_km ?? null;
     $jarakUntukHitung = $jarakTampil !== null ? round((float) $jarakTampil, 2) : null;
@@ -153,7 +153,7 @@
             @if ($mode === 'pic')
                 <a
                     href="{{ route('pic.donations.show', $donation) }}"
-                    class="sg-transition inline-flex items-center justify-between w-full min-h-[44px] rounded-[var(--radius-control)] border border-cream-300 bg-white px-4 py-2.5 text-sm font-semibold text-brand-900 group-hover:bg-brand-50 group-hover:border-brand-300 after:absolute after:inset-0"
+                    class="sg-transition inline-flex items-center justify-between w-full min-h-[44px] rounded-[var(--radius-control)] border border-cream-300 bg-field px-4 py-2.5 text-sm font-semibold text-brand-900 group-hover:bg-brand-50 group-hover:border-brand-300 after:absolute after:inset-0"
                 >
                     <span>Lihat Detail</span>
                     <svg class="h-4 w-4 shrink-0 " viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">

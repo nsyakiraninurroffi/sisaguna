@@ -98,7 +98,7 @@
                                         required
                                         maxlength="255"
                                         placeholder="Alasan penolakan (wajib)"
-                                        class="sg-transition w-full min-h-[44px] rounded-[var(--radius-control)] border border-cream-300 bg-white/92 px-3 py-2 text-xs sm:text-sm text-brand-900 placeholder:text-gray-500 focus:border-red-600 focus:outline-none focus:ring-2 focus:ring-red-600/20"
+                                        class="sg-transition w-full min-h-[44px] rounded-[var(--radius-control)] border border-cream-300 bg-field px-3 py-2 text-xs sm:text-sm text-brand-900 placeholder:text-gray-500 focus:border-red-600 focus:outline-none focus:ring-2 focus:ring-red-600/20"
                                     >
                                     <x-button
                                         variant="danger"
@@ -148,7 +148,7 @@
                     id="sg-reject-sheet-close"
                     type="button"
                     aria-label="Tutup panel penolakan"
-                    class="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-brand-800 hover:bg-white/60 cursor-pointer"
+                    class="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-brand-800 hover:bg-field cursor-pointer"
                 >
                     <svg class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
                         <path d="M6.28 5.22a.75.75 0 0 0-1.06 1.06L8.94 10l-3.72 3.72a.75.75 0 1 0 1.06 1.06L10 11.06l3.72 3.72a.75.75 0 1 0 1.06-1.06L11.06 10l3.72-3.72a.75.75 0 0 0-1.06-1.06L10 8.94 6.28 5.22Z" />
@@ -169,7 +169,7 @@
                         required
                         maxlength="255"
                         placeholder="Tuliskan alasan penolakan serah terima"
-                        class="sg-transition mt-1.5 block w-full min-h-[46px] rounded-[var(--radius-control)] border border-cream-300 bg-white/95 px-3.5 py-2.5 text-sm text-brand-900 placeholder:text-gray-500 focus:border-red-600 focus:outline-none focus:ring-2 focus:ring-red-600/20"
+                        class="sg-transition mt-1.5 block w-full min-h-[46px] rounded-[var(--radius-control)] border border-cream-300 bg-field px-3.5 py-2.5 text-sm text-brand-900 placeholder:text-gray-500 focus:border-red-600 focus:outline-none focus:ring-2 focus:ring-red-600/20"
                     >
                 </div>
 

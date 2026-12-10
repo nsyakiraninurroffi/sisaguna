@@ -13,7 +13,7 @@
                 <select
                     id="action"
                     name="action"
-                    class="sg-transition min-h-[44px] rounded-[var(--radius-control)] border border-cream-300 bg-white/92 px-3 py-2 text-sm text-brand-900 focus:border-brand-700 focus:outline-none focus:ring-2 focus:ring-brand-700/20"
+                    class="sg-transition min-h-[44px] rounded-[var(--radius-control)] border border-cream-300 bg-field px-3 py-2 text-sm text-brand-900 focus:border-brand-700 focus:outline-none focus:ring-2 focus:ring-brand-700/20"
                 >
                     <option value="">Semua Aksi</option>
                     @foreach ($actions as $actionOption)
@@ -80,7 +80,7 @@
                             <th scope="col" class="px-5 py-3.5 whitespace-nowrap">Donasi</th>
                         </tr>
                     </thead>
-                    <tbody class="divide-y divide-cream-200 bg-white">
+                    <tbody class="divide-y divide-cream-200 bg-field">
                         @foreach ($logs as $log)
                             <tr class="hover:bg-cream-50/70 sg-transition">
                                 <td class="px-5 py-3.5 align-top whitespace-nowrap text-xs text-gray-600">

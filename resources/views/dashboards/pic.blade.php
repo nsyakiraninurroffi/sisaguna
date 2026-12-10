@@ -93,7 +93,7 @@
                                 : ($sisaMenit < 90 ? 'border-amber-200 bg-amber-50 text-amber-800' : 'border-brand-200 bg-brand-50 text-brand-800');
                             $warnaTitik = $sisaMenit <= 0 || $sisaMenit < 30
                                 ? 'bg-red-600'
-                                : ($sisaMenit < 90 ? 'bg-amber-500' : 'bg-brand-600');
+                                : ($sisaMenit < 90 ? 'bg-amber-500' : 'bg-solid');
                         @endphp
                         <a
                             href="{{ route('pic.donations.show', $donation) }}"

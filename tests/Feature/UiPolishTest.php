@@ -64,7 +64,7 @@ class UiPolishTest extends TestCase
         $this->actingAs($admin)
             ->get(route('admin.dashboard'))
             ->assertOk()
-            ->assertSee('id="mobile-bottom-nav"', false)
+            ->assertSee('data-liquid-tabbar', false)
             ->assertSee('aria-current="page"', false)
             ->assertSee('Aturan 4 jam BGN')
             ->assertSee('Perlu Tindakan:')
@@ -76,7 +76,7 @@ class UiPolishTest extends TestCase
         $this->actingAs($admin)
             ->get(route('admin.mitra.index'))
             ->assertOk()
-            ->assertSee('id="mobile-bottom-nav"', false)
+            ->assertSee('data-liquid-tabbar', false)
             ->assertSee('data-confirm=', false)
             ->assertSee('data-submit-button', false);
 
@@ -201,11 +201,11 @@ class UiPolishTest extends TestCase
             ->withSession(['success' => 'Data berhasil disimpan.'])
             ->get(route('admin.dashboard'))
             ->assertOk()
-            ->assertSee('id="desktop-sidebar"', false)
-            ->assertSee('id="mobile-bottom-nav"', false)
+            ->assertSee('data-liquid-tabbar', false)
             ->assertSee('id="sg-confirm-dialog"', false)
             ->getContent();
 
+        // Header + bar tab + toast = 3 lapisan blur yang terlihat bersamaan (dialog tertutup tidak dihitung)
         $this->assertSame(3, $this->jumlahElemenKaca($adminHtml));
 
         $this->actingAs($mitra)
@@ -243,8 +243,8 @@ class UiPolishTest extends TestCase
         $this->assertStringContainsString('href="/pic/donasi/buat"', $tautanHtml);
 
         $kartuHtml = Blade::render('<x-card padding="p-6">Konten</x-card>');
-        $this->assertStringContainsString('bg-white', $kartuHtml);
-        $this->assertStringNotContainsString('glass', $kartuHtml);
+        $this->assertStringContainsString('glass-card', $kartuHtml);
+        $this->assertStringNotContainsString('backdrop', $kartuHtml);
     }
 
     /**
@@ -301,7 +301,7 @@ class UiPolishTest extends TestCase
         $dom->loadHTML($html);
         libxml_clear_errors();
 
-        $nodes = (new DOMXPath($dom))->query('//*[contains(concat(" ", normalize-space(@class), " "), " glass ")]');
+        $nodes = (new DOMXPath($dom))->query('//*[contains(concat(" ", normalize-space(@class), " "), " glass ") and not(ancestor-or-self::dialog)]');
 
         return $nodes === false ? -1 : $nodes->length;
     }

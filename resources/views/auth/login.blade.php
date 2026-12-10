@@ -3,10 +3,10 @@
 @section('title', 'Masuk')
 
 @section('guest_header')
-    <header class="sticky top-0 z-30 bg-white border-b border-cream-200">
+    <header class="sticky top-0 z-30 bg-field border-b border-cream-200">
         <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
             <a href="{{ route('home') }}" class="flex items-center gap-2.5 min-w-0">
-                <span class="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-brand-700 text-white" aria-hidden="true">
+                <span class="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-solid text-on-solid" aria-hidden="true">
                     <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M12 3c4.5 2.5 7 6.5 7 11a7 7 0 1 1-14 0c0-4.5 2.5-8.5 7-11Z" />
                     </svg>
@@ -25,11 +25,11 @@
 @endsection
 
 @section('content')
-    <div class="sg-hero">
+    <div class="">
     <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12">
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
             {{-- Kolom Kiri (Desktop): Nilai & Ilustrasi Hangat --}}
-            <div class="hidden lg:flex lg:col-span-5 flex-col justify-between rounded-3xl border border-brand-200 bg-gradient-to-br from-brand-800 via-brand-700 to-brand-900 p-8 text-white shadow-[var(--shadow-elevated)] space-y-8">
+            <div class="hidden lg:flex lg:col-span-5 flex-col justify-between rounded-3xl border border-brand-200 bg-gradient-to-br from-[#11472f] via-[#165b3c] to-[#0c3523] p-8 text-white shadow-[var(--shadow-elevated)] space-y-8">
                 <div class="space-y-4">
                     <span class="inline-flex items-center rounded-full bg-white/15 px-3 py-1 text-xs font-semibold text-brand-50">
                         {{ config('app.name', 'SisaGuna') }} · Penyaluran MBG
@@ -57,15 +57,15 @@
 
                 <ul class="space-y-3 text-xs text-brand-50">
                     <li class="flex items-start gap-2.5">
-                        <span class="mt-0.5 inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-brand-600 text-white font-bold" aria-hidden="true">✓</span>
+                        <span class="mt-0.5 inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-solid text-on-solid font-bold" aria-hidden="true">✓</span>
                         <span>Pemilahan jalur otomatis mengacu batas aman 4 jam BGN</span>
                     </li>
                     <li class="flex items-start gap-2.5">
-                        <span class="mt-0.5 inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-brand-600 text-white font-bold" aria-hidden="true">✓</span>
+                        <span class="mt-0.5 inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-solid text-on-solid font-bold" aria-hidden="true">✓</span>
                         <span>Pencocokan jarak terdekat antara sekolah dan mitra</span>
                     </li>
                     <li class="flex items-start gap-2.5">
-                        <span class="mt-0.5 inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-brand-600 text-white font-bold" aria-hidden="true">✓</span>
+                        <span class="mt-0.5 inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-solid text-on-solid font-bold" aria-hidden="true">✓</span>
                         <span>Riwayat serah terima tercatat rapi hingga ekspor laporan CSV</span>
                     </li>
                 </ul>
@@ -158,7 +158,7 @@
                                     data-demo-email="{{ $demo['email'] }}"
                                     data-demo-password="password"
                                     data-demo-label="{{ $demo['label'] }}"
-                                    class="sg-transition flex flex-col items-start justify-center min-h-[44px] rounded-xl border border-cream-300 bg-white px-3.5 py-2.5 text-left hover:border-brand-600 hover:bg-brand-50 cursor-pointer"
+                                    class="sg-transition flex flex-col items-start justify-center min-h-[44px] rounded-xl border border-cream-300 bg-field px-3.5 py-2.5 text-left hover:border-brand-600 hover:bg-brand-50 cursor-pointer"
                                 >
                                     <span class="text-xs font-bold text-gray-900">{{ $demo['label'] }} · <span class="font-medium text-brand-700">{{ $demo['role'] }}</span></span>
                                     <span class="mt-0.5 text-[11px] font-mono text-gray-600 break-all">{{ $demo['email'] }}</span>

@@ -91,7 +91,7 @@
                             <th scope="col" class="px-5 py-3.5 text-right">Aksi</th>
                         </tr>
                     </thead>
-                    <tbody class="divide-y divide-cream-200 bg-white">
+                    <tbody class="divide-y divide-cream-200 bg-field">
                         @foreach ($mitras as $mitra)
                             @php
                                 $tipeLabel = $mitra->mitra_type === 'daur_ulang' ? 'Daur Ulang' : 'Distribusi';
