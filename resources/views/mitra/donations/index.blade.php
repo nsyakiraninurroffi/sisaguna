@@ -7,12 +7,9 @@
     <x-page-header
         title="Donasi Tersedia"
         :subtitle="'Menampilkan donasi jalur ' . (auth()->user()->mitra_type === 'daur_ulang' ? 'daur ulang' : 'distribusi') . ' yang masih dalam batas pengambilan, diurutkan terdekat dari lokasi Anda.'"
-        :breadcrumbs="[
-            ['label' => 'Dashboard', 'url' => route('mitra.dashboard')],
-        ]"
     >
         <x-slot:actions>
-            <x-button variant="glass" :href="route('mitra.claims.index')">
+            <x-button variant="secondary" :href="route('mitra.claims.index')">
                 Riwayat Klaim Saya
             </x-button>
         </x-slot:actions>
@@ -34,10 +31,10 @@
         data-poll-interval="30000"
         data-current-page="{{ $donations->currentPage() }}"
     >
-        {{-- Panel Kontrol & Status Pembaruan Otomatis (tanpa .glass agar toggle track tetap efisien) --}}
-        <div class="mb-5 rounded-2xl border border-cream-200 bg-white/88 p-4 shadow-2xs space-y-3">
+        {{-- Panel kontrol dan status pembaruan otomatis --}}
+        <div class="mb-5 rounded-2xl border border-cream-200 bg-white p-4 shadow-2xs space-y-3">
             <div class="grid grid-cols-1 md:grid-cols-2 gap-3 pb-3 border-b border-cream-200">
-                <x-glass-toggle
+                <x-toggle
                     id="toggle-reachable-only"
                     name="reachable_only"
                     label="Hanya yang sempat dijangkau"
@@ -45,7 +42,7 @@
                     :checked="false"
                 />
 
-                <x-glass-toggle
+                <x-toggle
                     id="toggle-auto-refresh"
                     name="auto_refresh"
                     label="Perbarui otomatis"
@@ -63,18 +60,6 @@
                     Terakhir diperbarui: {{ now()->format('H:i:s') }} WIB
                 </span>
             </div>
-        </div>
-
-        {{-- Kerangka muat (hanya tampil oleh JS bila fetch melebihi 150ms, gradient digeser lewat transform) --}}
-        <div id="mitra-poll-skeleton" class="hidden grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5" aria-hidden="true">
-            @for ($s = 0; $s < 3; $s++)
-                <div class="rounded-[var(--radius-card)] border border-cream-200 bg-white/85 overflow-hidden p-5 space-y-4">
-                    <div class="h-36 rounded-xl sg-skeleton"></div>
-                    <div class="h-5 w-2/3 rounded-lg sg-skeleton"></div>
-                    <div class="h-4 w-1/2 rounded-lg sg-skeleton"></div>
-                    <div class="h-11 rounded-full sg-skeleton"></div>
-                </div>
-            @endfor
         </div>
 
         <div id="mitra-donations-container">

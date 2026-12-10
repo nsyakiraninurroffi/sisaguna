@@ -1,18 +1,13 @@
 /**
- * Modul sistem Motion Design terpusat untuk SisaGuna.
- * Seluruh animasi menghormati prefers-reduced-motion, menghentikan loop saat tab tersembunyi,
- * tidak menyembunyikan konten awal bila JS gagal, dan memakai token durasi & kurva dari app.css.
+ * Perilaku antarmuka SisaGuna: toast, sakelar, hitung mundur, pembaruan daftar mitra,
+ * pengaman kirim form, dialog penolakan, dan pratinjau form PIC.
+ * Animasi hanya pada toast dan menghormati prefers-reduced-motion.
  */
 
 const DUR_FAST = 160;
-const DUR_BASE = 260;
-const DUR_SLOW = 420;
-const COUNTUP_DUR = 700;
-const STAGGER_STEP = 40;
-const STAGGER_MAX = 8;
+const DUR_BASE = 240;
 
 const EASE_OUT = 'cubic-bezier(0.22, 1, 0.36, 1)';
-const EASE_SPRING = 'cubic-bezier(0.34, 1.56, 0.64, 1)';
 
 const prefersReduced = () =>
     typeof window !== 'undefined' &&
@@ -59,157 +54,6 @@ function animateSafe(el, keyframes, options, reducedKeyframes = [{ opacity: 0 },
 }
 
 /**
- * Memantau visibilitas tab agar animasi berulang berhenti saat tab tersembunyi.
- */
-function initVisibilityMotionGuard() {
-    const syncVisibilityClass = () => {
-        document.documentElement.classList.toggle('sg-tab-hidden', !isTabVisible());
-    };
-
-    syncVisibilityClass();
-    document.addEventListener('visibilitychange', syncVisibilityClass);
-}
-
-/**
- * Stagger kemunculan kartu/baris saat pemuatan pertama (opacity 0->1, translateY 12px->0, jeda 40ms, maks 8 item).
- * Konten tetap terlihat secara default tanpa JS.
- */
-function initStaggerEntrance(root = document) {
-    const groups = root.querySelectorAll('[data-stagger-group]');
-    if (!groups.length || prefersReduced()) return;
-
-    groups.forEach((group) => {
-        const items = group.querySelectorAll('[data-stagger-item]');
-        items.forEach((item, index) => {
-            if (index >= STAGGER_MAX) return;
-            animateSafe(
-                item,
-                [
-                    { opacity: 0, transform: 'translateY(12px)' },
-                    { opacity: 1, transform: 'translateY(0)' },
-                ],
-                {
-                    duration: DUR_BASE,
-                    delay: index * STAGGER_STEP,
-                    easing: EASE_OUT,
-                }
-            );
-        });
-    });
-}
-
-/**
- * Scroll reveal pada section landing page memakai IntersectionObserver (sekali jalan, lalu observer dilepas).
- */
-function initScrollReveal() {
-    const items = document.querySelectorAll('[data-reveal]');
-    if (!items.length || typeof IntersectionObserver === 'undefined') return;
-
-    if (prefersReduced()) return;
-
-    const observer = new IntersectionObserver(
-        (entries) => {
-            entries.forEach((entry) => {
-                if (!entry.isIntersecting) return;
-                observer.unobserve(entry.target);
-                animateSafe(
-                    entry.target,
-                    [
-                        { opacity: 0, transform: 'translateY(14px)' },
-                        { opacity: 1, transform: 'translateY(0)' },
-                    ],
-                    { duration: DUR_BASE, easing: EASE_OUT }
-                );
-            });
-        },
-        { threshold: 0.12, rootMargin: '0px 0px -24px 0px' }
-    );
-
-    items.forEach((item) => observer.observe(item));
-}
-
-/**
- * Hitung naik angka kartu statistik (0 ke nilai akhir, 700ms ease-out via requestAnimationFrame).
- * Bila prefers-reduced-motion aktif, tampilkan angka akhir langsung.
- */
-function initStatCountUp() {
-    const els = document.querySelectorAll('[data-countup]');
-    if (!els.length || prefersReduced()) return;
-
-    const formatterCache = new Map();
-    const formatId = (val, decimals) => {
-        if (!formatterCache.has(decimals)) {
-            formatterCache.set(
-                decimals,
-                new Intl.NumberFormat('id-ID', {
-                    minimumFractionDigits: decimals,
-                    maximumFractionDigits: decimals,
-                })
-            );
-        }
-        return formatterCache.get(decimals).format(val);
-    };
-
-    els.forEach((el) => {
-        const raw = (el.textContent || '').trim();
-        const match = raw.match(/^(\d[\d.,]*)(.*)$/);
-        if (!match) return;
-
-        const numPart = match[1];
-        const suffix = match[2] || '';
-        const commaIdx = numPart.indexOf(',');
-        const decimals = commaIdx >= 0 ? numPart.length - commaIdx - 1 : 0;
-        const target = Number.parseFloat(numPart.replace(/\./g, '').replace(',', '.'));
-
-        if (!Number.isFinite(target) || target === 0) return;
-
-        let startTs = null;
-
-        const tick = (now) => {
-            if (!isTabVisible()) {
-                el.textContent = raw;
-                return;
-            }
-
-            if (startTs === null) startTs = now;
-            const elapsed = Math.min(1, (now - startTs) / COUNTUP_DUR);
-            const eased = 1 - Math.pow(1 - elapsed, 3);
-            const current = decimals > 0 ? target * eased : Math.round(target * eased);
-
-            el.textContent = `${formatId(current, decimals)}${suffix}`;
-
-            if (elapsed < 1) {
-                window.requestAnimationFrame(tick);
-            } else {
-                el.textContent = raw;
-            }
-        };
-
-        window.requestAnimationFrame(tick);
-    });
-}
-
-/**
- * Animasi bar grafik mingguan tumbuh dari bawah (scaleY, transform-origin bottom) secara bertahap.
- */
-function initChartBars() {
-    const bars = document.querySelectorAll('[data-chart-bar]');
-    if (!bars.length || prefersReduced()) return;
-
-    bars.forEach((bar, index) => {
-        animateSafe(
-            bar,
-            [{ transform: 'scaleY(0)' }, { transform: 'scaleY(1)' }],
-            {
-                duration: DUR_SLOW,
-                delay: (index % 8) * STAGGER_STEP,
-                easing: EASE_OUT,
-            }
-        );
-    });
-}
-
-/**
  * Toast notifikasi: masuk dengan spring, bar progres 5 detik berhenti saat hover/fokus,
  * keluar dengan fade lebih cepat, dan bisa ditutup lewat tombol atau tombol Esc.
  */
@@ -232,7 +76,7 @@ function initToasts() {
                 { opacity: 0, transform: 'translateY(-14px) scale(0.97)' },
                 { opacity: 1, transform: 'translateY(0) scale(1)' },
             ],
-            { duration: DUR_BASE, easing: EASE_SPRING }
+            { duration: DUR_BASE, easing: EASE_OUT }
         );
 
         if (progressEl && typeof progressEl.animate === 'function' && !prefersReduced()) {
@@ -301,15 +145,15 @@ function initToasts() {
 }
 
 /**
- * Menyelaraskan aria-checked dan label teks Aktif/Nonaktif pada setiap komponen x-glass-toggle.
+ * Menyelaraskan aria-checked dan label teks Aktif/Nonaktif pada setiap komponen x-toggle.
  */
-function syncGlassToggleVisual(input) {
+function syncToggleVisual(input) {
     if (!(input instanceof HTMLInputElement)) return;
 
     const checked = Boolean(input.checked);
     input.setAttribute('aria-checked', checked ? 'true' : 'false');
 
-    const label = input.closest('[data-glass-toggle-label]');
+    const label = input.closest('[data-toggle-label]');
     const stateTextEl = label?.querySelector('[data-toggle-state-text]');
     if (stateTextEl && label instanceof HTMLElement) {
         stateTextEl.textContent = checked
@@ -319,16 +163,16 @@ function syncGlassToggleVisual(input) {
 }
 
 /**
- * Menginisialisasi seluruh x-glass-toggle agar memperbarui aria-checked dan teks status saat berubah.
+ * Menginisialisasi seluruh x-toggle agar memperbarui aria-checked dan teks status saat berubah.
  */
-function initGlassToggles() {
-    const inputs = document.querySelectorAll('[data-glass-toggle-label] input[role="switch"]');
+function initToggles() {
+    const inputs = document.querySelectorAll('[data-toggle-label] input[role="switch"]');
     if (!inputs.length) return;
 
     inputs.forEach((input) => {
         if (!(input instanceof HTMLInputElement)) return;
-        syncGlassToggleVisual(input);
-        input.addEventListener('change', () => syncGlassToggleVisual(input));
+        syncToggleVisual(input);
+        input.addEventListener('change', () => syncToggleVisual(input));
     });
 }
 
@@ -356,7 +200,6 @@ function initCountdowns() {
             let barColorClass = 'bg-brand-600';
             let textColorClass = 'text-brand-700';
             let pct = 100;
-            let urgent = false;
 
             if (!Number.isNaN(startMs) && deadlineMs > startMs) {
                 pct = Math.max(0, Math.min(100, Math.round((diffMs / (deadlineMs - startMs)) * 100)));
@@ -373,7 +216,6 @@ function initCountdowns() {
                 const minutes = totalMinutes % 60;
 
                 if (totalMinutes < 30) {
-                    urgent = true;
                     el.textContent = totalMinutes <= 0 ? 'Kurang dari 1 menit' : `${totalMinutes} menit`;
                     textColorClass = 'text-red-700';
                     barColorClass = 'bg-red-600';
@@ -401,7 +243,6 @@ function initCountdowns() {
             if (bar) {
                 bar.classList.remove('bg-brand-600', 'bg-amber-500', 'bg-red-600');
                 bar.classList.add(barColorClass);
-                bar.classList.toggle('sg-pulse-urgent', urgent);
                 bar.style.width = `${pct}%`;
                 bar.setAttribute('aria-valuenow', String(pct));
             }
@@ -414,67 +255,6 @@ function initCountdowns() {
     }, 30000);
 
     return renderAll;
-}
-
-/**
- * Memicu animasi pop pada badge jumlah donasi tersedia milik mitra (scale 1 -> 1.25 -> 1).
- */
-function popMitraNavBadge() {
-    document.querySelectorAll('[data-mitra-available-badge]').forEach((badge) => {
-        if (badge.classList.contains('hidden')) return;
-        animateSafe(
-            badge,
-            [
-                { transform: 'scale(1)' },
-                { transform: 'scale(1.25)' },
-                { transform: 'scale(1)' },
-            ],
-            { duration: DUR_BASE, easing: EASE_SPRING }
-        );
-    });
-}
-
-/**
- * Menggeser keluar kartu donasi yang baru diklaim lalu melepasnya dari DOM.
- */
-function slideOutAndRemoveCard(card) {
-    if (!(card instanceof HTMLElement)) return;
-    const anim = animateSafe(
-        card,
-        [
-            { opacity: 1, transform: 'translateX(0)' },
-            { opacity: 0, transform: 'translateX(20px)' },
-        ],
-        { duration: DUR_BASE, easing: EASE_OUT, fill: 'forwards' },
-        [{ opacity: 1 }, { opacity: 0 }]
-    );
-
-    if (anim) {
-        anim.addEventListener('finish', () => card.remove(), { once: true });
-    } else {
-        card.remove();
-    }
-}
-
-/**
- * Sorotan lembut tint hijau 1,2 detik untuk kartu donasi baru dari polling tanpa menggeser scroll.
- */
-function highlightNewDonationCard(card) {
-    if (!(card instanceof HTMLElement) || prefersReduced()) return;
-
-    const anim = animateSafe(
-        card,
-        [
-            { backgroundColor: 'rgba(22, 91, 60, 0.16)', transform: 'translateY(8px)', opacity: 0.92 },
-            { backgroundColor: 'rgba(22, 91, 60, 0.08)', transform: 'translateY(0)', opacity: 1, offset: 0.35 },
-            { backgroundColor: 'var(--glass-bg)', transform: 'translateY(0)', opacity: 1 },
-        ],
-        { duration: 1200, easing: EASE_OUT, fill: 'none' }
-    );
-
-    if (!anim) {
-        card.style.backgroundColor = '';
-    }
 }
 
 /**
@@ -494,7 +274,6 @@ function initMitraDonationsPolling(renderCountdowns) {
     const statusTextEl = document.getElementById('mitra-poll-status');
     const statusDotEl = document.getElementById('mitra-poll-dot');
     const lastUpdatedEl = document.getElementById('mitra-last-updated');
-    const skeletonEl = document.getElementById('mitra-poll-skeleton');
     const reachableToggle = document.getElementById('toggle-reachable-only');
     const autoRefreshToggle = document.getElementById('toggle-auto-refresh');
     const AUTO_REFRESH_KEY = 'sg_mitra_auto_refresh';
@@ -504,15 +283,6 @@ function initMitraDonationsPolling(renderCountdowns) {
     let lastFetchMs = Date.now();
     let backoffMs = baseIntervalMs;
     let activeController = null;
-    let knownTotal = Number.parseInt(
-        document.querySelector('[data-mitra-available-badge]')?.textContent?.replace(/\D/g, '') || '0',
-        10
-    );
-
-    const getCardIds = () =>
-        Array.from(listContainer.querySelectorAll('[data-donation-card]'))
-            .map((el) => el.getAttribute('data-donation-id'))
-            .filter(Boolean);
 
     const isAutoRefreshEnabled = () => !(autoRefreshToggle instanceof HTMLInputElement) || autoRefreshToggle.checked;
 
@@ -522,12 +292,6 @@ function initMitraDonationsPolling(renderCountdowns) {
             statusDotEl.classList.toggle('bg-brand-600', active);
             statusDotEl.classList.toggle('bg-stone-400', !active);
         }
-    };
-
-    const setSkeletonVisible = (visible) => {
-        if (!skeletonEl) return;
-        skeletonEl.classList.toggle('hidden', !visible);
-        listContainer.classList.toggle('hidden', visible);
     };
 
     const applyReachableFilter = () => {
@@ -560,8 +324,6 @@ function initMitraDonationsPolling(renderCountdowns) {
     const syncNavBadges = (total) => {
         const angka = Number.isFinite(total) ? Math.max(0, total) : 0;
         const formatted = new Intl.NumberFormat('id-ID').format(angka);
-        const changed = angka !== knownTotal;
-        knownTotal = angka;
 
         document.querySelectorAll('[data-mitra-available-badge]').forEach((badge) => {
             badge.textContent = formatted;
@@ -569,9 +331,6 @@ function initMitraDonationsPolling(renderCountdowns) {
             badge.classList.toggle('inline-flex', angka > 0);
         });
 
-        if (changed) {
-            popMitraNavBadge();
-        }
     };
 
     const clearTimer = () => {
@@ -597,9 +356,7 @@ function initMitraDonationsPolling(renderCountdowns) {
 
         isFetching = true;
         activeController = new AbortController();
-        const prevIds = new Set(getCardIds());
         const prevScrollY = window.scrollY;
-        const skeletonTimer = window.setTimeout(() => setSkeletonVisible(true), 150);
 
         try {
             const url = new URL(feedUrl, window.location.origin);
@@ -616,8 +373,6 @@ function initMitraDonationsPolling(renderCountdowns) {
                 signal: activeController.signal,
             });
 
-            window.clearTimeout(skeletonTimer);
-            setSkeletonVisible(false);
 
             if (response.status === 429) {
                 const retryHeader = Number.parseInt(response.headers.get('Retry-After') || '0', 10);
@@ -638,13 +393,6 @@ function initMitraDonationsPolling(renderCountdowns) {
 
             if (typeof data.html === 'string') {
                 listContainer.innerHTML = data.html;
-
-                listContainer.querySelectorAll('[data-donation-card]').forEach((card) => {
-                    const id = card.getAttribute('data-donation-id');
-                    if (id && !prevIds.has(id)) {
-                        highlightNewDonationCard(card);
-                    }
-                });
             }
 
             if (typeof data.total === 'number') {
@@ -665,8 +413,6 @@ function initMitraDonationsPolling(renderCountdowns) {
 
             scheduleNext(baseIntervalMs);
         } catch (error) {
-            window.clearTimeout(skeletonTimer);
-            setSkeletonVisible(false);
             if (error?.name !== 'AbortError') {
                 scheduleNext(Math.min(backoffMs * 2, 120000));
             }
@@ -685,7 +431,7 @@ function initMitraDonationsPolling(renderCountdowns) {
         try {
             if (window.sessionStorage.getItem(AUTO_REFRESH_KEY) === 'false') {
                 autoRefreshToggle.checked = false;
-                syncGlassToggleVisual(autoRefreshToggle);
+                syncToggleVisual(autoRefreshToggle);
             }
         } catch {
             // Abaikan bila sessionStorage dibatasi
@@ -853,13 +599,6 @@ function initFormSubmitGuards() {
             btn.disabled = true;
             btn.setAttribute('aria-disabled', 'true');
         });
-
-        // Bila mengirim form klaim pada kartu, tandai agar badge pop di tujuan dan beri umpan balik geser ringan
-        if (form.action && form.action.includes('/klaim')) {
-            const card = form.closest('[data-donation-card]');
-            if (card) slideOutAndRemoveCard(card);
-            popMitraNavBadge();
-        }
     });
 }
 
@@ -921,75 +660,6 @@ function initRejectBottomSheet() {
 }
 
 /**
- * Animasi validasi form: kolom salah bergetar 4px sekali & pesan error fade,
- * serta menampilkan ikon centang halus ketika input yang sudah diisi menjadi valid.
- */
-function initFormValidationMotion() {
-    const triggerShake = (el) => {
-        if (!(el instanceof HTMLElement) || prefersReduced()) return;
-        el.classList.remove('sg-field-shake');
-        void el.offsetWidth;
-        el.classList.add('sg-field-shake');
-        el.addEventListener('animationend', () => el.classList.remove('sg-field-shake'), { once: true });
-    };
-
-    const syncValidBadge = (input) => {
-        if (!(input instanceof HTMLInputElement || input instanceof HTMLTextAreaElement)) return;
-        const wrap = input.closest('[data-input-wrap]');
-        const badge = wrap?.querySelector('[data-valid-indicator]');
-        if (!badge) return;
-
-        const isValid =
-            input.dataset.touched === 'true' &&
-            input.getAttribute('aria-invalid') !== 'true' &&
-            input.value.trim() !== '' &&
-            input.checkValidity();
-
-        badge.classList.toggle('opacity-100', isValid);
-        badge.classList.toggle('scale-100', isValid);
-        badge.classList.toggle('opacity-0', !isValid);
-        badge.classList.toggle('scale-75', !isValid);
-    };
-
-    // Getar sekali saat kembali dari validasi server
-    document.querySelectorAll('[aria-invalid="true"]').forEach((field) => {
-        triggerShake(field);
-    });
-
-    document.addEventListener(
-        'invalid',
-        (event) => {
-            triggerShake(event.target);
-        },
-        true
-    );
-
-    document.addEventListener(
-        'blur',
-        (event) => {
-            const target = event.target;
-            if (target instanceof HTMLInputElement || target instanceof HTMLTextAreaElement) {
-                target.dataset.touched = 'true';
-                if (!target.checkValidity()) {
-                    triggerShake(target);
-                }
-                syncValidBadge(target);
-            }
-        },
-        true
-    );
-
-    document.addEventListener('input', (event) => {
-        const target = event.target;
-        if (target instanceof HTMLInputElement || target instanceof HTMLTextAreaElement) {
-            if (target.dataset.touched === 'true') {
-                syncValidBadge(target);
-            }
-        }
-    });
-}
-
-/**
  * Menginisialisasi pratinjau foto, stepper porsi, transisi antar tipe makanan, dan ringkasan jalur LIVE form PIC.
  */
 function initPicDonationMotion() {
@@ -1021,26 +691,12 @@ function initPicDonationMotion() {
     const previewReason = document.getElementById('live-route-reason');
     const previewDeadline = document.getElementById('live-route-deadline');
 
-    let lastRouteState = null;
-
     const pad = (val) => String(val).padStart(2, '0');
     const toLocalDateTimeValue = (date) =>
         `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T${pad(date.getHours())}:${pad(date.getMinutes())}`;
 
     const formatReadableWib = (date) =>
         `${pad(date.getDate())}/${pad(date.getMonth() + 1)}/${date.getFullYear()} ${pad(date.getHours())}:${pad(date.getMinutes())} WIB`;
-
-    const revealPanel = (el) => {
-        if (!(el instanceof HTMLElement)) return;
-        animateSafe(
-            el,
-            [
-                { opacity: 0, transform: 'translateY(8px)' },
-                { opacity: 1, transform: 'translateY(0)' },
-            ],
-            { duration: DUR_FAST, easing: EASE_OUT }
-        );
-    };
 
     const updateLiveSummary = () => {
         if (!previewBox || !previewBadge || !previewTitle || !previewReason || !previewDeadline) return;
@@ -1070,18 +726,9 @@ function initPicDonationMotion() {
 
         const kondisiBoleh = kondisiDistribusi.includes(selectedKondisi);
         const masukDistribusi = kondisiBoleh && batasAman !== null && !lewatBatas;
-        const routeKey = masukDistribusi ? 'distribusi' : 'daur_ulang';
 
         previewBox.classList.remove('border-brand-200', 'bg-brand-50', 'border-accent-200', 'bg-accent-50');
         previewBadge.classList.remove('bg-brand-700', 'text-white', 'bg-accent-600');
-
-        if (lastRouteState !== null && lastRouteState !== routeKey) {
-            animateSafe(previewBox, [{ opacity: 0.72 }, { opacity: 1 }], {
-                duration: DUR_FAST,
-                easing: EASE_OUT,
-            });
-        }
-        lastRouteState = routeKey;
 
         if (masukDistribusi) {
             previewBox.classList.add('border-brand-200', 'bg-brand-50');
@@ -1150,7 +797,6 @@ function initPicDonationMotion() {
         }
 
         if (animateChange) {
-            revealPanel(isKemasan ? expiryDateField : cookedAtField);
         }
 
         updateLiveSummary();
@@ -1226,7 +872,6 @@ function initPicDonationMotion() {
             if (photoFileName) photoFileName.textContent = file.name;
             photoPreviewWrap.classList.remove('hidden');
             if (photoEmptyPrompt) photoEmptyPrompt.classList.add('hidden');
-            revealPanel(photoPreviewWrap);
         });
     }
 
@@ -1235,38 +880,14 @@ function initPicDonationMotion() {
 }
 
 /**
- * Menggerakkan ilustrasi SVG pada komponen empty-state agar muncul pelan saat dimuat.
- */
-function initEmptyStateMotion() {
-    if (prefersReduced()) return;
-    document.querySelectorAll('[data-empty-svg]').forEach((el) => {
-        animateSafe(
-            el,
-            [
-                { opacity: 0, transform: 'translateY(10px)' },
-                { opacity: 1, transform: 'translateY(0)' },
-            ],
-            { duration: DUR_SLOW, easing: EASE_OUT }
-        );
-    });
-}
-
-/**
  * Inisialisasi terpadu seluruh sistem motion design SisaGuna.
  */
 export function initMotion() {
-    initVisibilityMotionGuard();
     initToasts();
-    initGlassToggles();
-    initStaggerEntrance();
-    initScrollReveal();
-    initStatCountUp();
-    initChartBars();
+    initToggles();
     const renderCountdowns = initCountdowns();
     initMitraDonationsPolling(renderCountdowns);
     initFormSubmitGuards();
     initRejectBottomSheet();
-    initFormValidationMotion();
     initPicDonationMotion();
-    initEmptyStateMotion();
 }

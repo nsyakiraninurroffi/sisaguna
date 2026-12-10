@@ -7,9 +7,6 @@
     <x-page-header
         title="Riwayat Klaim Saya"
         subtitle="Kelola konfirmasi serah terima donasi yang telah Anda klaim dari sekolah."
-        :breadcrumbs="[
-            ['label' => 'Dashboard', 'url' => route('mitra.dashboard')],
-        ]"
     >
         <x-slot:actions>
             <x-button variant="primary" :href="route('mitra.donations.index')">
@@ -38,13 +35,13 @@
             </x-button>
         </x-empty-state>
     @else
-        <div data-stagger-group class="space-y-4">
+        <div class="space-y-4">
             @foreach ($claims as $claim)
                 @php
                     $donation = $claim->foodDonation;
                 @endphp
 
-                <x-card as="article" data-stagger-item hover>
+                <x-card as="article" hover>
                     <div class="flex flex-col lg:flex-row lg:items-start lg:justify-between gap-4">
                         <div class="min-w-0 space-y-2.5">
                             <div class="flex flex-wrap items-center gap-2">
@@ -137,7 +134,7 @@
             role="dialog"
             aria-modal="true"
             aria-labelledby="sg-reject-sheet-title"
-            class="sg-bottom-sheet glass-strong fixed inset-x-0 bottom-0 top-auto m-0 w-full max-w-none rounded-t-3xl border-b-0 p-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] text-brand-900"
+            class="sg-bottom-sheet glass fixed inset-x-0 bottom-0 top-auto m-0 w-full max-w-none rounded-t-3xl border-b-0 p-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] text-brand-900"
         >
             <div class="mx-auto mb-4 h-1.5 w-10 rounded-full bg-brand-900/25" aria-hidden="true"></div>
             <div class="flex items-start justify-between gap-3">

@@ -2,7 +2,6 @@
 
 namespace Tests\Feature;
 
-use App\Models\ActivityLog;
 use App\Models\Claim;
 use App\Models\FoodDonation;
 use App\Models\User;
@@ -173,36 +172,89 @@ class UiPolishTest extends TestCase
     }
 
     /**
-     * Tema liquid glass diterapkan di shell, kartu, toast, dialog konfirmasi, login, dan hero,
-     * serta dipastikan TIDAK diterapkan pada tabel log admin maupun tabel mitra.
+     * Kaca hanya dipakai pada navigasi bawah, toast, dialog, serta panel hero beranda dan login.
+     * Kartu, sidebar, tombol, dan tabel tampil solid.
      */
-    public function test_tema_liquid_glass_diterapkan_tepat_dan_tidak_pada_tabel_admin(): void
+    public function test_kaca_hanya_di_navigasi_bawah_toast_dialog_dan_hero(): void
     {
-        $css = file_get_contents(resource_path('css/app.css'));
-        $this->assertNotFalse($css);
-        $this->assertStringContainsString('--glass-bg:', $css);
-        $this->assertStringContainsString('--glass-bg-strong:', $css);
-        $this->assertStringContainsString('--glass-border:', $css);
-        $this->assertStringContainsString('--glass-blur:', $css);
-        $this->assertStringContainsString('160%', $css);
-        $this->assertStringContainsString('linear-gradient(135deg', $css);
-        $this->assertStringContainsString('body::before', $css);
-        $this->assertStringContainsString('@supports not', $css);
+        $css = (string) file_get_contents(resource_path('css/app.css'));
         $this->assertStringContainsString('prefers-reduced-transparency: reduce', $css);
         $this->assertStringContainsString('prefers-contrast: more', $css);
         $this->assertStringContainsString('prefers-reduced-motion: reduce', $css);
 
-        // Landing & Login memakai kelas kaca tanpa menumpuk blur
-        $this->get('/')
-            ->assertOk()
-            ->assertSee('glass-strong')
-            ->assertSee('glass rounded-3xl');
+        $this->assertSame(1, $this->jumlahElemenKaca((string) $this->get('/')->assertOk()->getContent()));
+        $this->assertSame(1, $this->jumlahElemenKaca((string) $this->get(route('login'))->assertOk()->getContent()));
 
-        $this->get(route('login'))
+        $admin = User::factory()->admin()->create();
+        $pic = User::factory()->pic()->create();
+        $mitra = User::factory()->mitra('distribusi')->verified()->create();
+
+        FoodDonation::factory()->create([
+            'pic_id' => $pic->id,
+            'status' => 'tersedia',
+            'route' => 'distribusi',
+            'safe_until' => now()->addHours(2),
+        ]);
+
+        // Dengan toast: hanya toast, navigasi bawah, dan dialog konfirmasi
+        $adminHtml = (string) $this->actingAs($admin)
+            ->withSession(['success' => 'Data berhasil disimpan.'])
+            ->get(route('admin.dashboard'))
             ->assertOk()
-            ->assertSee('glass-strong')
-            ->assertSee('glass glass-card p-6 sm:p-8', false)
-            ->assertSee('glass-btn--primary', false);
+            ->assertSee('id="desktop-sidebar"', false)
+            ->assertSee('id="mobile-bottom-nav"', false)
+            ->assertSee('id="sg-confirm-dialog"', false)
+            ->getContent();
+
+        $this->assertSame(3, $this->jumlahElemenKaca($adminHtml));
+
+        $this->actingAs($mitra)
+            ->get(route('mitra.donations.index'))
+            ->assertOk()
+            ->assertSee('data-reachable="true"', false)
+            ->assertSee('Hanya yang sempat dijangkau')
+            ->assertSee('Perbarui otomatis')
+            ->assertSee('role="switch"', false);
+    }
+
+    /**
+     * Komponen x-toggle, x-button, dan x-card memenuhi syarat aksesibilitas dan atribut.
+     */
+    public function test_komponen_toggle_button_dan_card_memenuhi_spesifikasi(): void
+    {
+        $toggleAktifHtml = Blade::render('<x-toggle id="sw-on" name="sw_on" label="Filter Jangkauan" description="Keterangan filter" :checked="true" />');
+        $this->assertStringContainsString('type="checkbox"', $toggleAktifHtml);
+        $this->assertStringContainsString('role="switch"', $toggleAktifHtml);
+        $this->assertStringContainsString('for="sw-on"', $toggleAktifHtml);
+        $this->assertStringContainsString('aria-checked="true"', $toggleAktifHtml);
+        $this->assertStringContainsString('Keterangan filter', $toggleAktifHtml);
+
+        $toggleMatiHtml = Blade::render('<x-toggle id="sw-off" label="Filter Mati" :checked="false" :disabled="true" />');
+        $this->assertStringContainsString('aria-checked="false"', $toggleMatiHtml);
+        $this->assertStringContainsString('data-disabled="true"', $toggleMatiHtml);
+        $this->assertStringContainsString('Nonaktif', $toggleMatiHtml);
+
+        $tombolHtml = Blade::render('<x-button variant="secondary" confirm="Yakin cabut akses?">Cabut</x-button>');
+        $this->assertStringContainsString('sg-btn-tactile', $tombolHtml);
+        $this->assertStringContainsString('data-confirm="Yakin cabut akses?"', $tombolHtml);
+        $this->assertStringContainsString('data-submit-button', $tombolHtml);
+
+        $tautanHtml = Blade::render('<x-button href="/pic/donasi/buat">Catat sisa MBG</x-button>');
+        $this->assertStringContainsString('href="/pic/donasi/buat"', $tautanHtml);
+
+        $kartuHtml = Blade::render('<x-card padding="p-6">Konten</x-card>');
+        $this->assertStringContainsString('bg-white', $kartuHtml);
+        $this->assertStringNotContainsString('glass', $kartuHtml);
+    }
+
+    /**
+     * Transisi halaman, dialog, dan toast tetap aksesibel; konten tidak bergantung pada JavaScript untuk tampil.
+     */
+    public function test_motion_terbatas_dan_dialog_toast_aksesibel(): void
+    {
+        $motionJs = (string) file_get_contents(resource_path('js/motion.js'));
+        $this->assertStringNotContainsString('IntersectionObserver', $motionJs);
+        $this->assertStringNotContainsString('data-stagger', $motionJs);
 
         $admin = User::factory()->admin()->create();
         $pic = User::factory()->pic()->create();
@@ -212,170 +264,14 @@ class UiPolishTest extends TestCase
             'pic_id' => $pic->id,
             'status' => 'tersedia',
             'route' => 'distribusi',
-            'safe_until' => now()->addHours(2),
-        ]);
-
-        ActivityLog::query()->create([
-            'user_id' => $pic->id,
-            'food_donation_id' => $donasi->id,
-            'action' => 'donasi_dibuat',
-            'description' => 'Log uji tabel admin',
-        ]);
-
-        // Admin dashboard: sidebar, topbar, bottom nav melayang, kapsul aktif, stat card, dialog konfirmasi, dan toast memakai kaca
-        $this->actingAs($admin)
-            ->withSession(['success' => 'Data berhasil disimpan.'])
-            ->get(route('admin.dashboard'))
-            ->assertOk()
-            ->assertSee('id="desktop-sidebar"', false)
-            ->assertSee('id="mobile-topbar"', false)
-            ->assertSee('id="mobile-bottom-nav"', false)
-            ->assertSee('rounded-full glass', false)
-            ->assertSee('glass-pill', false)
-            ->assertSee('id="sg-confirm-dialog"', false)
-            ->assertSee('glass glass-card', false)
-            ->assertSee('data-toast', false)
-            ->assertSee('pointer-events-auto glass', false);
-
-        // Daftar donasi mitra: kartu donasi memakai .glass card, atribut data-reachable, glass button, dan dua toggle switch
-        $this->actingAs($mitra)
-            ->get(route('mitra.donations.index'))
-            ->assertOk()
-            ->assertSee('glass glass-card glass-interactive', false)
-            ->assertSee('data-reachable="true"', false)
-            ->assertSee('glass-btn--primary', false)
-            ->assertSee('Hanya yang sempat dijangkau')
-            ->assertSee('Perbarui otomatis')
-            ->assertSee('role="switch"', false);
-
-        // Tabel log admin TIDAK boleh memakai kelas .glass
-        $logsHtml = (string) $this->actingAs($admin)
-            ->get(route('admin.logs.index'))
-            ->assertOk()
-            ->assertSee('id="admin-logs-table"', false)
-            ->getContent();
-
-        $this->assertTableHasNoGlassClass($logsHtml, 'admin-logs-table');
-
-        // Tabel mitra admin juga TIDAK boleh memakai kelas .glass
-        $mitraHtml = (string) $this->actingAs($admin)
-            ->get(route('admin.mitra.index'))
-            ->assertOk()
-            ->assertSee('id="admin-mitra-table"', false)
-            ->getContent();
-
-        $this->assertTableHasNoGlassClass($mitraHtml, 'admin-mitra-table');
-
-        // Pastikan file view tabel log & tabel mitra admin tidak mendefinisikan kelas glass pada kontennya
-        $logsSource = (string) file_get_contents(resource_path('views/admin/logs/index.blade.php'));
-        $mitraSource = (string) file_get_contents(resource_path('views/admin/mitra/index.blade.php'));
-        $this->assertDoesNotMatchRegularExpression('/\bglass\b|\bglass-strong\b/', $logsSource);
-        $this->assertDoesNotMatchRegularExpression('/\bglass\b|\bglass-strong\b/', $mitraSource);
-    }
-
-    /**
-     * Komponen x-glass-toggle, x-button (glass & glass-primary), dan x-card memenuhi syarat aksesibilitas & atribut.
-     */
-    public function test_komponen_toggle_button_dan_card_liquid_glass_memenuhi_spesifikasi(): void
-    {
-        $toggleAktifHtml = Blade::render('<x-glass-toggle id="sw-on" name="sw_on" label="Filter Jangkauan" description="Keterangan filter" :checked="true" />');
-        $this->assertStringContainsString('type="checkbox"', $toggleAktifHtml);
-        $this->assertStringContainsString('role="switch"', $toggleAktifHtml);
-        $this->assertStringContainsString('for="sw-on"', $toggleAktifHtml);
-        $this->assertStringContainsString('aria-checked="true"', $toggleAktifHtml);
-        $this->assertStringContainsString('Filter Jangkauan', $toggleAktifHtml);
-        $this->assertStringContainsString('Keterangan filter', $toggleAktifHtml);
-        $this->assertStringContainsString('Aktif', $toggleAktifHtml);
-
-        $toggleNonaktifDisabledHtml = Blade::render('<x-glass-toggle id="sw-off" label="Filter Mati" :checked="false" :disabled="true" />');
-        $this->assertStringContainsString('role="switch"', $toggleNonaktifDisabledHtml);
-        $this->assertStringContainsString('aria-checked="false"', $toggleNonaktifDisabledHtml);
-        $this->assertStringContainsString('disabled', $toggleNonaktifDisabledHtml);
-        $this->assertStringContainsString('data-disabled="true"', $toggleNonaktifDisabledHtml);
-        $this->assertStringContainsString('Nonaktif', $toggleNonaktifDisabledHtml);
-
-        $glassButtonConfirmHtml = Blade::render('<x-button variant="glass" confirm="Yakin cabut akses?">Cabut</x-button>');
-        $this->assertStringContainsString('glass-btn glass-btn--glass', $glassButtonConfirmHtml);
-        $this->assertStringContainsString('data-confirm="Yakin cabut akses?"', $glassButtonConfirmHtml);
-        $this->assertStringContainsString('data-submit-button', $glassButtonConfirmHtml);
-
-        $glassPrimaryLinkHtml = Blade::render('<x-button variant="glass-primary" href="/pic/donasi/buat">Catat sisa MBG</x-button>');
-        $this->assertStringContainsString('glass-btn glass-btn--primary', $glassPrimaryLinkHtml);
-        $this->assertStringContainsString('href="/pic/donasi/buat"', $glassPrimaryLinkHtml);
-
-        $glassCardHtml = Blade::render('<x-card variant="glass-strong" :interactive="true" padding="p-6">Konten Kaca</x-card>');
-        $this->assertStringContainsString('glass-strong glass-card glass-interactive p-6', $glassCardHtml);
-        $this->assertStringContainsString('Konten Kaca', $glassCardHtml);
-    }
-
-    /**
-     * Halaman galeri /komponen hanya bisa diakses saat APP_ENV=local (200) dan mengembalikan 404 saat production.
-     */
-    public function test_halaman_galeri_komponen_hanya_tersedia_di_env_local(): void
-    {
-        $admin = User::factory()->admin()->create();
-
-        // Di env production maupun testing harus mengembalikan 404
-        app()->detectEnvironment(fn () => 'production');
-        $this->actingAs($admin)->get('/komponen')->assertNotFound();
-
-        // Di env local mengembalikan 200 dan menampilkan semua komponen tanpa terdaftar di navigasi
-        app()->detectEnvironment(fn () => 'local');
-        $this->actingAs($admin)
-            ->get('/komponen')
-            ->assertOk()
-            ->assertSee('Galeri Komponen Liquid Glass')
-            ->assertSee('glass-strong glass-card', false)
-            ->assertSee('glass-interactive', false)
-            ->assertSee('glass-btn--glass', false)
-            ->assertSee('glass-btn--primary', false)
-            ->assertSee('role="switch"', false)
-            ->assertDontSee('href="'.url('/komponen').'"', false);
-    }
-
-    /**
-     * Token motion, @view-transition di layout, atribut aksesibel dialog/toast,
-     * serta markup stagger tidak menyembunyikan konten apabila JS tidak berjalan.
-     */
-    public function test_sistem_motion_view_transition_dialog_toast_dan_stagger_aman_tanpa_js(): void
-    {
-        $css = (string) file_get_contents(resource_path('css/app.css'));
-        $appJs = (string) file_get_contents(resource_path('js/app.js'));
-        $motionJs = (string) file_get_contents(resource_path('js/motion.js'));
-
-        // Token durasi & easing resmi serta modul motion terpisah
-        foreach (['--dur-instant: 100ms', '--dur-fast: 160ms', '--dur-base: 260ms', '--dur-slow: 420ms', '--ease-out:', '--ease-in-out:', '--ease-spring:'] as $token) {
-            $this->assertStringContainsString($token, $css);
-        }
-        $this->assertStringContainsString("from './motion'", $appJs);
-        $this->assertStringContainsString('IntersectionObserver', $motionJs);
-        $this->assertStringContainsString('requestAnimationFrame', $motionJs);
-
-        // Pastikan CSS statis tidak menyembunyikan elemen stagger/reveal/empty-svg bila JS gagal dimuat
-        $this->assertStringNotContainsString('[data-stagger-item]', $css);
-        $this->assertStringNotContainsString('[data-reveal]', $css);
-
-        $admin = User::factory()->admin()->create();
-        $pic = User::factory()->pic()->create();
-        $mitra = User::factory()->mitra('distribusi')->verified()->create();
-
-        $donasiUrgent = FoodDonation::factory()->create([
-            'pic_id' => $pic->id,
-            'status' => 'tersedia',
-            'route' => 'distribusi',
             'safe_until' => now()->addMinutes(20),
         ]);
 
-        // Layout memiliki @view-transition, atribut dialog konfirmasi yang benar, dan toast role="status" + tombol tutup
-        $adminHtml = (string) $this->actingAs($admin)
+        $this->actingAs($admin)
             ->withSession(['success' => 'Perubahan tersimpan.'])
             ->get(route('admin.dashboard'))
             ->assertOk()
             ->assertSee('@view-transition', false)
-            ->assertSee('navigation: auto', false)
-            ->assertSee('sg-vt-sidebar', false)
-            ->assertSee('sg-vt-bottom-nav', false)
-            ->assertSee('sg-vt-page-title', false)
             ->assertSee('role="alertdialog"', false)
             ->assertSee('aria-modal="true"', false)
             ->assertSee('aria-labelledby="sg-confirm-title"', false)
@@ -383,37 +279,10 @@ class UiPolishTest extends TestCase
             ->assertSee('role="status"', false)
             ->assertSee('data-toast-close', false)
             ->assertSee('data-toast-progress', false)
-            ->assertSee('data-countup', false)
-            ->assertSee('data-chart-bar', false)
-            ->getContent();
+            ->assertDontSee('data-countup', false);
 
-        $dom = new DOMDocument;
-        libxml_use_internal_errors(true);
-        $dom->loadHTML($adminHtml);
-        libxml_clear_errors();
-        $xpath = new DOMXPath($dom);
-
-        // Pastikan setiap elemen stagger tidak memiliki kelas opacity-0 atau hidden di DOM awal
-        $staggerNodes = $xpath->query('//*[@data-stagger-item]');
-        $this->assertNotFalse($staggerNodes);
-        $this->assertGreaterThan(0, $staggerNodes->length);
-        foreach ($staggerNodes as $node) {
-            $classes = preg_split('/\s+/', trim((string) ($node->attributes?->getNamedItem('class')?->nodeValue ?? ''))) ?: [];
-            $this->assertNotContains('opacity-0', $classes);
-            $this->assertNotContains('hidden', $classes);
-        }
-
-        // Daftar donasi mitra (<30 menit): progress bar berdenyut, skeleton >150ms siap di DOM, dan view-transition-name unik kartu
-        $this->actingAs($mitra)
-            ->get(route('mitra.donations.index'))
-            ->assertOk()
-            ->assertSee('sg-pulse-urgent', false)
-            ->assertSee('id="mitra-poll-skeleton"', false)
-            ->assertSee('view-transition-name: donation-card-'.$donasiUrgent->id, false);
-
-        // Riwayat klaim menunggu: bottom sheet mobile tersedia
         Claim::factory()->create([
-            'food_donation_id' => $donasiUrgent->id,
+            'food_donation_id' => $donasi->id,
             'mitra_id' => $mitra->id,
             'status' => 'menunggu',
         ]);
@@ -422,34 +291,18 @@ class UiPolishTest extends TestCase
             ->get(route('mitra.claims.index'))
             ->assertOk()
             ->assertSee('id="sg-reject-sheet"', false)
-            ->assertSee('sg-bottom-sheet', false)
             ->assertSee('data-open-reject-sheet', false);
     }
 
-    /**
-     * Memastikan elemen tabel dan pembungkus langsungnya tidak menggunakan kelas .glass atau .glass-strong.
-     */
-    private function assertTableHasNoGlassClass(string $html, string $tableId): void
+    private function jumlahElemenKaca(string $html): int
     {
         $dom = new DOMDocument;
         libxml_use_internal_errors(true);
         $dom->loadHTML($html);
         libxml_clear_errors();
 
-        $xpath = new DOMXPath($dom);
-        $tableNodes = $xpath->query(sprintf('//table[@id="%s"]', $tableId));
-        $this->assertNotFalse($tableNodes);
-        $this->assertSame(1, $tableNodes->length, "Tabel #{$tableId} harus ditemukan di HTML.");
+        $nodes = (new DOMXPath($dom))->query('//*[contains(concat(" ", normalize-space(@class), " "), " glass ")]');
 
-        $current = $tableNodes->item(0);
-        while ($current !== null && $current->nodeName !== 'main') {
-            if ($current->attributes !== null) {
-                $classAttr = (string) ($current->attributes->getNamedItem('class')?->nodeValue ?? '');
-                $classes = preg_split('/\s+/', trim($classAttr)) ?: [];
-                $this->assertNotContains('glass', $classes, "Elemen {$current->nodeName} pada tabel #{$tableId} tidak boleh memakai kelas .glass.");
-                $this->assertNotContains('glass-strong', $classes, "Elemen {$current->nodeName} pada tabel #{$tableId} tidak boleh memakai kelas .glass-strong.");
-            }
-            $current = $current->parentNode;
-        }
+        return $nodes === false ? -1 : $nodes->length;
     }
 }

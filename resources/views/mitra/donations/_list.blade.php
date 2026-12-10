@@ -18,12 +18,12 @@
         title="Belum ada donasi tersedia saat ini"
         description="Saat ini belum ada donasi aktif yang sesuai dengan tipe kemitraan Anda. Silakan periksa kembali secara berkala atau cek riwayat klaim Anda."
     >
-        <x-button variant="glass-primary" :href="route('mitra.claims.index')">
+        <x-button variant="primary" :href="route('mitra.claims.index')">
             Lihat Riwayat Klaim
         </x-button>
     </x-empty-state>
 @else
-    <div id="mitra-donations-grid" data-stagger-group class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5">
+    <div id="mitra-donations-grid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5">
         @foreach ($donations as $donation)
             <x-donation-card
                 :donation="$donation"

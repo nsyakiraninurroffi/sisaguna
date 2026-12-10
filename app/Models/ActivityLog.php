@@ -38,6 +38,25 @@ class ActivityLog extends Model
     }
 
     /**
+     * Label bahasa Indonesia untuk setiap kode aksi yang dicatat.
+     */
+    public const LABEL_AKSI = [
+        'donasi_dibuat' => 'Donasi dicatat',
+        'donasi_diklaim' => 'Donasi diklaim',
+        'serah_terima_selesai' => 'Serah terima selesai',
+        'serah_terima_ditolak' => 'Serah terima ditolak',
+        'klaim_dibatalkan' => 'Klaim dibatalkan',
+        'donasi_kedaluwarsa' => 'Donasi kedaluwarsa',
+        'mitra_diverifikasi' => 'Mitra diverifikasi',
+        'verifikasi_mitra_dicabut' => 'Verifikasi mitra dicabut',
+    ];
+
+    public static function labelAksi(string $action): string
+    {
+        return self::LABEL_AKSI[$action] ?? ucfirst(str_replace('_', ' ', $action));
+    }
+
+    /**
      * Relasi pengguna pelaku aktivitas (null jika dilakukan sistem).
      *
      * @return BelongsTo<User, $this>

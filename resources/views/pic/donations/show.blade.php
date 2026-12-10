@@ -9,8 +9,8 @@
         $jenisLabel = $itemType === 'kemasan' ? 'Kemasan' : 'Makanan Matang';
         $batasAmbil = $foodSafetyService->batasWaktuAmbil($donation);
         $sisaMenit = $foodSafetyService->sisaMenitAmbil($donation);
-        $alasanJalur = $foodSafetyService->alasanJalur($donation->food_condition, $donation->safe_until, $itemType);
-        $labelBatas = $donation->route === 'daur_ulang' ? 'Batas pengambilan' : 'Batas Aman (safe_until)';
+        $alasanJalur = $foodSafetyService->alasanJalurDonasi($donation);
+        $labelBatas = $donation->route === 'daur_ulang' ? 'Batas pengambilan' : 'Batas aman';
 
         $waktuMulai = match (true) {
             $donation->route === 'daur_ulang' => $donation->created_at ?? $batasAmbil->copy()->subHours((int) config('foodsafety.jendela_daur_ulang_jam', 24)),
@@ -35,19 +35,15 @@
         <x-page-header
             :title="$donation->menu_name"
             :subtitle="'Dicatat ' . ($donation->created_at?->locale('id')->diffForHumans() ?? '-') . ' · Rincian keamanan pangan, status penyaluran, dan riwayat aktivitas.'"
-            :breadcrumbs="[
-                ['label' => 'Dashboard', 'url' => route('pic.dashboard')],
-                ['label' => 'Daftar Donasi', 'url' => route('pic.donations.index')],
-            ]"
         >
             <x-slot:actions>
-                <x-button variant="glass" :href="route('pic.donations.index')">
+                <x-button variant="secondary" :href="route('pic.donations.index')">
                     &larr; Kembali
                 </x-button>
             </x-slot:actions>
         </x-page-header>
 
-        <x-card padding="p-5 sm:p-8" data-countdown-wrapper style="view-transition-name: donation-card-{{ $donation->id }};">
+        <x-card padding="p-5 sm:p-8" data-countdown-wrapper>
             <div class="flex flex-wrap items-center gap-2">
                 <x-status-badge :status="$donation->status" />
                 <x-status-badge :status="$donation->route" />
@@ -95,7 +91,7 @@
                         aria-valuemin="0"
                         aria-valuemax="100"
                         aria-valuenow="{{ $persenSisa }}"
-                        class="sg-progress-bar h-full rounded-full js-progress-bar {{ $warnaBarWaktu }} {{ $sisaMenit > 0 && $sisaMenit < 30 ? 'sg-pulse-urgent' : '' }}"
+                        class="h-full rounded-full js-progress-bar {{ $warnaBarWaktu }}"
                         style="width: {{ $persenSisa }}%;"
                     ></div>
                 </div>
@@ -219,7 +215,7 @@
                         <li class="py-3.5">
                             <div class="flex flex-wrap items-center justify-between gap-2">
                                 <span class="inline-flex items-center rounded-full bg-cream-100 border border-cream-300 px-2.5 py-0.5 text-xs font-semibold text-gray-800">
-                                    {{ $log->action }}
+                                    {{ \App\Models\ActivityLog::labelAksi($log->action) }}
                                 </span>
                                 <span class="text-xs text-gray-600">{{ $log->created_at->format('d/m/Y H:i') }} WIB</span>
                             </div>

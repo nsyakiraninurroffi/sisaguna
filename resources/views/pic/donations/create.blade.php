@@ -12,10 +12,6 @@
         <x-page-header
             title="Catat Sisa MBG"
             subtitle="Catat surplus ompreng MBG atau kemasan sekolah untuk menentukan jalur distribusi atau daur ulang secara otomatis."
-            :breadcrumbs="[
-                ['label' => 'Dashboard', 'url' => route('pic.dashboard')],
-                ['label' => 'Daftar Donasi', 'url' => route('pic.donations.index')],
-            ]"
         />
 
         <x-card padding="p-5 sm:p-8">

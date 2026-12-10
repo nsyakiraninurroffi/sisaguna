@@ -5,10 +5,6 @@
 
 @section('content')
     @php
-        $donasiMendesak = $nearestDonations->getCollection()
-            ->where('status', 'tersedia')
-            ->filter(fn ($donation): bool => $foodSafetyService->sisaMenitAmbil($donation) < 30)
-            ->values();
         $jumlahMenunggu = (int) ($summary['menunggu'] ?? 0);
     @endphp
 
@@ -18,14 +14,20 @@
             :subtitle="'Selamat datang, ' . $user->name . ' · ' . $user->role_label . '.'"
         >
             <x-slot:actions>
-                <x-button variant="glass-primary" :href="route('mitra.donations.index')">
+                <x-button variant="primary" :href="route('mitra.donations.index')">
                     Lihat Semua Donasi
                 </x-button>
-                <x-button variant="glass" :href="route('mitra.claims.index')">
+                <x-button variant="secondary" :href="route('mitra.claims.index')">
                     Riwayat Klaim
                 </x-button>
             </x-slot:actions>
         </x-page-header>
+
+        @if ($errors->any())
+            <x-alert type="error" title="Aksi klaim belum dapat diproses">
+                {{ $errors->first() }}
+            </x-alert>
+        @endif
 
         {{-- Peringatan Terpisah Jika Ada Donasi Tersedia dengan Sisa Waktu di Bawah 30 Menit --}}
         @if ($donasiMendesak->isNotEmpty())
@@ -46,7 +48,7 @@
                         Diurutkan berdasarkan jarak terdekat ke lokasi organisasi Anda.
                     </p>
                 </div>
-                <a href="{{ route('mitra.donations.index') }}" class="text-sm font-semibold text-brand-700 hover:underline shrink-0">
+                <a href="{{ route('mitra.donations.index') }}" class="inline-flex min-h-[44px] items-center text-sm font-semibold text-brand-700 hover:underline shrink-0">
                     Lihat Semua &rarr;
                 </a>
             </div>
@@ -61,7 +63,7 @@
                     </x-button>
                 </x-empty-state>
             @else
-                <div data-stagger-group class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5">
+                <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5">
                     @foreach ($nearestDonations as $donation)
                         <x-donation-card
                             :donation="$donation"
@@ -79,7 +81,7 @@
                 <h2 id="heading-klaim-aktif" class="text-base sm:text-lg font-bold text-gray-900">
                     Status Klaim Aktif
                 </h2>
-                <a href="{{ route('mitra.claims.index') }}" class="text-sm font-semibold text-brand-700 hover:underline shrink-0">
+                <a href="{{ route('mitra.claims.index') }}" class="inline-flex min-h-[44px] items-center text-sm font-semibold text-brand-700 hover:underline shrink-0">
                     Kelola Riwayat Klaim &rarr;
                 </a>
             </div>
@@ -132,16 +134,15 @@
         </section>
 
         {{-- Bagian 3: Ringkasan Total Klaim --}}
-        <div data-stagger-group class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-            <x-stat-card data-stagger-item label="Klaim Selesai" :value="Angka::format($summary['selesai'] ?? 0)" tone="green" icon="check" />
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <x-stat-card label="Klaim Selesai" :value="Angka::format($summary['selesai'] ?? 0)" tone="green" icon="check" />
             <x-stat-card
-                data-stagger-item
                 label="Klaim Menunggu"
                 :value="Angka::format($jumlahMenunggu)"
                 :tone="$jumlahMenunggu > 0 ? 'amber' : 'neutral'"
                 icon="clock"
             />
-            <x-stat-card data-stagger-item label="Klaim Ditolak" :value="Angka::format($summary['ditolak'] ?? 0)" tone="neutral" icon="x" />
+            <x-stat-card label="Klaim Ditolak" :value="Angka::format($summary['ditolak'] ?? 0)" tone="neutral" icon="x" />
         </div>
     </div>
 @endsection

@@ -45,13 +45,11 @@ class AuthService
             ]);
         }
 
-        $authenticated = Auth::attempt(
-            [
-                'email' => $credentials['email'],
-                'password' => $credentials['password'],
-            ],
-            $request->boolean('remember')
-        );
+        // Tanpa opsi "ingat saya": cookie remember akan melewati batas idle session 30 menit
+        $authenticated = Auth::attempt([
+            'email' => $credentials['email'],
+            'password' => $credentials['password'],
+        ]);
 
         if (! $authenticated) {
             // Catat percobaan gagal agar rate limiter bertambah untuk kombinasi email + IP

@@ -6,6 +6,7 @@ use App\Models\ActivityLog;
 use App\Models\FoodDonation;
 use App\Models\User;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
@@ -157,6 +158,38 @@ class DonationService
             'per_status' => $perStatus,
             'terbaru' => $terbaru,
         ];
+    }
+
+    /**
+     * Donasi milik PIC yang masih tersedia dan sisa waktunya di bawah ambang menit tertentu.
+     * Diambil lewat query tersendiri agar tidak terbatas pada 5 donasi terbaru.
+     *
+     * @return Collection<int, FoodDonation>
+     */
+    public function donasiMendesakPic(User $pic, int $menit = 30): Collection
+    {
+        $sekarang = now();
+        $ambang = $sekarang->copy()->addMinutes($menit);
+        $jendelaJam = (int) config('foodsafety.jendela_daur_ulang_jam', 24);
+
+        return FoodDonation::query()
+            ->where('pic_id', $pic->id)
+            ->where('status', 'tersedia')
+            ->where(function ($query) use ($sekarang, $ambang, $jendelaJam): void {
+                $query->where(function ($sub) use ($sekarang, $ambang): void {
+                    $sub->where('route', 'distribusi')
+                        ->whereBetween('safe_until', [$sekarang, $ambang]);
+                })->orWhere(function ($sub) use ($sekarang, $ambang, $jendelaJam): void {
+                    $sub->where('route', 'daur_ulang')
+                        ->whereBetween('created_at', [
+                            $sekarang->copy()->subHours($jendelaJam),
+                            $ambang->copy()->subHours($jendelaJam),
+                        ]);
+                });
+            })
+            ->orderBy('safe_until')
+            ->limit(10)
+            ->get();
     }
 
     /**

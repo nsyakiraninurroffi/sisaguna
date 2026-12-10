@@ -1,4 +1,4 @@
-# Food Rescue MBG
+# SisaGuna
 Aplikasi web penyaluran sisa makanan MBG sekolah. Laravel (versi terpasang) + Blade + Tailwind + MySQL. Auth session Laravel. Tanpa React. Berjalan lokal (XAMPP), tidak di-hosting.
 
 ## Role

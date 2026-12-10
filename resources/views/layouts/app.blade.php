@@ -132,7 +132,7 @@
                         type="button"
                         data-toast-close
                         aria-label="Tutup notifikasi"
-                        class="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-brand-800 hover:bg-white/60 hover:text-brand-900 cursor-pointer"
+                        class="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-brand-800 hover:bg-cream-100 hover:text-brand-900 cursor-pointer"
                     >
                         <svg class="h-4 w-4" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
                             <path d="M6.28 5.22a.75.75 0 0 0-1.06 1.06L8.94 10l-3.72 3.72a.75.75 0 1 0 1.06 1.06L10 11.06l3.72 3.72a.75.75 0 1 0 1.06-1.06L11.06 10l3.72-3.72a.75.75 0 0 0-1.06-1.06L10 8.94 6.28 5.22Z" />
@@ -161,7 +161,7 @@
                         type="button"
                         data-toast-close
                         aria-label="Tutup notifikasi"
-                        class="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-brand-800 hover:bg-white/60 hover:text-brand-900 cursor-pointer"
+                        class="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-brand-800 hover:bg-cream-100 hover:text-brand-900 cursor-pointer"
                     >
                         <svg class="h-4 w-4" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
                             <path d="M6.28 5.22a.75.75 0 0 0-1.06 1.06L8.94 10l-3.72 3.72a.75.75 0 1 0 1.06 1.06L10 11.06l3.72 3.72a.75.75 0 1 0 1.06-1.06L11.06 10l3.72-3.72a.75.75 0 0 0-1.06-1.06L10 8.94 6.28 5.22Z" />
@@ -175,8 +175,8 @@
 
     @auth
         {{-- Desktop Sidebar Kiri --}}
-        <aside id="desktop-sidebar" class="hidden md:flex md:w-64 md:flex-col md:fixed md:inset-y-0 md:left-0 glass sg-vt-sidebar rounded-none border-y-0 border-l-0 z-30">
-            <div class="flex items-center gap-3 px-5 py-5 border-b border-white/60">
+        <aside id="desktop-sidebar" class="hidden md:flex md:w-64 md:flex-col md:fixed md:inset-y-0 md:left-0 bg-white border-r border-cream-200 sg-vt-sidebar z-30">
+            <div class="flex items-center gap-3 px-5 py-5 border-b border-cream-200">
                 <span class="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-brand-700 text-white shadow-sm" aria-hidden="true">
                     <svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M12 3c4.5 2.5 7 6.5 7 11a7 7 0 1 1-14 0c0-4.5 2.5-8.5 7-11Z" />
@@ -203,7 +203,7 @@
                     <a
                         href="{{ route($item['route']) }}"
                         @if ($isActive) aria-current="page" @endif
-                        class="sg-transition flex items-center gap-3 min-h-[44px] px-3.5 py-2.5 text-sm {{ $isActive ? 'glass-pill text-brand-900 font-bold' : 'rounded-xl text-brand-900/85 font-medium border border-transparent hover:bg-white/55 hover:text-brand-900' }}"
+                        class="sg-transition flex items-center gap-3 min-h-[44px] rounded-xl px-3.5 py-2.5 text-sm {{ $isActive ? 'bg-brand-100 text-brand-900 font-bold' : 'text-brand-900/85 font-medium hover:bg-brand-50 hover:text-brand-900' }}"
                     >
                         <x-nav-icon :name="$item['icon']" class="h-5 w-5 shrink-0" />
                         <span class="truncate flex-1">{{ $item['label'] }}</span>
@@ -220,7 +220,7 @@
                 @endforeach
             </nav>
 
-            <div class="border-t border-white/60 p-4 space-y-3 bg-white/35">
+            <div class="border-t border-cream-200 p-4 space-y-3">
                 @php
                     $maxMenitBgn = (int) config('foodsafety.max_menit_sejak_matang');
                     $jamMaksBgn = intdiv($maxMenitBgn, 60);
@@ -230,7 +230,7 @@
                 <div class="rounded-2xl border border-brand-200 bg-brand-50/90 p-3 text-xs">
                     <p class="font-bold text-brand-900">Aturan {{ $jamMaksBgn }} jam BGN</p>
                     <p class="mt-1 text-brand-800 leading-relaxed">
-                        Batas konsumsi maksimal {{ $jamMaksBgn }} jam (@angka($maxMenitBgn) menit) sejak matang dalam kondisi {{ $kondisiBgn }}.
+                        Konsumsi maksimal {{ $jamMaksBgn }} jam (@angka($maxMenitBgn) menit) sejak matang. SisaGuna hanya mendistribusikan yang masih {{ $kondisiBgn }}.
                     </p>
                 </div>
 
@@ -262,7 +262,7 @@
         </aside>
 
         {{-- Mobile Top Bar Ringkas --}}
-        <header id="mobile-topbar" class="md:hidden sticky top-0 z-30 glass rounded-none border-x-0 border-t-0">
+        <header id="mobile-topbar" class="md:hidden sticky top-0 z-30 bg-white border-b border-cream-200">
             <div class="flex items-center justify-between gap-2 px-4 py-2.5">
                 <div class="flex items-center gap-2.5 min-w-0">
                     <span class="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-brand-700 text-white" aria-hidden="true">
@@ -295,7 +295,7 @@
                 @yield('content')
             </main>
 
-            <footer class="hidden md:block border-t border-cream-200/70 bg-white/70">
+            <footer class="hidden md:block border-t border-cream-200/70 bg-white">
                 <div class="max-w-6xl mx-auto px-6 lg:px-8 py-4 flex items-center justify-between text-xs text-brand-800">
                     <span>{{ config('app.name', 'SisaGuna') }} — Sisa MBG, jadi guna.</span>
                     <span>Penyaluran Pangan Sekolah Berbasis Keamanan Pangan BGN</span>
@@ -303,7 +303,7 @@
             </footer>
         </div>
 
-        {{-- Bottom Navigation Mobile: pil melayang kaca dengan indikator aktif kapsul kaca & aman safe-area --}}
+        {{-- Navigasi bawah (mobile), aman terhadap safe-area --}}
         <nav
             id="mobile-bottom-nav"
             aria-label="Navigasi Bawah"
@@ -319,7 +319,7 @@
                     <a
                         href="{{ route($item['route']) }}"
                         @if ($isActive) aria-current="page" @endif
-                        class="sg-transition flex flex-col items-center justify-center gap-0.5 min-h-[48px] px-2 py-1 text-[11px] {{ $isActive ? 'glass-pill text-brand-900 font-bold' : 'rounded-full text-brand-900/80 font-semibold hover:bg-white/45 hover:text-brand-900' }}"
+                        class="sg-transition flex flex-col items-center justify-center gap-0.5 min-h-[48px] rounded-full px-2 py-1 text-[11px] {{ $isActive ? 'bg-brand-100 text-brand-900 font-bold' : 'text-brand-900/80 font-semibold hover:bg-brand-50 hover:text-brand-900' }}"
                     >
                         <span class="relative inline-flex">
                             <x-nav-icon :name="$item['icon']" class="h-5 w-5 shrink-0" />
@@ -339,7 +339,7 @@
             </div>
         </nav>
 
-        {{-- Dialog Konfirmasi Kaca Aksesibel untuk aksi sensitif --}}
+        {{-- Dialog konfirmasi untuk aksi sensitif --}}
         <dialog
             id="sg-confirm-dialog"
             role="alertdialog"
@@ -358,7 +358,7 @@
                 <button
                     id="sg-confirm-cancel"
                     type="button"
-                    class="sg-transition inline-flex items-center justify-center min-h-[44px] rounded-[var(--radius-control)] border border-cream-300 bg-white/95 px-4 py-2 text-sm font-semibold text-brand-900 hover:bg-brand-50 cursor-pointer"
+                    class="sg-transition inline-flex items-center justify-center min-h-[44px] rounded-[var(--radius-control)] border border-cream-300 bg-white px-4 py-2 text-sm font-semibold text-brand-900 hover:bg-brand-50 cursor-pointer"
                 >
                     Batal
                 </button>
@@ -382,7 +382,7 @@
         @hasSection('guest_footer')
             @yield('guest_footer')
         @else
-            <footer class="border-t border-cream-200/70 bg-white/75">
+            <footer class="border-t border-cream-200/70 bg-white">
                 <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-5 text-center text-xs text-brand-800">
                     {{ config('app.name', 'SisaGuna') }} — Sisa MBG, jadi guna.
                 </div>

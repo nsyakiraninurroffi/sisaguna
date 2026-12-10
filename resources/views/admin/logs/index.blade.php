@@ -6,9 +6,6 @@
     <x-page-header
         title="Log Aktivitas Sistem"
         subtitle="Catatan seluruh perubahan status donasi, verifikasi mitra, dan aksi otomatis sistem."
-        :breadcrumbs="[
-            ['label' => 'Dashboard', 'url' => route('admin.dashboard')],
-        ]"
     >
         <x-slot:actions>
             <form method="GET" action="{{ route('admin.logs.index') }}" class="flex flex-wrap items-center gap-2">
@@ -21,7 +18,7 @@
                     <option value="">Semua Aksi</option>
                     @foreach ($actions as $actionOption)
                         <option value="{{ $actionOption }}" @selected($selectedAction === $actionOption)>
-                            {{ $actionOption }}
+                            {{ \App\Models\ActivityLog::labelAksi($actionOption) }}
                         </option>
                     @endforeach
                 </select>
@@ -46,12 +43,12 @@
         />
     @else
         {{-- Tampilan Kartu Mobile / Tablet --}}
-        <div data-stagger-group class="space-y-3 lg:hidden">
+        <div class="space-y-3 lg:hidden">
             @foreach ($logs as $log)
-                <x-card as="article" data-stagger-item padding="p-4 sm:p-5">
+                <x-card as="article" padding="p-4 sm:p-5">
                     <div class="flex flex-wrap items-center justify-between gap-2">
                         <span class="inline-flex items-center rounded-full border border-brand-200 bg-brand-50 px-2.5 py-0.5 text-xs font-semibold text-brand-800">
-                            {{ $log->action }}
+                            {{ \App\Models\ActivityLog::labelAksi($log->action) }}
                         </span>
                         <span class="text-xs text-gray-600">
                             {{ $log->created_at->format('d/m/Y H:i:s') }} WIB
@@ -83,15 +80,15 @@
                             <th scope="col" class="px-5 py-3.5 whitespace-nowrap">Donasi</th>
                         </tr>
                     </thead>
-                    <tbody data-stagger-group class="divide-y divide-cream-200 bg-white">
+                    <tbody class="divide-y divide-cream-200 bg-white">
                         @foreach ($logs as $log)
-                            <tr data-stagger-item class="hover:bg-cream-50/70 sg-transition">
+                            <tr class="hover:bg-cream-50/70 sg-transition">
                                 <td class="px-5 py-3.5 align-top whitespace-nowrap text-xs text-gray-600">
                                     {{ $log->created_at->format('d/m/Y H:i:s') }}
                                 </td>
                                 <td class="px-5 py-3.5 align-top whitespace-nowrap">
                                     <span class="inline-flex items-center rounded-full border border-brand-200 bg-brand-50 px-2.5 py-0.5 text-xs font-semibold text-brand-800">
-                                        {{ $log->action }}
+                                        {{ \App\Models\ActivityLog::labelAksi($log->action) }}
                                     </span>
                                 </td>
                                 <td class="px-5 py-3.5 align-top text-xs sm:text-sm text-gray-800">

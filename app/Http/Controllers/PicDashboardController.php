@@ -21,10 +21,7 @@ class PicDashboardController extends Controller
     {
         $summary = $this->donationService->ringkasanDashboardPic($request->user());
 
-        $donasiMendesak = $summary['terbaru']
-            ->where('status', 'tersedia')
-            ->filter(fn ($donation): bool => $this->foodSafetyService->sisaMenitAmbil($donation) < 30)
-            ->values();
+        $donasiMendesak = $this->donationService->donasiMendesakPic($request->user());
 
         return view('dashboards.pic', [
             'user' => $request->user(),

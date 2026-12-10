@@ -38,7 +38,7 @@
     };
 @endphp
 
-<x-card variant="glass" padding="p-5" {{ $attributes->class(['flex items-start justify-between gap-3', $toneClasses]) }}>
+<x-card padding="p-5" {{ $attributes->class(['flex items-start justify-between gap-3', $toneClasses]) }}>
     <div class="min-w-0">
         <div class="flex flex-wrap items-center gap-2">
             <p class="text-xs font-semibold uppercase tracking-wide {{ $labelClasses }}">
@@ -50,7 +50,7 @@
                 </span>
             @endif
         </div>
-        <p data-countup class="mt-2 text-2xl font-bold tracking-tight {{ $valueClasses }}">
+        <p class="mt-2 text-2xl font-bold tracking-tight {{ $valueClasses }}">
             {{ $value }}
         </p>
         @if ($subtitle)

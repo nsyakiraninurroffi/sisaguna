@@ -1,12 +1,48 @@
 <?php
 
 return [
+    'accepted' => 'Kolom :attribute harus disetujui.',
+    'after_or_equal' => 'Kolom :attribute harus tanggal setelah atau sama dengan :date.',
+    'boolean' => 'Kolom :attribute harus bernilai benar atau salah.',
+    'date' => 'Kolom :attribute harus berupa tanggal yang valid.',
+    'dimensions' => 'Dimensi gambar :attribute tidak sesuai.',
     'email' => 'Format :attribute harus berupa alamat email yang valid.',
+    'file' => 'Kolom :attribute harus berupa berkas.',
+    'in' => 'Pilihan :attribute tidak valid.',
+    'integer' => 'Kolom :attribute harus berupa angka bulat.',
+    'max' => [
+        'array' => 'Kolom :attribute maksimal berisi :max item.',
+        'file' => 'Ukuran :attribute maksimal :max kilobita.',
+        'numeric' => 'Kolom :attribute maksimal :max.',
+        'string' => 'Kolom :attribute maksimal :max karakter.',
+    ],
+    'mimes' => 'Kolom :attribute harus berformat: :values.',
+    'mimetypes' => 'Kolom :attribute harus berformat: :values.',
+    'min' => [
+        'array' => 'Kolom :attribute minimal berisi :min item.',
+        'file' => 'Ukuran :attribute minimal :min kilobita.',
+        'numeric' => 'Kolom :attribute minimal :min.',
+        'string' => 'Kolom :attribute minimal :min karakter.',
+    ],
     'required' => 'Kolom :attribute wajib diisi.',
     'string' => 'Kolom :attribute harus berupa teks.',
+    'uploaded' => 'Kolom :attribute gagal diunggah. Ukuran berkas mungkin melebihi batas server.',
 
     'attributes' => [
         'email' => 'email',
         'password' => 'kata sandi',
+        'menu_name' => 'nama menu',
+        'portions' => 'jumlah porsi',
+        'item_type' => 'jenis makanan',
+        'food_condition' => 'kondisi makanan',
+        'cooked_at' => 'jam matang',
+        'expiry_date' => 'tanggal kedaluwarsa',
+        'photo' => 'foto',
+        'notes' => 'catatan',
+        'declaration_confirmed' => 'pernyataan keamanan pangan',
+        'reject_reason' => 'alasan penolakan',
+        'action' => 'jenis aksi',
+        'start_date' => 'tanggal mulai',
+        'end_date' => 'tanggal akhir',
     ],
 ];

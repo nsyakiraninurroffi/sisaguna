@@ -6,9 +6,6 @@
     <x-page-header
         title="Daftar Mitra"
         subtitle="Verifikasi atau cabut verifikasi akun mitra penyalur dan daur ulang agar penyaluran tetap aman."
-        :breadcrumbs="[
-            ['label' => 'Dashboard', 'url' => route('admin.dashboard')],
-        ]"
     >
         <x-slot:actions>
             <x-button variant="secondary" :href="route('admin.logs.index')">
@@ -24,13 +21,13 @@
         />
     @else
         {{-- Tampilan Kartu Mobile / Tablet --}}
-        <div data-stagger-group class="space-y-4 lg:hidden">
+        <div class="space-y-4 lg:hidden">
             @foreach ($mitras as $mitra)
                 @php
                     $tipeLabel = $mitra->mitra_type === 'daur_ulang' ? 'Daur Ulang' : 'Distribusi';
                 @endphp
 
-                <x-card as="article" data-stagger-item>
+                <x-card as="article">
                     <div class="space-y-3">
                         <div class="flex flex-wrap items-center gap-2">
                             <x-status-badge :status="$mitra->is_verified ? 'terverifikasi' : 'belum_terverifikasi'" />
@@ -57,7 +54,7 @@
                                         type="submit"
                                         class="w-full"
                                         loading-text="Memproses..."
-                                        confirm="Yakin ingin mencabut verifikasi mitra ini? Mitra tidak akan bisa mengklaim donasi lagi."
+                                        confirm="Yakin ingin mencabut verifikasi mitra ini? Klaim yang belum diambil akan dibatalkan dan donasinya tersedia kembali."
                                     >
                                         Cabut Verifikasi
                                     </x-button>
@@ -94,12 +91,12 @@
                             <th scope="col" class="px-5 py-3.5 text-right">Aksi</th>
                         </tr>
                     </thead>
-                    <tbody data-stagger-group class="divide-y divide-cream-200 bg-white">
+                    <tbody class="divide-y divide-cream-200 bg-white">
                         @foreach ($mitras as $mitra)
                             @php
                                 $tipeLabel = $mitra->mitra_type === 'daur_ulang' ? 'Daur Ulang' : 'Distribusi';
                             @endphp
-                            <tr data-stagger-item class="hover:bg-cream-50/70 sg-transition">
+                            <tr class="hover:bg-cream-50/70 sg-transition">
                                 <td class="px-5 py-4 align-top">
                                     <p class="font-bold text-gray-900">{{ $mitra->organization_name ?: $mitra->name }}</p>
                                     <p class="text-xs text-gray-600 mt-0.5">{{ $mitra->name }} · {{ $mitra->email }}</p>
@@ -124,7 +121,7 @@
                                                 size="sm"
                                                 type="submit"
                                                 loading-text="Memproses..."
-                                                confirm="Yakin ingin mencabut verifikasi mitra ini? Mitra tidak akan bisa mengklaim donasi lagi."
+                                                confirm="Yakin ingin mencabut verifikasi mitra ini? Klaim yang belum diambil akan dibatalkan dan donasinya tersedia kembali."
                                             >
                                                 Cabut Verifikasi
                                             </x-button>

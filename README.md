@@ -27,7 +27,8 @@ Aplikasi web penyaluran sisa Makanan Bergizi Gratis (MBG) sekolah berbasis Larav
 
 ## Prasyarat (Windows)
 
-- **PHP 8.2+** dengan ekstensi aktif: `gd`, `pdo_mysql`, `fileinfo`, `mbstring`, `openssl`
+- **PHP 8.2+** dengan ekstensi aktif: `gd`, `zip`, `pdo_mysql`, `pdo_sqlite` (untuk tes), `fileinfo`, `mbstring`, `openssl`.
+  Pada XAMPP, buka `C:\xampp\php\php.ini` lalu pastikan baris `extension=gd` dan `extension=zip` **tidak** diawali tanda `;`.
 - **Composer**
 - **XAMPP** (Apache/MySQL/MariaDB) atau MySQL Server 8+ / MariaDB 10.4+
 - *(Opsional)* **Node.js & npm** — hanya diperlukan jika Anda mengubah file CSS/JS di `resources/`; aset terkompilasi di `public/build` sudah tersedia di repositori.
@@ -38,8 +39,8 @@ Aplikasi web penyaluran sisa Makanan Bergizi Gratis (MBG) sekolah berbasis Larav
 
 1. **Clone repositori dan masuk ke direktori proyek:**
    ```powershell
-   git clone <url-repositori> food-rescue-app
-   cd food-rescue-app
+   git clone https://github.com/nsyakiraninurroffi/sisaguna.git
+   cd sisaguna
    ```
 
 2. **Pasang dependensi PHP:**
@@ -81,6 +82,18 @@ Aplikasi web penyaluran sisa Makanan Bergizi Gratis (MBG) sekolah berbasis Larav
    ```
    Buka aplikasi pada peramban di `http://127.0.0.1:8000`.
 
+> **Penting sebelum demo:** waktu donasi contoh dibuat relatif terhadap saat seeding, sehingga habis setelah beberapa jam.
+> Segarkan data demo dengan `php artisan migrate:fresh --seed` (menghapus seluruh data) sesaat sebelum presentasi.
+
+### Kendala yang sering muncul
+
+| Gejala | Penyebab dan solusi |
+|---|---|
+| `could not find driver` | Aktifkan `extension=pdo_mysql` di `php.ini`, lalu buka ulang terminal. |
+| `Access denied for user` / `Unknown database` | Jalankan MySQL di XAMPP, buat database `food_rescue`, dan cocokkan `DB_USERNAME` / `DB_PASSWORD` di `.env`. |
+| Halaman "Galat 500" | Ubah sementara `APP_DEBUG=true` di `.env` untuk melihat pesan galat, atau baca `storage/logs/laravel.log`. |
+| Donasi tersedia kosong | Data demo sudah lewat batas waktu. Jalankan `php artisan migrate:fresh --seed`. |
+
 ---
 
 ## Menjalankan Scheduler Kedaluwarsa
@@ -118,9 +131,9 @@ Seluruh akun demo dibuat oleh `Database\Seeders\UserSeeder` dengan koordinat sek
 
 1. **Masuk sebagai Admin (`admin@foodrescue.test`):**
    - Lihat ringkasan porsi tersalurkan, didaur ulang, kedaluwarsa, persentase penyelamatan, serta grafik tren 8 minggu yang sudah terisi data historis.
-   - Buka **Kelola Mitra**, lihat status `mitra.baru@foodrescue.test` yang belum terverifikasi, lalu klik keluar.
+   - Buka **Kelola Mitra**, perhatikan `mitra.baru@foodrescue.test` yang belum terverifikasi, lalu klik **Keluar**.
 2. **Masuk sebagai PIC Sekolah (`pic@foodrescue.test`):**
-   - Buka menu **Buat Donasi**, masukkan menu baru (misal *Nasi Ayam Sehat*, `30` porsi, **Makanan Matang**, kondisi **Tersegel**, jam matang 30 menit lalu, unggah foto JPG/PNG, centang pernyataan keamanan pangan) -> simpan dan perhatikan status jalur **Distribusi** beserta hitungan mundur sisa waktu aman.
+   - Buka menu **Catat Sisa MBG**, masukkan menu baru (misal *Nasi Ayam Sehat*, `30` porsi, **Makanan Matang**, kondisi **Tersegel**, jam matang 30 menit lalu, unggah foto JPG/PNG, centang pernyataan keamanan pangan) -> simpan dan perhatikan status jalur **Distribusi** beserta hitungan mundur sisa waktu aman.
    - Uji input kedua dengan kondisi **Dibuka** atau jam matang > 4 jam lalu -> perhatikan sistem otomatis mengarahkannya ke jalur **Daur Ulang** tanpa mewajibkan centang pernyataan.
 3. **Masuk sebagai Mitra Distribusi (`distribusi1@foodrescue.test`):**
    - Buka **Donasi Tersedia** (terurut paling dekat dalam km), klik **Klaim** pada donasi pertama.
@@ -168,7 +181,7 @@ docs/
 └── KEAMANAN.md          # Tabel ancaman keamanan, pencegahan, dan lokasi kode
 resources/
 ├── css/                 # Design system Tailwind CSS v4
-├── js/                  # Vanilla JS (menu mobile, countdown, konfirmasi, submit guard)
+├── js/                  # Vanilla JS (hitung mundur, konfirmasi, pengaman kirim form)
 └── views/               # Blade layout, halaman per role, dan komponen UI reusable
 routes/
 ├── console.php          # Penjadwalan app:expire-donations setiap menit

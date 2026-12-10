@@ -51,7 +51,7 @@ class DonationExpiryService
     /**
      * Mengubah satu donasi yang melewati batas pengambilan menjadi kedaluwarsa secara atomik.
      */
-    private function tandaiSatuKedaluwarsa(int $donationId): bool
+    public function tandaiSatuKedaluwarsa(int $donationId): bool
     {
         return DB::transaction(function () use ($donationId): bool {
             /** @var FoodDonation|null $lockedDonation */

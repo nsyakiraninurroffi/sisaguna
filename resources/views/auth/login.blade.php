@@ -3,7 +3,7 @@
 @section('title', 'Masuk')
 
 @section('guest_header')
-    <header class="sticky top-0 z-30 glass-strong rounded-none border-x-0 border-t-0">
+    <header class="sticky top-0 z-30 bg-white border-b border-cream-200">
         <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
             <a href="{{ route('home') }}" class="flex items-center gap-2.5 min-w-0">
                 <span class="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-brand-700 text-white" aria-hidden="true">
@@ -25,6 +25,7 @@
 @endsection
 
 @section('content')
+    <div class="sg-hero">
     <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12">
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
             {{-- Kolom Kiri (Desktop): Nilai & Ilustrasi Hangat --}}
@@ -72,7 +73,7 @@
 
             {{-- Kolom Kanan: Form Masuk + Chip Akun Demo (khusus APP_ENV=local) --}}
             <div class="lg:col-span-7 space-y-5">
-                <x-card variant="glass" padding="p-6 sm:p-8">
+                <x-card glass padding="p-6 sm:p-8">
                     <div class="mb-6">
                         <span class="inline-flex items-center rounded-full border border-brand-200 bg-brand-50 px-3 py-1 text-xs font-semibold text-brand-900">
                             {{ config('app.name', 'SisaGuna') }}
@@ -117,19 +118,7 @@
                             placeholder="Masukkan kata sandi"
                         />
 
-                        <div class="flex items-center min-h-[44px]">
-                            <input
-                                id="remember"
-                                name="remember"
-                                type="checkbox"
-                                class="h-5 w-5 rounded border-cream-300 text-brand-700 focus:ring-brand-700"
-                            >
-                            <label for="remember" class="ml-2.5 block text-sm text-gray-800 cursor-pointer">
-                                Ingat saya di perangkat ini
-                            </label>
-                        </div>
-
-                        <x-button variant="glass-primary" size="lg" type="submit" class="w-full" loading-text="Memproses...">
+                        <x-button variant="primary" size="lg" type="submit" class="w-full" loading-text="Memproses...">
                             Masuk
                         </x-button>
                     </form>
@@ -180,5 +169,6 @@
                 @endif
             </div>
         </div>
+    </div>
     </div>
 @endsection

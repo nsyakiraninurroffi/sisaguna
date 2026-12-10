@@ -19,7 +19,7 @@
 <div {{ $attributes->only('class')->class(['inline-flex flex-col']) }}>
     <label
         for="{{ $toggleId }}"
-        data-glass-toggle-label
+        data-toggle-label
         data-on-label="{{ $onLabel }}"
         data-off-label="{{ $offLabel }}"
         @if ($isDisabled) data-disabled="true" @endif

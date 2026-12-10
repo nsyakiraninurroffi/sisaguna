@@ -42,12 +42,15 @@ class FoodSafetyService
     /**
      * Menentukan jalur penyaluran: 'distribusi' hanya jika kondisi diizinkan dan belum lewat safe_until.
      */
-    public function tentukanJalur(string $kondisi, CarbonInterface|string $safeUntil): string
-    {
+    public function tentukanJalur(
+        string $kondisi,
+        CarbonInterface|string $safeUntil,
+        ?CarbonInterface $padaWaktu = null
+    ): string {
         $kondisiDiizinkan = (array) config('foodsafety.kondisi_boleh_distribusi', ['tersegel']);
         $batasAman = $this->parseWaktu($safeUntil);
 
-        if (in_array($kondisi, $kondisiDiizinkan, true) && ! Carbon::now()->greaterThan($batasAman)) {
+        if (in_array($kondisi, $kondisiDiizinkan, true) && ! ($padaWaktu ?? Carbon::now())->greaterThan($batasAman)) {
             return 'distribusi';
         }
 
@@ -138,13 +141,14 @@ class FoodSafetyService
     public function alasanJalur(
         string $kondisi,
         CarbonInterface|string $safeUntil,
-        string $itemType = 'makanan_matang'
+        string $itemType = 'makanan_matang',
+        ?CarbonInterface $padaWaktu = null
     ): string {
         $kondisiDiizinkan = (array) config('foodsafety.kondisi_boleh_distribusi', ['tersegel']);
         $batasAman = $this->parseWaktu($safeUntil);
 
         $kondisiBoleh = in_array($kondisi, $kondisiDiizinkan, true);
-        $sudahLewat = Carbon::now()->greaterThan($batasAman);
+        $sudahLewat = ($padaWaktu ?? Carbon::now())->greaterThan($batasAman);
 
         if ($kondisiBoleh && ! $sudahLewat) {
             return $itemType === 'kemasan'
@@ -164,6 +168,27 @@ class FoodSafetyService
         }
 
         return $this->alasanLewatBatas($itemType);
+    }
+
+    /**
+     * Alasan jalur untuk donasi yang sudah tersimpan: dinilai pada saat donasi dicatat (bukan saat halaman
+     * dibuka), dan menyebut pengalihan jika jalurnya berubah karena ditolak mitra distribusi.
+     */
+    public function alasanJalurDonasi(FoodDonation $donation): string
+    {
+        $dicatat = $donation->created_at ?? Carbon::now();
+        $jalurAwal = $this->tentukanJalur($donation->food_condition, $donation->safe_until, $dicatat);
+
+        if ($donation->route === 'daur_ulang' && $jalurAwal === 'distribusi') {
+            return 'Dialihkan ke daur ulang karena mitra distribusi menolak saat serah terima';
+        }
+
+        return $this->alasanJalur(
+            $donation->food_condition,
+            $donation->safe_until,
+            $donation->item_type ?? 'makanan_matang',
+            $dicatat
+        );
     }
 
     /**
