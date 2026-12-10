@@ -13,6 +13,9 @@ Aplikasi web penyaluran sisa Makanan Bergizi Gratis (MBG) sekolah berbasis Larav
 - **Reroute Penolakan Otomatis:** Donasi jalur distribusi yang ditolak mitra saat serah terima di lapangan otomatis dialihkan ke jalur `daur_ulang` berstatus `tersedia` agar masih dapat diambil dalam jendela daur ulang.
 - **Penanganan Kedaluwarsa Terjadwal:** Scheduler Laravel setiap menit memproses donasi yang melewati batas aman distribusi atau jendela pengambilan daur ulang, sekaligus membatalkan klaim yang belum dijemput.
 - **Dashboard Dampak & Ekspor CSV:** Statistik porsi tersalurkan, didaur ulang, kedaluwarsa, persentase penyelamatan, estimasi kg, grafik tren 8 minggu, manajemen verifikasi mitra, log aktivitas audit, dan ekspor laporan CSV UTF-8 BOM.
+- **Tampilan Liquid Glass (terinspirasi iOS 26):** Kaca bertingkat, latar mesh hidup, mode **terang dan gelap** (ikut sistem, bisa diganti manual, tanpa kilatan), pengaturan **Kaca solid**, serta dukungan `prefers-reduced-motion`, `prefers-reduced-transparency`, dan kontras tinggi.
+- **Liquid Tab Bar:** Lensa kaca meluncur dengan fisika pegas, melar saat bergerak, membesar saat ditekan, bisa digeser (drag) dengan rubber-band, transisi halaman lintas dokumen, dan navigasi keyboard.
+- **Beranda Publik, PWA, dan API:** Halaman beranda dengan angka dampak, bagian unduh dan FAQ; aplikasi bisa dipasang (PWA, service worker hanya menyimpan aset statis); API JSON v1 dengan token Bearer (`docs/API.md`); pembungkus Android/iOS dengan Capacitor di `mobile/`.
 - **Keamanan & Performa:** Header keamanan HTTP (`X-Frame-Options: DENY`, `nosniff`, `Referrer-Policy`, `Permissions-Policy`), idle session timeout 30 menit, rate limiting login dan aksi sensitif, penyajian foto lewat disk `private` + Policy + sanitasi EXIF GD, serta pencegahan N+1 (`Model::preventLazyLoading`).
 
 ---
@@ -20,7 +23,8 @@ Aplikasi web penyaluran sisa Makanan Bergizi Gratis (MBG) sekolah berbasis Larav
 ## Tech Stack
 
 - **Backend:** PHP 8.2+, Laravel 12 (Session Auth, Eloquent ORM, Policies, FormRequest, Artisan Scheduler)
-- **Frontend:** Blade Templates, Tailwind CSS v4 (hasil build Vite `public/build` sudah disertakan), Vanilla JavaScript
+- **Frontend:** Blade Templates, Tailwind CSS v4 (hasil build Vite `public/build` sudah disertakan, juri tidak perlu menjalankan npm), Vanilla JavaScript
+- **API dan seluler:** API JSON v1 (token Bearer buatan sendiri), PWA, dan Capacitor (`mobile/`)
 - **Database:** MySQL / MariaDB (XAMPP lokal)
 
 ---
@@ -176,6 +180,7 @@ database/
 ├── migrations/          # Skema tabel dan indeks performa
 └── seeders/             # UserSeeder dan FoodDonationSeeder (~150 data historis 8 minggu)
 docs/
+├── API.md               # Endpoint API JSON v1, token, dan contoh
 ├── ARSITEKTUR.md        # Alur arsitektur dan tanggung jawab tiap Service
 ├── DATABASE.md          # ERD teks, daftar index, dan hasil EXPLAIN MySQL lokal
 └── KEAMANAN.md          # Tabel ancaman keamanan, pencegahan, dan lokasi kode
@@ -185,8 +190,22 @@ resources/
 └── views/               # Blade layout, halaman per role, dan komponen UI reusable
 routes/
 ├── console.php          # Penjadwalan app:expire-donations setiap menit
+├── api.php              # API JSON v1 (token Bearer)
 └── web.php              # Rute web beserta middleware role & rate limit
+mobile/                  # Pembungkus Capacitor Android/iOS (lihat mobile/README.md)
 ```
+
+---
+
+## Tampilan, Tema, dan Aplikasi Seluler
+
+- **Mode terang/gelap:** ikon bulan/matahari di header, atau menu **Akun** pada bar tab (pilihan Terang, Gelap, Sistem). Pilihan tersimpan di peramban.
+- **Kaca solid:** menu **Akun**, mematikan transparansi dan animasi latar bila perangkat terasa berat atau teks kurang jelas.
+- **Logo:** letakkan logo di `public/brand/logo.svg` (atau `.png`, latar transparan). Bila ada, otomatis dipakai di header dan footer. Jika memakai logo MBG/BGN, pastikan ketentuan penggunaannya mengizinkan.
+- **Tautan unduh:** isi `APP_ANDROID_APK_URL`, `APP_PLAY_STORE_URL`, `APP_IOS_URL` di `.env`. Yang kosong tampil sebagai "Segera hadir".
+- **Memasang sebagai aplikasi:** buka situs lewat Chrome/Edge lalu pilih "Pasang aplikasi", atau di iPhone lewat Safari: Bagikan, lalu Tambah ke Layar Utama. Service worker butuh HTTPS (atau `localhost`).
+- **APK/iOS:** lihat `mobile/README.md`. Build iOS hanya bisa dilakukan di macOS.
+- **API:** lihat `docs/API.md`. Migrasi `api_tokens` ikut dijalankan oleh `php artisan migrate`.
 
 ---
 
