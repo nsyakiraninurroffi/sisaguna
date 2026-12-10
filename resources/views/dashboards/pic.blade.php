@@ -19,7 +19,7 @@
         @endif
 
         {{-- Aksi Utama PIC: Tombol Besar Catat Sisa MBG --}}
-        <x-card padding="p-6 sm:p-8" class="border-brand-200 bg-gradient-to-br from-brand-50 via-white to-cream-50">
+        <x-card padding="p-6 sm:p-8" class="border-brand-200">
             <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-5">
                 <div class="max-w-xl">
                     <span class="inline-flex items-center rounded-full bg-brand-100 px-3 py-1 text-xs font-bold text-brand-900">
@@ -34,7 +34,7 @@
                 </div>
 
                 <div class="flex flex-col sm:flex-row gap-3 shrink-0">
-                    <x-button variant="primary" size="lg" :href="route('pic.donations.create')" class="shadow-sm">
+                    <x-button variant="primary" size="lg" :href="route('pic.donations.create')">
                         <svg class="h-5 w-5 shrink-0" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
                             <path d="M10.75 4.75a.75.75 0 0 0-1.5 0v4.5h-4.5a.75.75 0 0 0 0 1.5h4.5v4.5a.75.75 0 0 0 1.5 0v-4.5h4.5a.75.75 0 0 0 0-1.5h-4.5v-4.5Z" />
                         </svg>
@@ -71,7 +71,7 @@
                 <h2 class="text-base sm:text-lg font-bold text-gray-900">
                     5 Donasi Terbaru
                 </h2>
-                <a href="{{ route('pic.donations.index') }}" class="text-sm font-semibold text-brand-700 hover:underline">
+                <a href="{{ route('pic.donations.index') }}" class="inline-flex min-h-[44px] items-center text-sm font-semibold text-brand-700 hover:underline">
                     Lihat Semua &rarr;
                 </a>
             </div>
@@ -93,7 +93,7 @@
                                 : ($sisaMenit < 90 ? 'border-amber-200 bg-amber-50 text-amber-800' : 'border-brand-200 bg-brand-50 text-brand-800');
                             $warnaTitik = $sisaMenit <= 0 || $sisaMenit < 30
                                 ? 'bg-red-600'
-                                : ($sisaMenit < 90 ? 'bg-amber-500' : 'bg-brand-600');
+                                : ($sisaMenit < 90 ? 'bg-amber-500' : 'bg-solid');
                         @endphp
                         <a
                             href="{{ route('pic.donations.show', $donation) }}"

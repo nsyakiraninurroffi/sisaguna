@@ -5,7 +5,10 @@ namespace Tests\Feature;
 use App\Models\Claim;
 use App\Models\FoodDonation;
 use App\Models\User;
+use DOMDocument;
+use DOMXPath;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Blade;
 use Tests\TestCase;
 
 class UiPolishTest extends TestCase
@@ -61,7 +64,7 @@ class UiPolishTest extends TestCase
         $this->actingAs($admin)
             ->get(route('admin.dashboard'))
             ->assertOk()
-            ->assertSee('id="mobile-bottom-nav"', false)
+            ->assertSee('data-liquid-tabbar', false)
             ->assertSee('aria-current="page"', false)
             ->assertSee('Aturan 4 jam BGN')
             ->assertSee('Perlu Tindakan:')
@@ -73,7 +76,7 @@ class UiPolishTest extends TestCase
         $this->actingAs($admin)
             ->get(route('admin.mitra.index'))
             ->assertOk()
-            ->assertSee('id="mobile-bottom-nav"', false)
+            ->assertSee('data-liquid-tabbar', false)
             ->assertSee('data-confirm=', false)
             ->assertSee('data-submit-button', false);
 
@@ -166,5 +169,141 @@ class UiPolishTest extends TestCase
             ->get(route('mitra.pending'))
             ->assertOk()
             ->assertSee('Menunggu verifikasi admin');
+    }
+
+    /**
+     * Lapisan blur (backdrop-filter) hanya dipakai pada panel shell: header, bar tab, toast, dialog, dan panel hero.
+     * Kartu isi memakai kaca tanpa blur supaya daftar panjang tetap lancar.
+     */
+    public function test_lapisan_blur_dibatasi_pada_panel_shell(): void
+    {
+        $css = (string) file_get_contents(resource_path('css/app.css'));
+        $this->assertStringContainsString('prefers-reduced-transparency: reduce', $css);
+        $this->assertStringContainsString('prefers-contrast: more', $css);
+        $this->assertStringContainsString('prefers-reduced-motion: reduce', $css);
+
+        // Beranda dan login: lapisan blur dibatasi maksimal 4 agar tetap ringan di ponsel
+        $this->assertLessThanOrEqual(4, $this->jumlahElemenKaca((string) $this->get('/')->assertOk()->getContent()));
+        $this->assertLessThanOrEqual(4, $this->jumlahElemenKaca((string) $this->get(route('login'))->assertOk()->getContent()));
+
+        $admin = User::factory()->admin()->create();
+        $pic = User::factory()->pic()->create();
+        $mitra = User::factory()->mitra('distribusi')->verified()->create();
+
+        FoodDonation::factory()->create([
+            'pic_id' => $pic->id,
+            'status' => 'tersedia',
+            'route' => 'distribusi',
+            'safe_until' => now()->addHours(2),
+        ]);
+
+        // Dengan toast: hanya toast, navigasi bawah, dan dialog konfirmasi
+        $adminHtml = (string) $this->actingAs($admin)
+            ->withSession(['success' => 'Data berhasil disimpan.'])
+            ->get(route('admin.dashboard'))
+            ->assertOk()
+            ->assertSee('data-liquid-tabbar', false)
+            ->assertSee('id="sg-confirm-dialog"', false)
+            ->getContent();
+
+        // Header + bar tab + toast = 3 lapisan blur yang terlihat bersamaan (dialog tertutup tidak dihitung)
+        $this->assertSame(3, $this->jumlahElemenKaca($adminHtml));
+
+        $this->actingAs($mitra)
+            ->get(route('mitra.donations.index'))
+            ->assertOk()
+            ->assertSee('data-reachable="true"', false)
+            ->assertSee('Hanya yang sempat dijangkau')
+            ->assertSee('Perbarui otomatis')
+            ->assertSee('role="switch"', false);
+    }
+
+    /**
+     * Komponen x-toggle, x-button, dan x-card memenuhi syarat aksesibilitas dan atribut.
+     */
+    public function test_komponen_toggle_button_dan_card_memenuhi_spesifikasi(): void
+    {
+        $toggleAktifHtml = Blade::render('<x-toggle id="sw-on" name="sw_on" label="Filter Jangkauan" description="Keterangan filter" :checked="true" />');
+        $this->assertStringContainsString('type="checkbox"', $toggleAktifHtml);
+        $this->assertStringContainsString('role="switch"', $toggleAktifHtml);
+        $this->assertStringContainsString('for="sw-on"', $toggleAktifHtml);
+        $this->assertStringContainsString('aria-checked="true"', $toggleAktifHtml);
+        $this->assertStringContainsString('Keterangan filter', $toggleAktifHtml);
+
+        $toggleMatiHtml = Blade::render('<x-toggle id="sw-off" label="Filter Mati" :checked="false" :disabled="true" />');
+        $this->assertStringContainsString('aria-checked="false"', $toggleMatiHtml);
+        $this->assertStringContainsString('data-disabled="true"', $toggleMatiHtml);
+        $this->assertStringContainsString('Nonaktif', $toggleMatiHtml);
+
+        $tombolHtml = Blade::render('<x-button variant="secondary" confirm="Yakin cabut akses?">Cabut</x-button>');
+        $this->assertStringContainsString('sg-btn-tactile', $tombolHtml);
+        $this->assertStringContainsString('data-confirm="Yakin cabut akses?"', $tombolHtml);
+        $this->assertStringContainsString('data-submit-button', $tombolHtml);
+
+        $tautanHtml = Blade::render('<x-button href="/pic/donasi/buat">Catat sisa MBG</x-button>');
+        $this->assertStringContainsString('href="/pic/donasi/buat"', $tautanHtml);
+
+        $kartuHtml = Blade::render('<x-card padding="p-6">Konten</x-card>');
+        $this->assertStringContainsString('glass-card', $kartuHtml);
+        $this->assertStringNotContainsString('backdrop', $kartuHtml);
+    }
+
+    /**
+     * Transisi halaman, dialog, dan toast tetap aksesibel; konten tidak bergantung pada JavaScript untuk tampil.
+     */
+    public function test_motion_terbatas_dan_dialog_toast_aksesibel(): void
+    {
+        $motionJs = (string) file_get_contents(resource_path('js/motion.js'));
+        $this->assertStringNotContainsString('IntersectionObserver', $motionJs);
+        $this->assertStringNotContainsString('data-stagger', $motionJs);
+
+        $admin = User::factory()->admin()->create();
+        $pic = User::factory()->pic()->create();
+        $mitra = User::factory()->mitra('distribusi')->verified()->create();
+
+        $donasi = FoodDonation::factory()->create([
+            'pic_id' => $pic->id,
+            'status' => 'tersedia',
+            'route' => 'distribusi',
+            'safe_until' => now()->addMinutes(20),
+        ]);
+
+        $this->actingAs($admin)
+            ->withSession(['success' => 'Perubahan tersimpan.'])
+            ->get(route('admin.dashboard'))
+            ->assertOk()
+            ->assertSee('@view-transition', false)
+            ->assertSee('role="alertdialog"', false)
+            ->assertSee('aria-modal="true"', false)
+            ->assertSee('aria-labelledby="sg-confirm-title"', false)
+            ->assertSee('aria-describedby="sg-confirm-message"', false)
+            ->assertSee('role="status"', false)
+            ->assertSee('data-toast-close', false)
+            ->assertSee('data-toast-progress', false)
+            ->assertDontSee('data-countup', false);
+
+        Claim::factory()->create([
+            'food_donation_id' => $donasi->id,
+            'mitra_id' => $mitra->id,
+            'status' => 'menunggu',
+        ]);
+
+        $this->actingAs($mitra)
+            ->get(route('mitra.claims.index'))
+            ->assertOk()
+            ->assertSee('id="sg-reject-sheet"', false)
+            ->assertSee('data-open-reject-sheet', false);
+    }
+
+    private function jumlahElemenKaca(string $html): int
+    {
+        $dom = new DOMDocument;
+        libxml_use_internal_errors(true);
+        $dom->loadHTML($html);
+        libxml_clear_errors();
+
+        $nodes = (new DOMXPath($dom))->query('//*[contains(concat(" ", normalize-space(@class), " "), " glass ") and not(ancestor-or-self::dialog)]');
+
+        return $nodes === false ? -1 : $nodes->length;
     }
 }

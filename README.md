@@ -13,6 +13,9 @@ Aplikasi web penyaluran sisa Makanan Bergizi Gratis (MBG) sekolah berbasis Larav
 - **Reroute Penolakan Otomatis:** Donasi jalur distribusi yang ditolak mitra saat serah terima di lapangan otomatis dialihkan ke jalur `daur_ulang` berstatus `tersedia` agar masih dapat diambil dalam jendela daur ulang.
 - **Penanganan Kedaluwarsa Terjadwal:** Scheduler Laravel setiap menit memproses donasi yang melewati batas aman distribusi atau jendela pengambilan daur ulang, sekaligus membatalkan klaim yang belum dijemput.
 - **Dashboard Dampak & Ekspor CSV:** Statistik porsi tersalurkan, didaur ulang, kedaluwarsa, persentase penyelamatan, estimasi kg, grafik tren 8 minggu, manajemen verifikasi mitra, log aktivitas audit, dan ekspor laporan CSV UTF-8 BOM.
+- **Tampilan Liquid Glass (terinspirasi iOS 26):** Kaca bertingkat, latar mesh hidup, mode **terang dan gelap** (ikut sistem, bisa diganti manual, tanpa kilatan), pengaturan **Kaca solid**, serta dukungan `prefers-reduced-motion`, `prefers-reduced-transparency`, dan kontras tinggi.
+- **Liquid Tab Bar:** Lensa kaca meluncur dengan fisika pegas, melar saat bergerak, membesar saat ditekan, bisa digeser (drag) dengan rubber-band, transisi halaman lintas dokumen, dan navigasi keyboard.
+- **Beranda Publik, PWA, dan API:** Halaman beranda dengan angka dampak, bagian unduh dan FAQ; aplikasi bisa dipasang (PWA, service worker hanya menyimpan aset statis); API JSON v1 dengan token Bearer (`docs/API.md`); pembungkus Android/iOS dengan Capacitor di `mobile/`.
 - **Keamanan & Performa:** Header keamanan HTTP (`X-Frame-Options: DENY`, `nosniff`, `Referrer-Policy`, `Permissions-Policy`), idle session timeout 30 menit, rate limiting login dan aksi sensitif, penyajian foto lewat disk `private` + Policy + sanitasi EXIF GD, serta pencegahan N+1 (`Model::preventLazyLoading`).
 
 ---
@@ -20,14 +23,16 @@ Aplikasi web penyaluran sisa Makanan Bergizi Gratis (MBG) sekolah berbasis Larav
 ## Tech Stack
 
 - **Backend:** PHP 8.2+, Laravel 12 (Session Auth, Eloquent ORM, Policies, FormRequest, Artisan Scheduler)
-- **Frontend:** Blade Templates, Tailwind CSS v4 (hasil build Vite `public/build` sudah disertakan), Vanilla JavaScript
+- **Frontend:** Blade Templates, Tailwind CSS v4 (hasil build Vite `public/build` sudah disertakan, juri tidak perlu menjalankan npm), Vanilla JavaScript
+- **API dan seluler:** API JSON v1 (token Bearer buatan sendiri), PWA, dan Capacitor (`mobile/`)
 - **Database:** MySQL / MariaDB (XAMPP lokal)
 
 ---
 
 ## Prasyarat (Windows)
 
-- **PHP 8.2+** dengan ekstensi aktif: `gd`, `pdo_mysql`, `fileinfo`, `mbstring`, `openssl`
+- **PHP 8.2+** dengan ekstensi aktif: `gd`, `zip`, `pdo_mysql`, `pdo_sqlite` (untuk tes), `fileinfo`, `mbstring`, `openssl`.
+  Pada XAMPP, buka `C:\xampp\php\php.ini` lalu pastikan baris `extension=gd` dan `extension=zip` **tidak** diawali tanda `;`.
 - **Composer**
 - **XAMPP** (Apache/MySQL/MariaDB) atau MySQL Server 8+ / MariaDB 10.4+
 - *(Opsional)* **Node.js & npm** — hanya diperlukan jika Anda mengubah file CSS/JS di `resources/`; aset terkompilasi di `public/build` sudah tersedia di repositori.
@@ -38,8 +43,8 @@ Aplikasi web penyaluran sisa Makanan Bergizi Gratis (MBG) sekolah berbasis Larav
 
 1. **Clone repositori dan masuk ke direktori proyek:**
    ```powershell
-   git clone <url-repositori> food-rescue-app
-   cd food-rescue-app
+   git clone https://github.com/nsyakiraninurroffi/sisaguna.git
+   cd sisaguna
    ```
 
 2. **Pasang dependensi PHP:**
@@ -81,6 +86,18 @@ Aplikasi web penyaluran sisa Makanan Bergizi Gratis (MBG) sekolah berbasis Larav
    ```
    Buka aplikasi pada peramban di `http://127.0.0.1:8000`.
 
+> **Penting sebelum demo:** waktu donasi contoh dibuat relatif terhadap saat seeding, sehingga habis setelah beberapa jam.
+> Segarkan data demo dengan `php artisan migrate:fresh --seed` (menghapus seluruh data) sesaat sebelum presentasi.
+
+### Kendala yang sering muncul
+
+| Gejala | Penyebab dan solusi |
+|---|---|
+| `could not find driver` | Aktifkan `extension=pdo_mysql` di `php.ini`, lalu buka ulang terminal. |
+| `Access denied for user` / `Unknown database` | Jalankan MySQL di XAMPP, buat database `food_rescue`, dan cocokkan `DB_USERNAME` / `DB_PASSWORD` di `.env`. |
+| Halaman "Galat 500" | Ubah sementara `APP_DEBUG=true` di `.env` untuk melihat pesan galat, atau baca `storage/logs/laravel.log`. |
+| Donasi tersedia kosong | Data demo sudah lewat batas waktu. Jalankan `php artisan migrate:fresh --seed`. |
+
 ---
 
 ## Menjalankan Scheduler Kedaluwarsa
@@ -118,9 +135,9 @@ Seluruh akun demo dibuat oleh `Database\Seeders\UserSeeder` dengan koordinat sek
 
 1. **Masuk sebagai Admin (`admin@foodrescue.test`):**
    - Lihat ringkasan porsi tersalurkan, didaur ulang, kedaluwarsa, persentase penyelamatan, serta grafik tren 8 minggu yang sudah terisi data historis.
-   - Buka **Kelola Mitra**, lihat status `mitra.baru@foodrescue.test` yang belum terverifikasi, lalu klik keluar.
+   - Buka **Kelola Mitra**, perhatikan `mitra.baru@foodrescue.test` yang belum terverifikasi, lalu klik **Keluar**.
 2. **Masuk sebagai PIC Sekolah (`pic@foodrescue.test`):**
-   - Buka menu **Buat Donasi**, masukkan menu baru (misal *Nasi Ayam Sehat*, `30` porsi, **Makanan Matang**, kondisi **Tersegel**, jam matang 30 menit lalu, unggah foto JPG/PNG, centang pernyataan keamanan pangan) -> simpan dan perhatikan status jalur **Distribusi** beserta hitungan mundur sisa waktu aman.
+   - Buka menu **Catat Sisa MBG**, masukkan menu baru (misal *Nasi Ayam Sehat*, `30` porsi, **Makanan Matang**, kondisi **Tersegel**, jam matang 30 menit lalu, unggah foto JPG/PNG, centang pernyataan keamanan pangan) -> simpan dan perhatikan status jalur **Distribusi** beserta hitungan mundur sisa waktu aman.
    - Uji input kedua dengan kondisi **Dibuka** atau jam matang > 4 jam lalu -> perhatikan sistem otomatis mengarahkannya ke jalur **Daur Ulang** tanpa mewajibkan centang pernyataan.
 3. **Masuk sebagai Mitra Distribusi (`distribusi1@foodrescue.test`):**
    - Buka **Donasi Tersedia** (terurut paling dekat dalam km), klik **Klaim** pada donasi pertama.
@@ -163,17 +180,32 @@ database/
 ├── migrations/          # Skema tabel dan indeks performa
 └── seeders/             # UserSeeder dan FoodDonationSeeder (~150 data historis 8 minggu)
 docs/
+├── API.md               # Endpoint API JSON v1, token, dan contoh
 ├── ARSITEKTUR.md        # Alur arsitektur dan tanggung jawab tiap Service
 ├── DATABASE.md          # ERD teks, daftar index, dan hasil EXPLAIN MySQL lokal
 └── KEAMANAN.md          # Tabel ancaman keamanan, pencegahan, dan lokasi kode
 resources/
 ├── css/                 # Design system Tailwind CSS v4
-├── js/                  # Vanilla JS (menu mobile, countdown, konfirmasi, submit guard)
+├── js/                  # Vanilla JS (hitung mundur, konfirmasi, pengaman kirim form)
 └── views/               # Blade layout, halaman per role, dan komponen UI reusable
 routes/
 ├── console.php          # Penjadwalan app:expire-donations setiap menit
+├── api.php              # API JSON v1 (token Bearer)
 └── web.php              # Rute web beserta middleware role & rate limit
+mobile/                  # Pembungkus Capacitor Android/iOS (lihat mobile/README.md)
 ```
+
+---
+
+## Tampilan, Tema, dan Aplikasi Seluler
+
+- **Mode terang/gelap:** ikon bulan/matahari di header, atau menu **Akun** pada bar tab (pilihan Terang, Gelap, Sistem). Pilihan tersimpan di peramban.
+- **Kaca solid:** menu **Akun**, mematikan transparansi dan animasi latar bila perangkat terasa berat atau teks kurang jelas.
+- **Logo:** letakkan logo di `public/brand/logo.svg` (atau `.png`, latar transparan). Bila ada, otomatis dipakai di header dan footer. Jika memakai logo MBG/BGN, pastikan ketentuan penggunaannya mengizinkan.
+- **Tautan unduh:** isi `APP_ANDROID_APK_URL`, `APP_PLAY_STORE_URL`, `APP_IOS_URL` di `.env`. Yang kosong tampil sebagai "Segera hadir".
+- **Memasang sebagai aplikasi:** buka situs lewat Chrome/Edge lalu pilih "Pasang aplikasi", atau di iPhone lewat Safari: Bagikan, lalu Tambah ke Layar Utama. Service worker butuh HTTPS (atau `localhost`).
+- **APK/iOS:** lihat `mobile/README.md`. Build iOS hanya bisa dilakukan di macOS.
+- **API:** lihat `docs/API.md`. Migrasi `api_tokens` ikut dijalankan oleh `php artisan migrate`.
 
 ---
 

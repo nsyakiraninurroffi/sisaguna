@@ -9,6 +9,7 @@ use App\Models\User;
 use Carbon\Carbon;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
@@ -16,7 +17,8 @@ class ClaimService
 {
     public function __construct(
         private readonly HaversineService $haversineService,
-        private readonly FoodSafetyService $foodSafetyService
+        private readonly FoodSafetyService $foodSafetyService,
+        private readonly DonationExpiryService $donationExpiryService
     ) {}
 
     /**
@@ -105,7 +107,7 @@ class ClaimService
      */
     public function selesaikan(User $mitra, Claim $claim): Claim
     {
-        return DB::transaction(function () use ($mitra, $claim): Claim {
+        $hasil = DB::transaction(function () use ($mitra, $claim): ?Claim {
             /** @var Claim $lockedClaim */
             $lockedClaim = Claim::query()
                 ->whereKey($claim->id)
@@ -128,6 +130,14 @@ class ClaimService
                 ->lockForUpdate()
                 ->firstOrFail();
 
+            // Serah terima tidak boleh dikonfirmasi setelah batas waktu, walaupun scheduler belum berjalan.
+            // Donasi ditandai kedaluwarsa di sini juga dan hasilnya tetap tersimpan (commit) sebelum galat dilempar.
+            if ($this->foodSafetyService->sudahLewatBatasAmbil($lockedDonation)) {
+                $this->donationExpiryService->tandaiSatuKedaluwarsa($lockedDonation->id);
+
+                return null;
+            }
+
             $lockedClaim->update([
                 'status' => 'selesai',
                 'picked_up_at' => Carbon::now(),
@@ -147,6 +157,14 @@ class ClaimService
 
             return $lockedClaim;
         });
+
+        if ($hasil === null) {
+            throw ValidationException::withMessages([
+                'claim' => 'Batas waktu pengambilan sudah lewat. Klaim dibatalkan dan donasi ditandai kedaluwarsa.',
+            ]);
+        }
+
+        return $hasil;
     }
 
     /**
@@ -247,6 +265,22 @@ class ClaimService
             'ditolak' => (int) ($agregat['ditolak'] ?? 0),
             'menunggu' => (int) ($agregat['menunggu'] ?? 0),
         ];
+    }
+
+    /**
+     * Mengambil klaim mitra yang masih menunggu penjemputan, dari yang paling lama diklaim.
+     *
+     * @return Collection<int, Claim>
+     */
+    public function klaimMenunggu(User $mitra, int $limit = 10): Collection
+    {
+        return Claim::query()
+            ->with(['foodDonation.pic'])
+            ->where('mitra_id', $mitra->id)
+            ->where('status', 'menunggu')
+            ->oldest('claimed_at')
+            ->limit($limit)
+            ->get();
     }
 
     /**

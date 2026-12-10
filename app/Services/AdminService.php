@@ -3,6 +3,8 @@
 namespace App\Services;
 
 use App\Models\ActivityLog;
+use App\Models\Claim;
+use App\Models\FoodDonation;
 use App\Models\User;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
@@ -98,7 +100,49 @@ class AdminService
                 'description' => "Admin {$admin->name} {$aksiLabel} mitra {$namaOrganisasi}.",
             ]);
 
+            if (! $statusBaru) {
+                $this->batalkanKlaimMenunggu($admin, $lockedMitra);
+            }
+
             return $lockedMitra;
         });
+    }
+
+    /**
+     * Membatalkan klaim yang belum diambil milik mitra yang dicabut verifikasinya,
+     * lalu mengembalikan donasinya agar bisa diklaim mitra lain.
+     */
+    private function batalkanKlaimMenunggu(User $admin, User $mitra): void
+    {
+        $klaimMenunggu = Claim::query()
+            ->where('mitra_id', $mitra->id)
+            ->where('status', 'menunggu')
+            ->lockForUpdate()
+            ->get();
+
+        foreach ($klaimMenunggu as $klaim) {
+            /** @var FoodDonation $donasi */
+            $donasi = FoodDonation::query()
+                ->whereKey($klaim->food_donation_id)
+                ->lockForUpdate()
+                ->firstOrFail();
+
+            $klaim->update(['status' => 'dibatalkan']);
+
+            if ($donasi->status !== 'diklaim') {
+                continue;
+            }
+
+            $donasi->update(['status' => 'tersedia']);
+
+            $namaMitra = $mitra->organization_name ?: $mitra->name;
+
+            ActivityLog::create([
+                'user_id' => $admin->id,
+                'food_donation_id' => $donasi->id,
+                'action' => 'klaim_dibatalkan',
+                'description' => "Klaim {$namaMitra} atas donasi {$donasi->menu_name} dibatalkan karena verifikasi mitra dicabut. Donasi tersedia kembali.",
+            ]);
+        }
     }
 }

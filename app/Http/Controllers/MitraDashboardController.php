@@ -29,16 +29,18 @@ class MitraDashboardController extends Controller
             return redirect()->route('mitra.pending');
         }
 
-        $activeClaims = $this->claimService->daftarKlaimUntukMitra($user, 5)
-            ->getCollection()
-            ->where('status', 'menunggu')
+        // Peringatan dihitung dari seluruh donasi yang masih terjangkau, bukan hanya 3 yang ditampilkan
+        $donasiMendesak = $this->matchingService->donasiTersediaUntukMitra($user)
+            ->filter(fn ($donation): bool => $donation->is_reachable
+                && $this->foodSafetyService->sisaMenitAmbil($donation) < 30)
             ->values();
 
         return view('dashboards.mitra', [
             'user' => $user,
             'summary' => $this->claimService->ringkasanDashboardMitra($user),
             'nearestDonations' => $this->matchingService->daftarUntukMitra($user, 3),
-            'activeClaims' => $activeClaims,
+            'activeClaims' => $this->claimService->klaimMenunggu($user),
+            'donasiMendesak' => $donasiMendesak,
             'foodSafetyService' => $this->foodSafetyService,
         ]);
     }

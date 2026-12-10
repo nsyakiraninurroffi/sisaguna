@@ -25,9 +25,9 @@ class UserSeeder extends Seeder
             [
                 'factory' => fn () => User::factory()->admin(),
                 'attributes' => [
-                    'name' => 'Admin Food Rescue MBG',
+                    'name' => 'Admin SisaGuna',
                     'email' => 'admin@foodrescue.test',
-                    'organization_name' => 'Tim Pengelola Food Rescue MBG Cianjur',
+                    'organization_name' => 'Tim Pengelola SisaGuna Cianjur',
                     'phone' => '081200000001',
                     'address' => 'Jl. Siti Jenab No. 31, Pamoyanan, Kec. Cianjur, Kab. Cianjur',
                     'latitude' => -6.8225910,

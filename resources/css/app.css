@@ -8,15 +8,20 @@
 @source '../**/*.blade.php';
 @source '../**/*.js';
 
+@custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *));
+
 /*
 |--------------------------------------------------------------------------
-| Design System SisaGuna
+| Design System SisaGuna — Liquid Glass (terinspirasi iOS 26)
 |--------------------------------------------------------------------------
-| Karakter visual : Hangat, tepercaya, modern, ramah guru & pengurus panti.
-| Tipografi       : Self-hosted Plus Jakarta Sans (bobot 400, 600, 700).
-| Palet Warna     : Hijau Daun (brand-*) + Krem Hangat (cream-*) + Oranye (accent-*).
-| Warna Status    : tersedia, diklaim, selesai, ditolak, kedaluwarsa, daur_ulang.
-| Radius/Shadow   : --radius-card, --radius-control, --shadow-card, --shadow-elevated.
+| Kaca     : tiga tingkat (thin, regular, thick). Panel shell memakai backdrop-filter
+|            (maksimal 3-4 lapisan sekaligus), kartu isi memakai kaca tanpa blur supaya ringan.
+| Latar    : mesh gradient hidup yang bergerak sangat pelan (transform saja, tanpa repaint).
+| Tema     : terang dan gelap lewat atribut html[data-theme]. Palet di-remap lewat variabel
+|            CSS, warna padat (tombol, badge) memakai token semantik solid / on-solid.
+| Radius   : konsentris. Panel luar 1.75rem, kartu 1.125rem, kontrol 0.75rem.
+| Aksesibilitas: prefers-reduced-motion, prefers-reduced-transparency, prefers-contrast,
+|            dan pengaturan manual "Kaca solid".
 |--------------------------------------------------------------------------
 */
 @theme {
@@ -63,60 +68,741 @@
     --color-status-daur-ulang-bg: #ffe4cc;
     --color-status-daur-ulang-text: #8f3508;
 
+    /* Token semantik (nilai gelap ada di blok html[data-theme='dark']) */
+    --color-surface: #ffffff;
+    --color-field: rgb(255 255 255 / 0.72);
+    --color-solid: #165b3c;
+    --color-solid-hover: #11472f;
+    --color-on-solid: #ffffff;
+    --color-accent-solid: #b24207;
+    --color-accent-solid-hover: #8f3508;
+    --color-danger: #b91c1c;
+    --color-danger-hover: #991b1b;
+
     /* Radius dan bayangan lembut konsisten */
-    --radius-card: 1rem;
+    --radius-panel: 1.75rem;
+    --radius-card: 1.125rem;
     --radius-control: 0.75rem;
-    --shadow-card: 0 2px 8px -2px rgb(16 40 28 / 0.06), 0 1px 2px -1px rgb(16 40 28 / 0.04);
+    --shadow-card: 0 2px 10px -2px rgb(16 40 28 / 0.06), 0 1px 2px -1px rgb(16 40 28 / 0.04);
     --shadow-elevated: 0 12px 28px -6px rgb(16 40 28 / 0.12), 0 4px 10px -6px rgb(16 40 28 / 0.06);
+}
+
+
+:root {
+    --dur-instant: 100ms;
+    --dur-fast: 160ms;
+    --dur-base: 240ms;
+    --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+    /* Pegas (spring) dengan sedikit overshoot ~4,6% untuk lensa tab bar */
+    --ease-spring: linear(0, 0.0299, 0.1053, 0.2081, 0.3242, 0.4429, 0.5568, 0.6609, 0.7524, 0.8299, 0.8933, 0.9434, 0.9814, 1.0089, 1.0275, 1.0388, 1.0445, 1.046, 1.0444, 1.0408, 1.036, 1.0306, 1.0252, 1.02, 1.0152, 1.0111, 1.0076, 1.0047, 1.0024, 1.0007, 1);
+
+    --glass-blur: 22px;
+    --glass-saturate: 1.7;
+    --glass-thin: linear-gradient(135deg, rgb(255 255 255 / 0.5), rgb(255 255 255 / 0.28));
+    --glass-regular: linear-gradient(135deg, rgb(255 255 255 / 0.7), rgb(255 255 255 / 0.44));
+    --glass-thick: linear-gradient(135deg, rgb(255 255 255 / 0.86), rgb(255 255 255 / 0.66));
+    --glass-card: linear-gradient(135deg, rgb(255 255 255 / 0.74), rgb(255 255 255 / 0.5));
+    --glass-edge: rgb(255 255 255 / 0.8);
+    --glass-ring: rgb(22 91 60 / 0.1);
+    --glass-highlight: inset 0 1px 0 rgb(255 255 255 / 0.95), inset 0 -1px 0 rgb(255 255 255 / 0.3);
+    --glass-shadow: 0 12px 32px -12px rgb(16 40 28 / 0.28), 0 2px 6px -2px rgb(16 40 28 / 0.08);
+    --glass-solid-bg: #ffffff;
+    --lens-bg: linear-gradient(135deg, rgb(255 255 255 / 0.95), rgb(255 255 255 / 0.62));
+    --scrim: rgb(12 53 35 / 0.38);
+
+    --mesh-1: rgb(47 133 90 / 0.34);
+    --mesh-2: rgb(234 108 30 / 0.2);
+    --mesh-3: rgb(56 189 248 / 0.2);
+    --mesh-4: rgb(190 228 203 / 0.7);
+
+    color-scheme: light;
+}
+
+html[data-theme='dark'] {
+    color-scheme: dark;
+
+    --color-brand-50: #12251b;
+    --color-brand-100: #183226;
+    --color-brand-200: #29503c;
+    --color-brand-500: #4ac08a;
+    --color-brand-600: #6ad4a2;
+    --color-brand-700: #86e0b4;
+    --color-brand-800: #b3eccd;
+    --color-brand-900: #e8f8ef;
+
+    --color-cream-50: #09110d;
+    --color-cream-100: #101b15;
+    --color-cream-200: #22342a;
+    --color-cream-300: #36503f;
+
+    --color-gray-50: #111a15;
+    --color-gray-100: #17221c;
+    --color-gray-200: #22312a;
+    --color-gray-300: #34473d;
+    --color-gray-400: #6f8278;
+    --color-gray-500: #9aaca2;
+    --color-gray-600: #b6c5bc;
+    --color-gray-700: #c9d6cf;
+    --color-gray-800: #dce6e0;
+    --color-gray-900: #eef5f0;
+
+    --color-stone-100: #17221c;
+    --color-stone-200: #22312a;
+    --color-stone-300: #34473d;
+    --color-stone-700: #c9d6cf;
+    --color-stone-800: #dce6e0;
+    --color-stone-900: #eef5f0;
+
+    --color-red-50: #2b1315;
+    --color-red-100: #3d1a1d;
+    --color-red-200: #6e2b30;
+    --color-red-300: #a23f45;
+    --color-red-400: #ee7b7b;
+    --color-red-700: #fca5a5;
+    --color-red-800: #fecaca;
+    --color-red-900: #fee2e2;
+
+    --color-amber-50: #2a2111;
+    --color-amber-100: #3a2d14;
+    --color-amber-200: #6b5218;
+    --color-amber-300: #8f6d1c;
+    --color-amber-700: #fcd34d;
+    --color-amber-800: #fde68a;
+    --color-amber-900: #fef3c7;
+
+    --color-sky-100: #10303f;
+    --color-sky-200: #1d5570;
+    --color-sky-800: #bae6fd;
+    --color-sky-900: #e0f2fe;
+
+    --color-emerald-100: #11382a;
+    --color-emerald-200: #1f6347;
+    --color-emerald-800: #a7f3d0;
+    --color-emerald-900: #d1fae5;
+
+    --color-accent-50: #2b1b10;
+    --color-accent-100: #3f2511;
+    --color-accent-200: #703c14;
+    --color-accent-700: #ffb27a;
+    --color-accent-800: #ffc79c;
+
+    --color-surface: #131f19;
+    --color-field: rgb(255 255 255 / 0.07);
+    --color-solid: #7fdcae;
+    --color-solid-hover: #9be8c1;
+    --color-on-solid: #052415;
+    --color-accent-solid: #c2410c;
+    --color-accent-solid-hover: #9a3412;
+    --color-danger: #dc2626;
+    --color-danger-hover: #b91c1c;
+
+    --shadow-card: 0 2px 10px -2px rgb(0 0 0 / 0.4), 0 1px 2px -1px rgb(0 0 0 / 0.3);
+    --shadow-elevated: 0 12px 28px -6px rgb(0 0 0 / 0.55), 0 4px 10px -6px rgb(0 0 0 / 0.4);
+
+    --glass-thin: linear-gradient(135deg, rgb(255 255 255 / 0.1), rgb(255 255 255 / 0.05));
+    --glass-regular: linear-gradient(135deg, rgb(255 255 255 / 0.14), rgb(255 255 255 / 0.07));
+    --glass-thick: linear-gradient(135deg, rgb(26 40 33 / 0.86), rgb(18 30 24 / 0.78));
+    --glass-card: linear-gradient(135deg, rgb(255 255 255 / 0.11), rgb(255 255 255 / 0.06));
+    --glass-edge: rgb(255 255 255 / 0.16);
+    --glass-ring: rgb(0 0 0 / 0.35);
+    --glass-highlight: inset 0 1px 0 rgb(255 255 255 / 0.2), inset 0 -1px 0 rgb(255 255 255 / 0.04);
+    --glass-shadow: 0 14px 34px -12px rgb(0 0 0 / 0.7), 0 2px 6px -2px rgb(0 0 0 / 0.4);
+    --glass-solid-bg: #131f19;
+    --lens-bg: linear-gradient(135deg, rgb(255 255 255 / 0.28), rgb(255 255 255 / 0.12));
+    --scrim: rgb(0 0 0 / 0.6);
+
+    --mesh-1: rgb(47 133 90 / 0.4);
+    --mesh-2: rgb(234 108 30 / 0.14);
+    --mesh-3: rgb(56 140 248 / 0.16);
+    --mesh-4: rgb(16 90 60 / 0.6);
+}
+
+/* Kaca solid: dipilih pengguna lewat pengaturan, atau dari preferensi sistem di bawah */
+html[data-glass='solid'] {
+    --glass-thin: var(--glass-solid-bg);
+    --glass-regular: var(--glass-solid-bg);
+    --glass-thick: var(--glass-solid-bg);
+    --glass-card: var(--glass-solid-bg);
+    --lens-bg: var(--color-brand-100);
+    --glass-edge: var(--color-cream-300);
 }
 
 @layer base {
     html {
         font-family: var(--font-sans);
         scroll-behavior: smooth;
+        background-color: var(--color-cream-50);
+        /* Mencegah kilatan putih saat berpindah halaman */
+        -webkit-tap-highlight-color: transparent;
     }
 
     body {
-        background-color: var(--color-cream-50);
-        color: #1c2620;
+        position: relative;
+        color: var(--color-brand-900);
+        min-height: 100vh;
+        min-height: 100dvh;
+        padding-left: env(safe-area-inset-left);
+        padding-right: env(safe-area-inset-right);
+        background-color: transparent;
     }
 
-    /* Indikator fokus jelas dengan kontras tinggi untuk navigasi keyboard */
-    :where(a, button, input, select, textarea, [tabindex]):focus-visible {
-        outline: 2px solid var(--color-brand-700);
+    /* Latar mesh hidup: lapisan tetap di belakang seluruh halaman */
+    body::before {
+        content: '';
+        position: fixed;
+        inset: -25%;
+        z-index: -1;
+        pointer-events: none;
+        background-image:
+            radial-gradient(38% 38% at 18% 22%, var(--mesh-1), transparent 70%),
+            radial-gradient(34% 34% at 82% 18%, var(--mesh-3), transparent 70%),
+            radial-gradient(40% 40% at 78% 82%, var(--mesh-2), transparent 70%),
+            radial-gradient(42% 42% at 20% 85%, var(--mesh-4), transparent 70%);
+        animation: sg-mesh-drift 38s ease-in-out infinite alternate;
+        will-change: transform;
+    }
+
+    dialog::backdrop {
+        background-color: var(--scrim);
+    }
+
+    dialog[open] {
+        animation: sg-dialog-enter var(--dur-base) var(--ease-out);
+    }
+
+    dialog.sg-bottom-sheet[open] {
+        animation: sg-sheet-enter 420ms var(--ease-spring);
+    }
+
+    /* Indikator fokus keyboard tebal 3px dan kontras tinggi */
+    :where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+        outline: 3px solid var(--color-brand-800);
         outline-offset: 2px;
     }
+}
 
-    /* Hormati preferensi pengguna yang mengurangi animasi/gerakan */
-    @media (prefers-reduced-motion: reduce) {
-        *, *::before, *::after {
-            animation-duration: 0.01ms !important;
-            animation-iteration-count: 1 !important;
-            transition-duration: 0.01ms !important;
-            scroll-behavior: auto !important;
+/* Transisi halaman (View Transitions lintas dokumen) */
+@supports (view-transition-name: none) {
+    .sg-vt-header {
+        view-transition-name: sg-header;
+    }
+
+    .sg-vt-tabbar {
+        view-transition-name: sg-tabbar;
+    }
+
+    .sg-vt-lens {
+        view-transition-name: sg-lens;
+    }
+
+    ::view-transition-old(root),
+    ::view-transition-new(root) {
+        animation-duration: var(--dur-base);
+    }
+
+    /* Header dan bar tab tetap diam, hanya lensa yang meluncur dengan pegas */
+    ::view-transition-old(sg-header),
+    ::view-transition-new(sg-header),
+    ::view-transition-old(sg-tabbar),
+    ::view-transition-new(sg-tabbar) {
+        animation: none;
+    }
+
+    ::view-transition-group(sg-lens) {
+        animation-duration: 640ms;
+        animation-timing-function: var(--ease-spring);
+    }
+
+    ::view-transition-old(sg-lens) {
+        display: none;
+    }
+
+    ::view-transition-new(sg-lens) {
+        animation: none;
+        height: 100%;
+        width: 100%;
+    }
+}
+
+@layer components {
+    /* ---------- Kaca ---------- */
+
+    /* Panel shell dengan blur (header, bar tab, sheet, dialog, toast, footer, hero) */
+    .glass {
+        background: var(--glass-regular);
+        border: 1px solid var(--glass-edge);
+        box-shadow: var(--glass-highlight), var(--glass-shadow), 0 0 0 0.5px var(--glass-ring);
+        -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
+        backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
+    }
+
+    .glass-thin {
+        background: var(--glass-thin);
+    }
+
+    .glass-thick {
+        background: var(--glass-thick);
+    }
+
+    /* Kartu isi: tampilan kaca yang sama tetapi tanpa blur supaya daftar panjang tetap lancar */
+    .glass-card {
+        background: var(--glass-card);
+        border: 1px solid var(--glass-edge);
+        box-shadow: var(--glass-highlight), var(--shadow-card), 0 0 0 0.5px var(--glass-ring);
+    }
+
+    .glass-inset {
+        background: var(--color-field);
+        border: 1px solid var(--color-cream-200);
+    }
+
+    /* ---------- Tombol ---------- */
+    .sg-btn-tactile {
+        transition-property: transform, background-color, border-color;
+        transition-duration: var(--dur-fast);
+        transition-timing-function: var(--ease-out);
+    }
+
+    .sg-btn-tactile:active:not(:disabled):not([aria-disabled='true']) {
+        transform: scale(0.96);
+    }
+
+    /* ---------- Sakelar (komponen x-toggle) ---------- */
+    .sg-switch-label {
+        position: relative;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.75rem;
+        min-height: 44px;
+        padding-block: 0.375rem;
+        cursor: pointer;
+        user-select: none;
+    }
+
+    .sg-switch-label[data-disabled='true'] {
+        opacity: 0.55;
+        cursor: not-allowed;
+    }
+
+    .sg-switch-input {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        margin: -1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
+    }
+
+    .sg-switch-track {
+        position: relative;
+        flex-shrink: 0;
+        width: 52px;
+        height: 30px;
+        border-radius: 9999px;
+        background-color: var(--color-cream-300);
+        box-shadow: inset 0 1px 3px rgb(0 0 0 / 0.15);
+        transition: background-color var(--dur-fast) var(--ease-out);
+    }
+
+    .sg-switch-knob {
+        position: absolute;
+        top: 3px;
+        left: 3px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 24px;
+        height: 24px;
+        border-radius: 9999px;
+        background-color: #ffffff;
+        box-shadow: 0 1px 3px rgb(0 0 0 / 0.3);
+        color: #165b3c;
+        transition: transform 380ms var(--ease-spring);
+    }
+
+    .sg-switch-check {
+        width: 13px;
+        height: 13px;
+        opacity: 0;
+    }
+
+    .sg-switch-input:checked + .sg-switch-track {
+        background-color: var(--color-solid);
+    }
+
+    .sg-switch-input:checked + .sg-switch-track .sg-switch-knob {
+        transform: translateX(22px);
+    }
+
+    .sg-switch-input:checked + .sg-switch-track .sg-switch-check {
+        opacity: 1;
+    }
+
+    .sg-switch-input:focus-visible + .sg-switch-track {
+        outline: 3px solid var(--color-brand-800);
+        outline-offset: 3px;
+    }
+
+    /* ---------- Indikator & skeleton ---------- */
+    .sg-spinner {
+        display: inline-block;
+        width: 0.95rem;
+        height: 0.95rem;
+        border-radius: 9999px;
+        border: 2px solid currentColor;
+        border-right-color: transparent;
+        animation: sg-spin 650ms linear infinite;
+        flex-shrink: 0;
+    }
+
+    .sg-toast-progress {
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        height: 3px;
+        transform-origin: left center;
+    }
+
+    .sg-skeleton {
+        position: relative;
+        overflow: hidden;
+        border-radius: var(--radius-control);
+        background: var(--color-field);
+        border: 1px solid var(--glass-edge);
+    }
+
+    .sg-skeleton::after {
+        content: '';
+        position: absolute;
+        inset: 0;
+        transform: translateX(-100%);
+        background: linear-gradient(90deg, transparent, rgb(255 255 255 / 0.55), transparent);
+        animation: sg-shimmer 1.6s ease-in-out infinite;
+    }
+
+    html[data-theme='dark'] .sg-skeleton::after {
+        background: linear-gradient(90deg, transparent, rgb(255 255 255 / 0.1), transparent);
+    }
+
+    /* ---------- Segmen pilihan tema ---------- */
+    .sg-segment {
+        display: grid;
+        grid-auto-flow: column;
+        grid-auto-columns: 1fr;
+        gap: 0.25rem;
+        padding: 0.25rem;
+        border-radius: 9999px;
+        background: var(--color-field);
+        border: 1px solid var(--glass-edge);
+    }
+
+    .sg-segment button {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.4rem;
+        min-height: 40px;
+        padding-inline: 0.75rem;
+        border-radius: 9999px;
+        font-size: 0.8125rem;
+        font-weight: 600;
+        color: var(--color-brand-800);
+        cursor: pointer;
+        transition: background-color var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out);
+    }
+
+    .sg-segment button[aria-pressed='true'] {
+        background: var(--color-solid);
+        color: var(--color-on-solid);
+    }
+
+    /* ---------- Liquid tab bar ---------- */
+    .sg-tabbar {
+        position: fixed;
+        z-index: 40;
+        left: 50%;
+        bottom: max(0.75rem, env(safe-area-inset-bottom));
+        width: min(calc(100% - 1.5rem), 25rem);
+        padding: 0.3125rem;
+        border-radius: 9999px;
+        translate: -50% 0;
+        transition: scale 320ms var(--ease-spring);
+        touch-action: pan-y;
+        -webkit-user-select: none;
+        user-select: none;
+    }
+
+    .sg-tabbar[data-pressed] {
+        scale: 1.035;
+    }
+
+    .sg-tabbar-track {
+        position: relative;
+        display: grid;
+        grid-auto-flow: column;
+        grid-auto-columns: 1fr;
+        align-items: stretch;
+    }
+
+    .sg-tab {
+        position: relative;
+        z-index: 1;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 0.125rem;
+        min-height: 52px;
+        min-width: 44px;
+        padding: 0.25rem 0.25rem;
+        border-radius: 9999px;
+        font-size: 0.6875rem;
+        font-weight: 600;
+        color: var(--color-brand-800);
+        background: transparent;
+        cursor: pointer;
+        transition: color var(--dur-fast) var(--ease-out);
+        -webkit-touch-callout: none;
+    }
+
+    .sg-tab > span:last-child {
+        max-width: 100%;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    .sg-tab[aria-current='page'],
+    .sg-tab[data-lens-target] {
+        color: var(--color-brand-900);
+        font-weight: 700;
+    }
+
+    .sg-tab:hover {
+        color: var(--color-brand-900);
+    }
+
+    .sg-lens {
+        position: absolute;
+        top: 0;
+        bottom: 0;
+        left: 0;
+        z-index: 0;
+        width: var(--lens-w, calc(100% / var(--tabs, 3)));
+        border-radius: 9999px;
+        pointer-events: none;
+        scale: 1;
+        transition: scale 360ms var(--ease-spring);
+        background: var(--lens-bg);
+        border: 1px solid var(--glass-edge);
+        box-shadow: var(--glass-highlight), 0 4px 14px -4px rgb(16 40 28 / 0.35);
+        transform: translate3d(var(--lens-x, calc(var(--i, 0) * 100%)), 0, 0);
+        transform-origin: center;
+        will-change: transform;
+    }
+
+    .sg-tabbar[data-empty] .sg-lens {
+        opacity: 0;
+    }
+
+    /* Saat ditekan: lensa membesar dan lebih bening seperti kaca yang diangkat */
+    .sg-tabbar[data-pressed] .sg-lens {
+        scale: 1.14;
+        background: linear-gradient(135deg, rgb(255 255 255 / 0.55), rgb(255 255 255 / 0.2));
+        box-shadow: var(--glass-highlight), 0 10px 26px -6px rgb(16 40 28 / 0.4);
+    }
+
+    html[data-theme='dark'] .sg-tabbar[data-pressed] .sg-lens {
+        background: linear-gradient(135deg, rgb(255 255 255 / 0.3), rgb(255 255 255 / 0.1));
+    }
+
+    /* Refraksi SVG hanya di Chromium (kelas diberikan oleh skrip tema) */
+    html.sg-refract .sg-lens {
+        -webkit-backdrop-filter: url(#sg-refract) saturate(1.8) brightness(1.06);
+        backdrop-filter: url(#sg-refract) saturate(1.8) brightness(1.06);
+    }
+
+    @media (min-width: 1024px) {
+        .sg-tabbar {
+            bottom: auto;
+            top: max(0.75rem, env(safe-area-inset-top));
+            width: auto;
+        }
+
+        .sg-tab {
+            flex-direction: row;
+            gap: 0.5rem;
+            min-height: 46px;
+            padding-inline: 1.1rem;
+            font-size: 0.875rem;
+        }
+    }
+
+    /* ---------- Header ---------- */
+    .sg-header {
+        position: sticky;
+        top: 0;
+        z-index: 30;
+        padding-top: env(safe-area-inset-top);
+        border-radius: 0 0 var(--radius-panel) var(--radius-panel);
+        border-top: 0;
+    }
+
+    /* ---------- Sheet akun & dialog ---------- */
+    dialog.sg-sheet {
+        margin: auto auto 0;
+        width: min(100%, 30rem);
+        max-width: 100%;
+        max-height: 88dvh;
+        border-radius: var(--radius-panel) var(--radius-panel) 0 0;
+        padding: 1.25rem 1.25rem calc(1.25rem + env(safe-area-inset-bottom));
+        color: var(--color-brand-900);
+        overflow-y: auto;
+    }
+
+    @media (min-width: 640px) {
+        dialog.sg-sheet {
+            margin: auto;
+            border-radius: var(--radius-panel);
+            padding-bottom: 1.25rem;
+        }
+    }
+
+    /* ---------- Fallback kaca ---------- */
+    @supports not ((-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))) {
+        .glass {
+            background: var(--glass-solid-bg);
+        }
+    }
+
+    html[data-glass='solid'] .glass,
+    html[data-glass='solid'] .sg-lens {
+        -webkit-backdrop-filter: none;
+        backdrop-filter: none;
+    }
+
+    html[data-glass='solid'] body::before {
+        display: none;
+    }
+
+    @media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+        .glass,
+        .sg-lens {
+            -webkit-backdrop-filter: none !important;
+            backdrop-filter: none !important;
+            background: var(--glass-solid-bg);
+            border-color: var(--color-brand-800);
+        }
+
+        .glass-card,
+        .glass-thin,
+        .glass-thick {
+            background: var(--glass-solid-bg);
+            border-color: var(--color-brand-800);
+        }
+
+        .sg-lens {
+            background: var(--color-brand-100);
+        }
+
+        body::before {
+            display: none;
         }
     }
 }
 
-/* Efek transisi halus 180ms untuk interaksi UI dan kartu */
 .sg-transition {
-    transition-property: color, background-color, border-color, box-shadow, transform, opacity, width;
-    transition-duration: 180ms;
-    transition-timing-function: cubic-bezier(0.2, 0.8, 0.2, 1);
+    transition-property: color, background-color, border-color;
+    transition-duration: var(--dur-fast);
+    transition-timing-function: var(--ease-out);
 }
 
-/* Placeholder shimmer ringan bila foto/konten sedang dimuat */
-.sg-skeleton {
-    background: linear-gradient(90deg, var(--color-cream-100) 25%, var(--color-cream-200) 50%, var(--color-cream-100) 75%);
-    background-size: 200% 100%;
-    animation: sg-shimmer 1.6s infinite linear;
+@keyframes sg-mesh-drift {
+    0% {
+        transform: translate3d(-2%, -1%, 0) rotate(0deg) scale(1);
+    }
+
+    100% {
+        transform: translate3d(3%, 2%, 0) rotate(8deg) scale(1.08);
+    }
+}
+
+@keyframes sg-dialog-enter {
+    from {
+        opacity: 0;
+        transform: scale(0.97);
+    }
+}
+
+@keyframes sg-sheet-enter {
+    from {
+        opacity: 0;
+        transform: translateY(100%);
+    }
+}
+
+@keyframes sg-fade-in {
+    from {
+        opacity: 0;
+    }
+}
+
+@keyframes sg-spin {
+    to {
+        transform: rotate(360deg);
+    }
 }
 
 @keyframes sg-shimmer {
-    0% {
-        background-position: 200% 0;
+    to {
+        transform: translateX(100%);
     }
-    100% {
-        background-position: -200% 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    html {
+        scroll-behavior: auto !important;
+    }
+
+    *,
+    *::before,
+    *::after {
+        transition-duration: var(--dur-instant) !important;
+    }
+
+    body::before {
+        animation: none !important;
+    }
+
+    ::view-transition-group(sg-lens),
+    ::view-transition-old(root),
+    ::view-transition-new(root),
+    dialog[open],
+    dialog.sg-bottom-sheet[open] {
+        animation-duration: var(--dur-instant) !important;
+        animation-timing-function: linear !important;
+    }
+
+    dialog[open],
+    dialog.sg-bottom-sheet[open] {
+        animation-name: sg-fade-in !important;
+    }
+
+    .sg-spinner {
+        animation-duration: 1200ms !important;
+    }
+
+    .sg-skeleton::after {
+        animation: none;
+    }
+
+    .sg-btn-tactile:active {
+        transform: none !important;
+    }
+
+    .sg-tabbar[data-pressed] {
+        scale: 1;
     }
 }

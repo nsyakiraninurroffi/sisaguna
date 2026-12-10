@@ -48,9 +48,9 @@ HTTP Request
 | `DonationService` | Menangani pembuatan donasi PIC secara atomik dalam `DB::transaction`, memanggil `FoodSafetyService` dan `ImageSanitizerService`, mencatat log `donasi_dibuat`, mengambil daftar donasi PIC (`with(['pic', 'claims.mitra'])->paginate(10)`), memuat detail donasi, serta menghitung ringkasan dashboard PIC. |
 | `HaversineService` | Menghitung jarak garis lurus (km) antara koordinat sekolah (PIC) dan mitra menggunakan rumus Haversine dengan acuan radius Bumi WGS-84 (`6371.0` km). |
 | `DonationMatchingService` | Mengambil donasi berstatus `tersedia` yang sesuai `mitra_type` dan masih dalam batas pengambilan jalurnya, eager loading `with('pic')`, menghitung jarak Haversine ke mitra, mengurutkan terdekat dulu, dan menyajikan hasil berpaginasi (`paginate(10)`). |
-| `ClaimService` | Menangani siklus klaim dalam `DB::transaction` + `lockForUpdate()` untuk mencegah klaim ganda (race condition): `klaim()` (validasi status/batas waktu/jalur & simpan jarak km), `selesaikan()` (konfirmasi serah terima), `tolak()` (reroute otomatis `distribusi` -> `daur_ulang` atau `ditolak` final jika sudah `daur_ulang`), riwayat klaim mitra (`paginate(10)`), dan ringkasan dashboard mitra. |
+| `ClaimService` | Menangani siklus klaim dalam `DB::transaction` + `lockForUpdate()` untuk mencegah klaim ganda (race condition): `klaim()` (validasi status/batas waktu/jalur & simpan jarak km), `selesaikan()` (konfirmasi serah terima, ditolak jika sudah lewat batas waktu), `tolak()` (reroute otomatis `distribusi` -> `daur_ulang` atau `ditolak` final jika sudah `daur_ulang`), riwayat klaim mitra (`paginate(10)`), dan ringkasan dashboard mitra. |
 | `DonationExpiryService` | Dipanggil oleh Artisan command terjadwal `app:expire-donations` setiap menit untuk menandai donasi berstatus `tersedia` atau `diklaim` yang melewati batas waktu pengambilan sebagai `kedaluwarsa` menggunakan `chunkById(100)`, membatalkan klaim `menunggu`, dan mencatat log sistem (`user_id = null`). |
-| `AdminService` | Mengelola daftar mitra (`paginate(10)`), verifikasi dan pencabutan verifikasi mitra dalam `DB::transaction` dengan assignment `is_verified` eksplisit + log aktivitas, serta daftar log aktivitas terpaginasi (`paginate(20)`) dengan filter aksi. |
+| `AdminService` | Mengelola daftar mitra (`paginate(10)`), verifikasi dan pencabutan verifikasi mitra (klaim yang belum diambil ikut dibatalkan) dalam `DB::transaction` dengan assignment `is_verified` eksplisit + log aktivitas, serta daftar log aktivitas terpaginasi (`paginate(20)`) dengan filter aksi. |
 | `ImpactService` | Menghitung metrik dampak penyelamatan pangan (porsi tersalurkan, didaur ulang, kedaluwarsa, persentase penyelamatan, estimasi kg) dan tren 8 minggu menggunakan query agregat `groupBy` yang di-cache selama 60 detik (`Cache::remember`). |
 | `ReportService` | Menghasilkan callback streaming CSV (`streamDownload`) dengan header BOM UTF-8 agar kompatibel dengan Microsoft Excel, filter rentang tanggal, eager loading `with(['pic', 'claims.mitra'])`, dan `chunkById(200)` agar hemat memori. |
 
@@ -70,3 +70,12 @@ HTTP Request
   - `ActivityLogPolicy`: membatasi akses log aktivitas hanya untuk `admin`.
 - **Scheduler (`routes/console.php` & `app/Console/Commands/ExpireDonations.php`):**
   - Menjalankan `app:expire-donations` setiap menit untuk memperbarui status donasi kedaluwarsa secara otomatis.
+
+
+## API v1 dan autentikasi token
+
+`routes/api.php` memetakan endpoint JSON ke controller tipis di `app/Http/Controllers/Api/V1`. Controller memanggil
+Service, Policy, dan FormRequest yang sama dengan versi web, sehingga tidak ada aturan bisnis ganda.
+Autentikasi memakai `AuthenticateApiToken` dan `ApiTokenService` (tabel `api_tokens`, hash SHA-256, masa berlaku
+30 hari). Middleware ini dipasang sebelum route model binding agar tamu mendapat 401, bukan 404.
+Rincian endpoint ada di `docs/API.md`.

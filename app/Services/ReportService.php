@@ -24,7 +24,7 @@ class ReportService
             // Tulis BOM UTF-8 agar karakter dan pemisah terbaca rapi di Excel
             fwrite($handle, "\xEF\xBB\xBF");
 
-            fputcsv($handle, [
+            $this->tulisBaris($handle, [
                 'Tanggal',
                 'PIC',
                 'Menu',
@@ -62,7 +62,7 @@ class ReportService
                         $namaPic = $donation->pic?->organization_name ?: ($donation->pic?->name ?? '-');
                         $namaMitra = $klaimTerbaru?->mitra?->organization_name ?: ($klaimTerbaru?->mitra?->name ?? '-');
 
-                        fputcsv($handle, [
+                        $this->tulisBaris($handle, [
                             $donation->created_at?->format('Y-m-d H:i') ?? '-',
                             $namaPic,
                             $donation->menu_name,
@@ -80,5 +80,24 @@ class ReportService
 
             fclose($handle);
         };
+    }
+
+    /**
+     * Menulis satu baris CSV. Sel teks yang diawali karakter rumus diberi tanda kutip tunggal
+     * agar tidak dieksekusi sebagai rumus oleh Excel (CSV/formula injection).
+     *
+     * @param  resource  $handle
+     * @param  list<mixed>  $kolom
+     */
+    private function tulisBaris($handle, array $kolom): void
+    {
+        $aman = array_map(
+            fn (mixed $nilai): mixed => is_string($nilai) && preg_match('/^[=+\-@\t\r]./s', $nilai) === 1
+                ? "'".$nilai
+                : $nilai,
+            $kolom
+        );
+
+        fputcsv($handle, $aman, ',', '"', '');
     }
 }

@@ -6,9 +6,6 @@
     <x-page-header
         title="Daftar Mitra"
         subtitle="Verifikasi atau cabut verifikasi akun mitra penyalur dan daur ulang agar penyaluran tetap aman."
-        :breadcrumbs="[
-            ['label' => 'Dashboard', 'url' => route('admin.dashboard')],
-        ]"
     >
         <x-slot:actions>
             <x-button variant="secondary" :href="route('admin.logs.index')">
@@ -57,7 +54,7 @@
                                         type="submit"
                                         class="w-full"
                                         loading-text="Memproses..."
-                                        confirm="Yakin ingin mencabut verifikasi mitra ini? Mitra tidak akan bisa mengklaim donasi lagi."
+                                        confirm="Yakin ingin mencabut verifikasi mitra ini? Klaim yang belum diambil akan dibatalkan dan donasinya tersedia kembali."
                                     >
                                         Cabut Verifikasi
                                     </x-button>
@@ -81,10 +78,10 @@
             @endforeach
         </div>
 
-        {{-- Tampilan Tabel Desktop --}}
+        {{-- Tampilan Tabel Desktop (tanpa efek kaca demi keterbacaan tabel panjang) --}}
         <x-card padding="p-0 overflow-hidden" class="hidden lg:block">
             <div class="overflow-x-auto">
-                <table class="w-full text-left text-sm">
+                <table id="admin-mitra-table" class="w-full text-left text-sm">
                     <thead class="bg-cream-100 border-b border-cream-200 text-xs font-bold uppercase tracking-wide text-gray-700">
                         <tr>
                             <th scope="col" class="px-5 py-3.5">Organisasi &amp; Penanggung Jawab</th>
@@ -94,7 +91,7 @@
                             <th scope="col" class="px-5 py-3.5 text-right">Aksi</th>
                         </tr>
                     </thead>
-                    <tbody class="divide-y divide-cream-200 bg-white">
+                    <tbody class="divide-y divide-cream-200 bg-field">
                         @foreach ($mitras as $mitra)
                             @php
                                 $tipeLabel = $mitra->mitra_type === 'daur_ulang' ? 'Daur Ulang' : 'Distribusi';
@@ -124,7 +121,7 @@
                                                 size="sm"
                                                 type="submit"
                                                 loading-text="Memproses..."
-                                                confirm="Yakin ingin mencabut verifikasi mitra ini? Mitra tidak akan bisa mengklaim donasi lagi."
+                                                confirm="Yakin ingin mencabut verifikasi mitra ini? Klaim yang belum diambil akan dibatalkan dan donasinya tersedia kembali."
                                             >
                                                 Cabut Verifikasi
                                             </x-button>

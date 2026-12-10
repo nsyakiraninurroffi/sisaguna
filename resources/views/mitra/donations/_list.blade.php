@@ -23,7 +23,7 @@
         </x-button>
     </x-empty-state>
 @else
-    <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5">
+    <div id="mitra-donations-grid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5">
         @foreach ($donations as $donation)
             <x-donation-card
                 :donation="$donation"
@@ -31,6 +31,13 @@
                 mode="mitra"
             />
         @endforeach
+    </div>
+
+    <div id="mitra-reachable-empty" class="hidden mt-2">
+        <x-empty-state
+            title="Tidak ada donasi yang sempat dijangkau"
+            description="Pada halaman ini tidak terdapat donasi yang waktu tempuhnya mencukupi sisa batas ambil. Nonaktifkan filter di atas untuk melihat seluruh donasi."
+        />
     </div>
 
     @if ($donations->hasPages())

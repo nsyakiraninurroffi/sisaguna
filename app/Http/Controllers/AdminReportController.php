@@ -19,7 +19,7 @@ class AdminReportController extends Controller
     {
         $startDate = $request->validated('start_date');
         $endDate = $request->validated('end_date');
-        $filename = 'laporan-food-rescue-'.now()->format('Ymd-His').'.csv';
+        $filename = 'laporan-sisaguna-'.now()->format('Ymd-His').'.csv';
 
         return response()->streamDownload(
             $this->reportService->streamCsv($startDate, $endDate),

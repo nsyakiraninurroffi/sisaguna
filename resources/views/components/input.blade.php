@@ -18,13 +18,13 @@
     ])->filter()->implode(' ');
 @endphp
 
-<div>
-    <label for="{{ $inputId }}" class="block text-sm font-semibold text-gray-800">
+<div data-input-wrap>
+    <label for="{{ $inputId }}" class="block text-sm font-semibold text-brand-900">
         {{ $label }}
         @if ($required)
             <span class="text-red-700" aria-hidden="true">*</span>
         @elseif ($optional)
-            <span class="font-normal text-gray-500">(Opsional)</span>
+            <span class="font-normal text-gray-600">(Opsional)</span>
         @endif
     </label>
 
@@ -36,7 +36,7 @@
             @if ($describedBy !== '') aria-describedby="{{ $describedBy }}" @endif
             @if ($hasError) aria-invalid="true" @endif
             {{ $attributes->class([
-                'sg-transition mt-1.5 block w-full rounded-[var(--radius-control)] border bg-white px-3.5 py-2.5 text-sm text-gray-900 placeholder:text-gray-500 focus:border-brand-700 focus:outline-none focus:ring-2 focus:ring-brand-700/20',
+                'sg-transition mt-1.5 block w-full rounded-[var(--radius-control)] border bg-field px-3.5 py-2.5 text-sm text-brand-900 placeholder:text-gray-500 focus:border-brand-700 focus:outline-none focus:ring-2 focus:ring-brand-700/20',
                 $hasError ? 'border-red-600' : 'border-cream-300',
             ]) }}
         >{{ old($name, $value) }}</textarea>
@@ -50,7 +50,7 @@
                 @if ($describedBy !== '') aria-describedby="{{ $describedBy }}" @endif
                 @if ($hasError) aria-invalid="true" @endif
                 {{ $attributes->class([
-                    'sg-transition block w-full min-h-[46px] rounded-[var(--radius-control)] border bg-white pl-3.5 pr-12 py-2.5 text-sm text-gray-900 placeholder:text-gray-500 focus:border-brand-700 focus:outline-none focus:ring-2 focus:ring-brand-700/20',
+                    'sg-transition block w-full min-h-[46px] rounded-[var(--radius-control)] border bg-field pl-3.5 pr-12 py-2.5 text-sm text-brand-900 placeholder:text-gray-500 focus:border-brand-700 focus:outline-none focus:ring-2 focus:ring-brand-700/20',
                     $hasError ? 'border-red-600' : 'border-cream-300',
                 ]) }}
             >
@@ -72,23 +72,25 @@
             </button>
         </div>
     @else
-        <input
-            id="{{ $inputId }}"
-            name="{{ $name }}"
-            type="{{ $type }}"
-            @if ($type !== 'file')
-                value="{{ old($name, $value) }}"
-            @endif
-            @required($required)
-            @if ($describedBy !== '') aria-describedby="{{ $describedBy }}" @endif
-            @if ($hasError) aria-invalid="true" @endif
-            {{ $attributes->class([
-                $type === 'file'
-                    ? 'mt-1.5 block w-full min-h-[44px] text-sm text-gray-700 file:mr-3 file:min-h-[44px] file:rounded-[var(--radius-control)] file:border file:border-cream-300 file:bg-cream-50 file:px-4 file:py-2 file:text-sm file:font-semibold file:text-brand-800 hover:file:bg-brand-50'
-                    : 'sg-transition mt-1.5 block w-full min-h-[46px] rounded-[var(--radius-control)] border bg-white px-3.5 py-2.5 text-sm text-gray-900 placeholder:text-gray-500 focus:border-brand-700 focus:outline-none focus:ring-2 focus:ring-brand-700/20',
-                $hasError && $type !== 'file' ? 'border-red-600' : ($type !== 'file' ? 'border-cream-300' : ''),
-            ]) }}
-        >
+        <div class="relative mt-1.5">
+            <input
+                id="{{ $inputId }}"
+                name="{{ $name }}"
+                type="{{ $type }}"
+                @if ($type !== 'file')
+                    value="{{ old($name, $value) }}"
+                @endif
+                @required($required)
+                @if ($describedBy !== '') aria-describedby="{{ $describedBy }}" @endif
+                @if ($hasError) aria-invalid="true" @endif
+                {{ $attributes->class([
+                    $type === 'file'
+                        ? 'block w-full min-h-[44px] text-sm text-gray-700 file:mr-3 file:min-h-[44px] file:rounded-[var(--radius-control)] file:border file:border-cream-300 file:bg-cream-50 file:px-4 file:py-2 file:text-sm file:font-semibold file:text-brand-800 hover:file:bg-brand-50'
+                        : 'sg-transition block w-full min-h-[46px] rounded-[var(--radius-control)] border bg-field px-3.5 py-2.5 text-sm text-brand-900 placeholder:text-gray-500 focus:border-brand-700 focus:outline-none focus:ring-2 focus:ring-brand-700/20',
+                    $hasError && $type !== 'file' ? 'border-red-600' : ($type !== 'file' ? 'border-cream-300' : ''),
+                ]) }}
+            >
+        </div>
     @endif
 
     @if ($hint)

@@ -5,10 +5,6 @@
 
 @section('content')
     @php
-        $donasiMendesak = $nearestDonations->getCollection()
-            ->where('status', 'tersedia')
-            ->filter(fn ($donation): bool => $foodSafetyService->sisaMenitAmbil($donation) < 30)
-            ->values();
         $jumlahMenunggu = (int) ($summary['menunggu'] ?? 0);
     @endphp
 
@@ -26,6 +22,12 @@
                 </x-button>
             </x-slot:actions>
         </x-page-header>
+
+        @if ($errors->any())
+            <x-alert type="error" title="Aksi klaim belum dapat diproses">
+                {{ $errors->first() }}
+            </x-alert>
+        @endif
 
         {{-- Peringatan Terpisah Jika Ada Donasi Tersedia dengan Sisa Waktu di Bawah 30 Menit --}}
         @if ($donasiMendesak->isNotEmpty())
@@ -46,7 +48,7 @@
                         Diurutkan berdasarkan jarak terdekat ke lokasi organisasi Anda.
                     </p>
                 </div>
-                <a href="{{ route('mitra.donations.index') }}" class="text-sm font-semibold text-brand-700 hover:underline shrink-0">
+                <a href="{{ route('mitra.donations.index') }}" class="inline-flex min-h-[44px] items-center text-sm font-semibold text-brand-700 hover:underline shrink-0">
                     Lihat Semua &rarr;
                 </a>
             </div>
@@ -79,7 +81,7 @@
                 <h2 id="heading-klaim-aktif" class="text-base sm:text-lg font-bold text-gray-900">
                     Status Klaim Aktif
                 </h2>
-                <a href="{{ route('mitra.claims.index') }}" class="text-sm font-semibold text-brand-700 hover:underline shrink-0">
+                <a href="{{ route('mitra.claims.index') }}" class="inline-flex min-h-[44px] items-center text-sm font-semibold text-brand-700 hover:underline shrink-0">
                     Kelola Riwayat Klaim &rarr;
                 </a>
             </div>

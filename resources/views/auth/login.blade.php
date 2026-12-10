@@ -3,32 +3,14 @@
 @section('title', 'Masuk')
 
 @section('guest_header')
-    <header class="border-b border-cream-200 bg-cream-50/90 backdrop-blur">
-        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
-            <a href="{{ route('home') }}" class="flex items-center gap-2.5 min-w-0">
-                <span class="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-brand-700 text-white" aria-hidden="true">
-                    <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 3c4.5 2.5 7 6.5 7 11a7 7 0 1 1-14 0c0-4.5 2.5-8.5 7-11Z" />
-                    </svg>
-                </span>
-                <div class="min-w-0">
-                    <p class="truncate text-base font-bold text-brand-900 leading-none">{{ config('app.name', 'SisaGuna') }}</p>
-                    <p class="truncate text-[11px] text-gray-600 mt-0.5">Sisa MBG, jadi guna.</p>
-                </div>
-            </a>
-
-            <a href="{{ route('home') }}" class="inline-flex items-center min-h-[44px] text-sm font-semibold text-brand-800 hover:underline">
-                &larr; Beranda
-            </a>
-        </div>
-    </header>
+    <x-guest-header :kembali="true" />
 @endsection
 
 @section('content')
     <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12">
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
             {{-- Kolom Kiri (Desktop): Nilai & Ilustrasi Hangat --}}
-            <div class="hidden lg:flex lg:col-span-5 flex-col justify-between rounded-3xl border border-brand-200 bg-gradient-to-br from-brand-800 via-brand-700 to-brand-900 p-8 text-white shadow-[var(--shadow-elevated)] space-y-8">
+            <div class="hidden lg:flex lg:col-span-5 flex-col justify-between rounded-[var(--radius-panel)] border border-white/20 bg-gradient-to-br from-[#11472f] via-[#165b3c] to-[#0c3523] p-8 text-white shadow-[var(--shadow-elevated)] space-y-8">
                 <div class="space-y-4">
                     <span class="inline-flex items-center rounded-full bg-white/15 px-3 py-1 text-xs font-semibold text-brand-50">
                         {{ config('app.name', 'SisaGuna') }} · Penyaluran MBG
@@ -56,15 +38,15 @@
 
                 <ul class="space-y-3 text-xs text-brand-50">
                     <li class="flex items-start gap-2.5">
-                        <span class="mt-0.5 inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-brand-600 text-white font-bold" aria-hidden="true">✓</span>
+                        <span class="mt-0.5 inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-solid text-on-solid font-bold" aria-hidden="true">✓</span>
                         <span>Pemilahan jalur otomatis mengacu batas aman 4 jam BGN</span>
                     </li>
                     <li class="flex items-start gap-2.5">
-                        <span class="mt-0.5 inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-brand-600 text-white font-bold" aria-hidden="true">✓</span>
+                        <span class="mt-0.5 inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-solid text-on-solid font-bold" aria-hidden="true">✓</span>
                         <span>Pencocokan jarak terdekat antara sekolah dan mitra</span>
                     </li>
                     <li class="flex items-start gap-2.5">
-                        <span class="mt-0.5 inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-brand-600 text-white font-bold" aria-hidden="true">✓</span>
+                        <span class="mt-0.5 inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-solid text-on-solid font-bold" aria-hidden="true">✓</span>
                         <span>Riwayat serah terima tercatat rapi hingga ekspor laporan CSV</span>
                     </li>
                 </ul>
@@ -72,15 +54,15 @@
 
             {{-- Kolom Kanan: Form Masuk + Chip Akun Demo (khusus APP_ENV=local) --}}
             <div class="lg:col-span-7 space-y-5">
-                <x-card padding="p-6 sm:p-8">
+                <x-card glass padding="p-6 sm:p-8">
                     <div class="mb-6">
-                        <span class="inline-flex items-center rounded-full border border-brand-200 bg-brand-50 px-3 py-1 text-xs font-semibold text-brand-800">
+                        <span class="inline-flex items-center rounded-full border border-brand-200 bg-brand-50 px-3 py-1 text-xs font-semibold text-brand-900">
                             {{ config('app.name', 'SisaGuna') }}
                         </span>
-                        <h1 class="mt-3 text-xl sm:text-2xl font-bold text-gray-900">
+                        <h1 class="mt-3 text-xl sm:text-2xl font-bold text-brand-900">
                             Masuk ke {{ config('app.name', 'SisaGuna') }}
                         </h1>
-                        <p class="mt-1 text-sm text-gray-600">
+                        <p class="mt-1 text-sm font-medium text-brand-800">
                             Sisa MBG, jadi guna. Masukkan email dan kata sandi akun sekolah, mitra, atau admin Anda.
                         </p>
                     </div>
@@ -116,18 +98,6 @@
                             autocomplete="current-password"
                             placeholder="Masukkan kata sandi"
                         />
-
-                        <div class="flex items-center min-h-[44px]">
-                            <input
-                                id="remember"
-                                name="remember"
-                                type="checkbox"
-                                class="h-5 w-5 rounded border-cream-300 text-brand-700 focus:ring-brand-700"
-                            >
-                            <label for="remember" class="ml-2.5 block text-sm text-gray-800 cursor-pointer">
-                                Ingat saya di perangkat ini
-                            </label>
-                        </div>
 
                         <x-button variant="primary" size="lg" type="submit" class="w-full" loading-text="Memproses...">
                             Masuk
@@ -169,7 +139,7 @@
                                     data-demo-email="{{ $demo['email'] }}"
                                     data-demo-password="password"
                                     data-demo-label="{{ $demo['label'] }}"
-                                    class="sg-transition flex flex-col items-start justify-center min-h-[44px] rounded-xl border border-cream-300 bg-white px-3.5 py-2.5 text-left hover:border-brand-600 hover:bg-brand-50 cursor-pointer"
+                                    class="sg-transition flex flex-col items-start justify-center min-h-[44px] rounded-xl border border-cream-300 bg-field px-3.5 py-2.5 text-left hover:border-brand-600 hover:bg-brand-50 cursor-pointer"
                                 >
                                     <span class="text-xs font-bold text-gray-900">{{ $demo['label'] }} · <span class="font-medium text-brand-700">{{ $demo['role'] }}</span></span>
                                     <span class="mt-0.5 text-[11px] font-mono text-gray-600 break-all">{{ $demo['email'] }}</span>

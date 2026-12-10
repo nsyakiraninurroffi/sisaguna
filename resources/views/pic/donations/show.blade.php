@@ -9,8 +9,8 @@
         $jenisLabel = $itemType === 'kemasan' ? 'Kemasan' : 'Makanan Matang';
         $batasAmbil = $foodSafetyService->batasWaktuAmbil($donation);
         $sisaMenit = $foodSafetyService->sisaMenitAmbil($donation);
-        $alasanJalur = $foodSafetyService->alasanJalur($donation->food_condition, $donation->safe_until, $itemType);
-        $labelBatas = $donation->route === 'daur_ulang' ? 'Batas pengambilan' : 'Batas Aman (safe_until)';
+        $alasanJalur = $foodSafetyService->alasanJalurDonasi($donation);
+        $labelBatas = $donation->route === 'daur_ulang' ? 'Batas pengambilan' : 'Batas aman';
 
         $waktuMulai = match (true) {
             $donation->route === 'daur_ulang' => $donation->created_at ?? $batasAmbil->copy()->subHours((int) config('foodsafety.jendela_daur_ulang_jam', 24)),
@@ -28,17 +28,13 @@
 
         $warnaBarWaktu = $sisaMenit <= 0 || $sisaMenit < 30
             ? 'bg-red-600'
-            : ($sisaMenit < 90 ? 'bg-amber-500' : 'bg-brand-600');
+            : ($sisaMenit < 90 ? 'bg-amber-500' : 'bg-solid');
     @endphp
 
     <div class="mx-auto w-full max-w-3xl space-y-6">
         <x-page-header
             :title="$donation->menu_name"
             :subtitle="'Dicatat ' . ($donation->created_at?->locale('id')->diffForHumans() ?? '-') . ' · Rincian keamanan pangan, status penyaluran, dan riwayat aktivitas.'"
-            :breadcrumbs="[
-                ['label' => 'Dashboard', 'url' => route('pic.dashboard')],
-                ['label' => 'Daftar Donasi', 'url' => route('pic.donations.index')],
-            ]"
         >
             <x-slot:actions>
                 <x-button variant="secondary" :href="route('pic.donations.index')">
@@ -95,7 +91,7 @@
                         aria-valuemin="0"
                         aria-valuemax="100"
                         aria-valuenow="{{ $persenSisa }}"
-                        class="sg-transition h-full rounded-full js-progress-bar {{ $warnaBarWaktu }}"
+                        class="h-full rounded-full js-progress-bar {{ $warnaBarWaktu }}"
                         style="width: {{ $persenSisa }}%;"
                     ></div>
                 </div>
@@ -162,11 +158,11 @@
                 </div>
 
                 @if ($nearestMitras->isEmpty())
-                    <p class="mt-4 rounded-xl border border-cream-200 bg-white px-4 py-3 text-sm text-gray-600">
+                    <p class="mt-4 rounded-xl border border-cream-200 bg-field px-4 py-3 text-sm text-gray-600">
                         Belum ada mitra terverifikasi bernomor WhatsApp yang sesuai jalur dan masih sempat menjangkau donasi ini.
                     </p>
                 @else
-                    <ul class="mt-4 divide-y divide-cream-200 rounded-2xl border border-cream-200 bg-white">
+                    <ul class="mt-4 divide-y divide-cream-200 rounded-2xl border border-cream-200 bg-field">
                         @foreach ($nearestMitras as $item)
                             @php
                                 $mitraUser = $item['mitra'];
@@ -192,7 +188,7 @@
                                     href="{{ $item['whatsapp_url'] }}"
                                     target="_blank"
                                     rel="noopener noreferrer"
-                                    class="sg-transition inline-flex items-center justify-center gap-2 min-h-[44px] shrink-0 rounded-[var(--radius-control)] bg-brand-700 px-4 py-2 text-xs sm:text-sm font-semibold text-white shadow-2xs hover:bg-brand-800 focus:outline-none focus:ring-2 focus:ring-brand-700/30"
+                                    class="sg-transition inline-flex items-center justify-center gap-2 min-h-[44px] shrink-0 rounded-[var(--radius-control)] bg-solid px-4 py-2 text-xs sm:text-sm font-semibold text-on-solid shadow-2xs hover:bg-solid-hover focus:outline-none focus:ring-2 focus:ring-brand-700/30"
                                 >
                                     <svg class="h-4 w-4 shrink-0" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
                                         <path fill-rule="evenodd" d="M10 2c-4.418 0-8 3.313-8 7.4 0 1.622.567 3.122 1.528 4.34L2.5 17.5l3.927-.986A8.31 8.31 0 0 0 10 16.8c4.418 0 8-3.313 8-7.4S14.418 2 10 2Zm-2.5 6.4a.9.9 0 1 1 0 1.8.9.9 0 0 1 0-1.8Zm2.5 0a.9.9 0 1 1 0 1.8.9.9 0 0 1 0-1.8Zm2.5 0a.9.9 0 1 1 0 1.8.9.9 0 0 1 0-1.8Z" clip-rule="evenodd" />
@@ -219,7 +215,7 @@
                         <li class="py-3.5">
                             <div class="flex flex-wrap items-center justify-between gap-2">
                                 <span class="inline-flex items-center rounded-full bg-cream-100 border border-cream-300 px-2.5 py-0.5 text-xs font-semibold text-gray-800">
-                                    {{ $log->action }}
+                                    {{ \App\Models\ActivityLog::labelAksi($log->action) }}
                                 </span>
                                 <span class="text-xs text-gray-600">{{ $log->created_at->format('d/m/Y H:i') }} WIB</span>
                             </div>

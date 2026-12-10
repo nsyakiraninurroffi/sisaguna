@@ -14,9 +14,6 @@
     <x-page-header
         title="Daftar Donasi Saya"
         subtitle="Pantau status penyaluran, jalur keamanan pangan, dan sisa waktu pengambilan."
-        :breadcrumbs="[
-            ['label' => 'Dashboard', 'url' => route('pic.dashboard')],
-        ]"
     >
         <x-slot:actions>
             <x-button variant="primary" :href="route('pic.donations.create')">
