@@ -211,10 +211,10 @@ html[data-theme='dark'] {
     --lens-bg: linear-gradient(135deg, rgb(255 255 255 / 0.28), rgb(255 255 255 / 0.12));
     --scrim: rgb(0 0 0 / 0.6);
 
-    --mesh-1: rgb(47 133 90 / 0.3);
+    --mesh-1: rgb(47 133 90 / 0.4);
     --mesh-2: rgb(234 108 30 / 0.14);
     --mesh-3: rgb(56 140 248 / 0.16);
-    --mesh-4: rgb(16 70 48 / 0.55);
+    --mesh-4: rgb(16 90 60 / 0.6);
 }
 
 /* Kaca solid: dipilih pengguna lewat pengaturan, atau dari preferensi sistem di bawah */

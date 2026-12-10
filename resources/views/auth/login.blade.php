@@ -3,33 +3,14 @@
 @section('title', 'Masuk')
 
 @section('guest_header')
-    <header class="sticky top-0 z-30 bg-field border-b border-cream-200">
-        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
-            <a href="{{ route('home') }}" class="flex items-center gap-2.5 min-w-0">
-                <span class="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-solid text-on-solid" aria-hidden="true">
-                    <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 3c4.5 2.5 7 6.5 7 11a7 7 0 1 1-14 0c0-4.5 2.5-8.5 7-11Z" />
-                    </svg>
-                </span>
-                <div class="min-w-0">
-                    <p class="truncate text-base font-bold text-brand-900 leading-none">{{ config('app.name', 'SisaGuna') }}</p>
-                    <p class="truncate text-[11px] text-gray-600 mt-0.5">Sisa MBG, jadi guna.</p>
-                </div>
-            </a>
-
-            <a href="{{ route('home') }}" class="inline-flex items-center min-h-[44px] text-sm font-semibold text-brand-800 hover:underline">
-                &larr; Beranda
-            </a>
-        </div>
-    </header>
+    <x-guest-header :kembali="true" />
 @endsection
 
 @section('content')
-    <div class="">
     <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12">
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
             {{-- Kolom Kiri (Desktop): Nilai & Ilustrasi Hangat --}}
-            <div class="hidden lg:flex lg:col-span-5 flex-col justify-between rounded-3xl border border-brand-200 bg-gradient-to-br from-[#11472f] via-[#165b3c] to-[#0c3523] p-8 text-white shadow-[var(--shadow-elevated)] space-y-8">
+            <div class="hidden lg:flex lg:col-span-5 flex-col justify-between rounded-[var(--radius-panel)] border border-white/20 bg-gradient-to-br from-[#11472f] via-[#165b3c] to-[#0c3523] p-8 text-white shadow-[var(--shadow-elevated)] space-y-8">
                 <div class="space-y-4">
                     <span class="inline-flex items-center rounded-full bg-white/15 px-3 py-1 text-xs font-semibold text-brand-50">
                         {{ config('app.name', 'SisaGuna') }} · Penyaluran MBG
@@ -169,6 +150,5 @@
                 @endif
             </div>
         </div>
-    </div>
     </div>
 @endsection

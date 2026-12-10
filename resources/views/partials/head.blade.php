@@ -3,6 +3,22 @@
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#eef6f0">
 <title>@yield('title', config('app.name', 'SisaGuna')) - {{ config('app.name', 'SisaGuna') }}</title>
+<meta name="description" content="@yield('description', 'SisaGuna menyalurkan surplus ompreng MBG sekolah yang masih aman kepada panti dan komunitas, serta mengalihkan sisanya ke daur ulang. Sisa MBG, jadi guna.')">
+<link rel="icon" href="{{ asset('favicon.svg') }}" type="image/svg+xml">
+<link rel="icon" href="{{ asset('favicon.ico') }}" sizes="any">
+@hasSection('seo')
+    <link rel="canonical" href="{{ url('/') }}">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="{{ config('app.name', 'SisaGuna') }}">
+    <meta property="og:locale" content="id_ID">
+    <meta property="og:title" content="@yield('title') - {{ config('app.name', 'SisaGuna') }}">
+    <meta property="og:description" content="@yield('description')">
+    <meta property="og:url" content="{{ url('/') }}">
+    @if (file_exists(public_path('brand/og.png')))
+        <meta property="og:image" content="{{ asset('brand/og.png') }}">
+    @endif
+    <meta name="twitter:card" content="summary">
+@endif
 {{-- Pasang tema sebelum render pertama supaya tidak berkedip. Hanya membaca localStorage dan preferensi sistem. --}}
 <script>
     (function () {

@@ -172,18 +172,19 @@ class UiPolishTest extends TestCase
     }
 
     /**
-     * Kaca hanya dipakai pada navigasi bawah, toast, dialog, serta panel hero beranda dan login.
-     * Kartu, sidebar, tombol, dan tabel tampil solid.
+     * Lapisan blur (backdrop-filter) hanya dipakai pada panel shell: header, bar tab, toast, dialog, dan panel hero.
+     * Kartu isi memakai kaca tanpa blur supaya daftar panjang tetap lancar.
      */
-    public function test_kaca_hanya_di_navigasi_bawah_toast_dialog_dan_hero(): void
+    public function test_lapisan_blur_dibatasi_pada_panel_shell(): void
     {
         $css = (string) file_get_contents(resource_path('css/app.css'));
         $this->assertStringContainsString('prefers-reduced-transparency: reduce', $css);
         $this->assertStringContainsString('prefers-contrast: more', $css);
         $this->assertStringContainsString('prefers-reduced-motion: reduce', $css);
 
-        $this->assertSame(1, $this->jumlahElemenKaca((string) $this->get('/')->assertOk()->getContent()));
-        $this->assertSame(1, $this->jumlahElemenKaca((string) $this->get(route('login'))->assertOk()->getContent()));
+        // Beranda dan login: lapisan blur dibatasi maksimal 4 agar tetap ringan di ponsel
+        $this->assertLessThanOrEqual(4, $this->jumlahElemenKaca((string) $this->get('/')->assertOk()->getContent()));
+        $this->assertLessThanOrEqual(4, $this->jumlahElemenKaca((string) $this->get(route('login'))->assertOk()->getContent()));
 
         $admin = User::factory()->admin()->create();
         $pic = User::factory()->pic()->create();

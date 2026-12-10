@@ -19,7 +19,7 @@
         @endif
 
         {{-- Aksi Utama PIC: Tombol Besar Catat Sisa MBG --}}
-        <x-card padding="p-6 sm:p-8" class="border-brand-200 bg-gradient-to-br from-brand-50 via-white to-cream-50">
+        <x-card padding="p-6 sm:p-8" class="border-brand-200">
             <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-5">
                 <div class="max-w-xl">
                     <span class="inline-flex items-center rounded-full bg-brand-100 px-3 py-1 text-xs font-bold text-brand-900">
