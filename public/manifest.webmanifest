@@ -1,0 +1,22 @@
+{
+  "name": "SisaGuna: Sisa MBG, jadi guna",
+  "short_name": "SisaGuna",
+  "description": "Menyalurkan surplus ompreng MBG sekolah yang masih aman kepada panti dan komunitas terdekat.",
+  "lang": "id",
+  "dir": "ltr",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#eef6f0",
+  "theme_color": "#165b3c",
+  "categories": ["food", "lifestyle", "social"],
+  "icons": [
+    { "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "Masuk", "short_name": "Masuk", "url": "/login", "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192" }] }
+  ]
+}

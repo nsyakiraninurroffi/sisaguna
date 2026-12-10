@@ -4,7 +4,13 @@
 <meta name="theme-color" content="#eef6f0">
 <title>@yield('title', config('app.name', 'SisaGuna')) - {{ config('app.name', 'SisaGuna') }}</title>
 <meta name="description" content="@yield('description', 'SisaGuna menyalurkan surplus ompreng MBG sekolah yang masih aman kepada panti dan komunitas, serta mengalihkan sisanya ke daur ulang. Sisa MBG, jadi guna.')">
+<link rel="manifest" href="{{ asset('manifest.webmanifest') }}">
 <link rel="icon" href="{{ asset('favicon.svg') }}" type="image/svg+xml">
+<link rel="apple-touch-icon" href="{{ asset('icons/apple-touch-icon.png') }}">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="SisaGuna">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="icon" href="{{ asset('favicon.ico') }}" sizes="any">
 @hasSection('seo')
     <link rel="canonical" href="{{ url('/') }}">

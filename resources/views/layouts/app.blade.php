@@ -247,6 +247,10 @@
                     </p>
                 </div>
 
+                <div data-pwa-install class="hidden">
+                    <x-button variant="secondary" type="button" class="w-full">Pasang aplikasi di layar utama</x-button>
+                </div>
+
                 <form method="POST" action="{{ route('logout') }}">
                     @csrf
                     <x-button variant="secondary" type="submit" class="w-full" loading-text="Keluar...">

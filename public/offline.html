@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="color-scheme" content="light dark">
+    <title>Sedang offline - SisaGuna</title>
+    <style>
+        :root { --bg: #eef6f0; --card: rgba(255,255,255,.75); --edge: rgba(255,255,255,.9); --text: #0c3523; --muted: #3f4f47; --solid: #165b3c; --on: #fff; }
+        @media (prefers-color-scheme: dark) { :root { --bg: #09110d; --card: rgba(255,255,255,.08); --edge: rgba(255,255,255,.16); --text: #e8f8ef; --muted: #b6c5bc; --solid: #7fdcae; --on: #052415; } }
+        * { box-sizing: border-box; }
+        body { margin: 0; min-height: 100vh; min-height: 100dvh; display: flex; align-items: center; justify-content: center; padding: 24px; background: var(--bg); color: var(--text); font-family: system-ui, -apple-system, "Segoe UI", sans-serif; }
+        main { width: 100%; max-width: 420px; background: var(--card); border: 1px solid var(--edge); border-radius: 28px; padding: 32px 24px; text-align: center; -webkit-backdrop-filter: blur(22px); backdrop-filter: blur(22px); }
+        h1 { margin: 0 0 8px; font-size: 22px; }
+        p { margin: 0 0 24px; line-height: 1.6; color: var(--muted); }
+        button { min-height: 44px; padding: 0 20px; border: 0; border-radius: 12px; background: var(--solid); color: var(--on); font: inherit; font-weight: 600; cursor: pointer; }
+        button:focus-visible { outline: 3px solid var(--text); outline-offset: 2px; }
+    </style>
+</head>
+<body>
+    <main>
+        <h1>Sedang offline</h1>
+        <p>SisaGuna butuh internet untuk menampilkan donasi terbaru. Periksa koneksi Anda lalu coba lagi.</p>
+        <button type="button" onclick="location.reload()">Coba lagi</button>
+    </main>
+</body>
+</html>

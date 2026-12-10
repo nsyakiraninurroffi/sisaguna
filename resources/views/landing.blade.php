@@ -240,6 +240,24 @@
                     </div>
                 @endforeach
             </div>
+
+            {{-- Pasang sebagai aplikasi web (PWA) --}}
+            <div class="mt-4 rounded-[var(--radius-card)] glass-inset p-4">
+                <p class="text-sm font-bold text-brand-900">Pasang langsung dari peramban</p>
+                <p class="mt-1 text-xs leading-relaxed text-gray-700">
+                    Tanpa unduhan. SisaGuna bisa dipasang ke layar utama dan dibuka seperti aplikasi biasa.
+                </p>
+                <div data-pwa-install class="mt-3 hidden">
+                    <x-button type="button">Pasang aplikasi</x-button>
+                </div>
+                <p data-pwa-installed class="mt-3 hidden text-sm font-semibold text-brand-800">SisaGuna sudah terpasang di perangkat ini.</p>
+                <p data-pwa-ios-guide class="mt-3 hidden rounded-xl bg-brand-50/80 p-3 text-xs leading-relaxed text-brand-900">
+                    Di iPhone: buka lewat Safari, ketuk tombol Bagikan, lalu pilih "Tambah ke Layar Utama".
+                </p>
+                <p class="mt-3 text-xs leading-relaxed text-gray-700">
+                    Di Android: buka menu peramban lalu pilih "Pasang aplikasi" atau "Tambahkan ke layar utama".
+                </p>
+            </div>
         </div>
     </section>
 

@@ -2,9 +2,11 @@ import './bootstrap';
 import { initMotion } from './motion';
 import { initTheme } from './theme';
 import { initLiquidTabbar } from './liquid-tabbar';
+import { initPwa } from './pwa';
 
 document.addEventListener('DOMContentLoaded', () => {
     initTheme();
+    initPwa();
     initLiquidTabbar();
     initMotion();
     initPasswordToggles();
