@@ -52,7 +52,7 @@
     class="group relative flex flex-col overflow-hidden"
 >
     @if ($donation->photo_path)
-        <div class="aspect-video w-full overflow-hidden border-b border-cream-200 bg-cream-100">
+        <div class="sg-skeleton aspect-video w-full overflow-hidden rounded-none border-0 border-b border-cream-200">
             <img
                 src="{{ route('donations.photo', $donation) }}"
                 alt="Foto makanan {{ $donation->menu_name }}"
