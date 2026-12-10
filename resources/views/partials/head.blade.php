@@ -39,6 +39,7 @@
         d.dataset.theme = dark ? 'dark' : 'light';
         d.dataset.themePref = theme;
         if (glass === 'solid') d.dataset.glass = 'solid';
+        if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) d.classList.add('sg-reveal');
         var brands = navigator.userAgentData && navigator.userAgentData.brands;
         if (glass !== 'solid' && brands && brands.some(function (b) { return b.brand === 'Chromium'; })) {
             d.classList.add('sg-refract');

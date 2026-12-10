@@ -172,7 +172,7 @@
         {{-- Header kaca. Di desktop, bar tab melayang di tengahnya. --}}
         <header class="sg-header glass glass-thin sg-vt-header">
             <div class="mx-auto flex h-16 max-w-6xl items-center justify-between gap-3 px-4 sm:px-6 lg:px-8">
-                <a href="{{ route($homeRoute) }}" class="min-w-0 rounded-xl" aria-label="{{ config('app.name', 'SisaGuna') }}, ke beranda">
+                <a href="{{ route($homeRoute) }}" class="inline-flex min-h-11 min-w-0 items-center rounded-xl" aria-label="{{ config('app.name', 'SisaGuna') }}, ke beranda">
                     <x-brand.logo size="sm" />
                 </a>
 

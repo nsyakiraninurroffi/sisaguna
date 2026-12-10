@@ -806,3 +806,48 @@ html[data-glass='solid'] {
         scale: 1;
     }
 }
+
+/*
+ * Ramah sentuh di layar kecil:
+ * - Kolom isian 16px agar Safari iOS tidak memperbesar halaman saat fokus.
+ * - Tautan paginasi minimal 44px agar mudah ditekan.
+ */
+@media (max-width: 767px) {
+    input:not([type='checkbox'], [type='radio'], [type='range'], [type='file']),
+    select,
+    textarea {
+        font-size: 16px;
+    }
+
+    nav[role='navigation'] a,
+    nav[role='navigation'] span[aria-disabled='true'] > span {
+        min-height: 44px;
+        align-items: center;
+    }
+}
+
+/*
+ * Animasi masuk blok konten (lihat resources/js/reveal.js).
+ * Hanya aktif bila pengguna tidak meminta gerakan dikurangi; failsafe memunculkan konten
+ * setelah 2,5 detik bila skrip tidak berjalan.
+ */
+@media (prefers-reduced-motion: no-preference) {
+    html.sg-reveal #konten-utama > * {
+        transition:
+            opacity var(--dur-base) var(--ease-out) var(--sg-delay, 0ms),
+            transform 420ms var(--ease-out) var(--sg-delay, 0ms);
+    }
+
+    html.sg-reveal #konten-utama > *:not([data-in]) {
+        opacity: 0;
+        transform: translate3d(0, 16px, 0);
+        animation: sg-reveal-failsafe 1ms linear 2.5s forwards;
+    }
+}
+
+@keyframes sg-reveal-failsafe {
+    to {
+        opacity: 1;
+        transform: none;
+    }
+}

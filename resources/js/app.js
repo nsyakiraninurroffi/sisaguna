@@ -3,12 +3,14 @@ import { initMotion } from './motion';
 import { initTheme } from './theme';
 import { initLiquidTabbar } from './liquid-tabbar';
 import { initPwa } from './pwa';
+import { initReveal } from './reveal';
 
 document.addEventListener('DOMContentLoaded', () => {
     initTheme();
     initPwa();
     initLiquidTabbar();
     initMotion();
+    initReveal();
     initPasswordToggles();
     initDemoAccountChips();
 });
