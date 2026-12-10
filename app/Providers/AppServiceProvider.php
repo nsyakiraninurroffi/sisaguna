@@ -49,6 +49,14 @@ class AppServiceProvider extends ServiceProvider
             return Limit::perMinute(30)->by((string) ($request->user()?->id ?: $request->ip()));
         });
 
+        // Batas permintaan API: umum per pengguna, login per IP
+        RateLimiter::for('api', function (Request $request): Limit {
+            return Limit::perMinute(60)->by((string) ($request->user()?->id ?: $request->ip()));
+        });
+        RateLimiter::for('api-login', function (Request $request): Limit {
+            return Limit::perMinute(10)->by((string) $request->ip());
+        });
+
         // Rate limit khusus polling daftar donasi mitra
         RateLimiter::for('mitra-feed', function (Request $request): Limit {
             return Limit::perMinute(30)->by((string) ($request->user()?->id ?: $request->ip()));

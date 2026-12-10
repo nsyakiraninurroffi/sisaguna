@@ -70,3 +70,12 @@ HTTP Request
   - `ActivityLogPolicy`: membatasi akses log aktivitas hanya untuk `admin`.
 - **Scheduler (`routes/console.php` & `app/Console/Commands/ExpireDonations.php`):**
   - Menjalankan `app:expire-donations` setiap menit untuk memperbarui status donasi kedaluwarsa secara otomatis.
+
+
+## API v1 dan autentikasi token
+
+`routes/api.php` memetakan endpoint JSON ke controller tipis di `app/Http/Controllers/Api/V1`. Controller memanggil
+Service, Policy, dan FormRequest yang sama dengan versi web, sehingga tidak ada aturan bisnis ganda.
+Autentikasi memakai `AuthenticateApiToken` dan `ApiTokenService` (tabel `api_tokens`, hash SHA-256, masa berlaku
+30 hari). Middleware ini dipasang sebelum route model binding agar tamu mendapat 401, bukan 404.
+Rincian endpoint ada di `docs/API.md`.

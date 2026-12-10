@@ -137,7 +137,7 @@ class SecurityHardeningTest extends TestCase
      */
     public function test_audit_seluruh_rute_selain_whitelist_mengarahkan_tamu_ke_login(): void
     {
-        $whitelistNames = ['home', 'login', 'login.attempt'];
+        $whitelistNames = ['home', 'login', 'login.attempt', 'api.v1.auth.login'];
         $whitelistUris = ['up'];
 
         $routes = collect(Route::getRoutes()->getRoutes())
@@ -157,6 +157,18 @@ class SecurityHardeningTest extends TestCase
 
         foreach ($routes as $route) {
             $middlewares = $route->gatherMiddleware();
+
+            // Rute API memakai token Bearer: tamu mendapat 401 JSON, bukan redirect
+            if (str_starts_with($route->uri(), 'api/')) {
+                $this->assertContains('auth.token', $middlewares, "Rute API [{$route->uri()}] tidak dilindungi auth.token.");
+
+                $uriApi = '/'.preg_replace('/\{[^}]+\}/', '1', $route->uri());
+                $metode = collect($route->methods())->first(fn (string $m): bool => ! in_array($m, ['HEAD', 'OPTIONS'], true)) ?? 'GET';
+                $this->json($metode, $uriApi)->assertStatus(401);
+
+                continue;
+            }
+
             $this->assertContains(
                 'auth',
                 $middlewares,
