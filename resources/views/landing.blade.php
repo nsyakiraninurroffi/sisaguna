@@ -36,37 +36,28 @@
                 </div>
             </div>
 
-            {{-- Ilustrasi: tiga kartu kaca bertumpuk (dekoratif) --}}
-            <div class="relative mx-auto w-full max-w-md lg:col-span-5" aria-hidden="true">
-                <div class="glass rounded-[var(--radius-panel)] p-4 sm:p-5">
+            {{-- Panel langit dengan maskot Guna: berganti pagi, siang, sore mengikuti jam --}}
+            <div class="relative mx-auto w-full max-w-md lg:col-span-5">
+                <x-langit class="aspect-[4/5] sm:aspect-[5/6]" />
+
+                <div class="glass absolute -bottom-10 -right-3 hidden w-60 rounded-[var(--radius-card)] p-3.5 sm:block" aria-hidden="true">
                     <div class="flex items-center justify-between">
-                        <span class="inline-flex items-center gap-2 text-xs font-bold text-brand-800">
-                            <x-nav-icon name="box" class="h-4 w-4" /> Contoh tampilan
+                        <span class="inline-flex items-center gap-1.5 text-[11px] font-bold text-brand-800">
+                            <x-nav-icon name="box" class="h-3.5 w-3.5" /> Contoh tampilan
                         </span>
-                        <span class="rounded-full bg-solid px-2.5 py-0.5 text-[11px] font-bold text-on-solid">Distribusi</span>
+                        <span class="rounded-full bg-solid px-2 py-0.5 text-[10px] font-bold text-on-solid">Distribusi</span>
                     </div>
-                    <p class="mt-3 text-base font-bold text-brand-900">Nasi ayam dan tumis buncis</p>
-                    <p class="text-xs text-gray-700">Ompreng tersegel &middot; jarak terdekat lebih dulu</p>
-                    <div class="mt-4 rounded-2xl glass-inset p-3">
-                        <div class="flex items-center justify-between text-xs font-bold text-brand-900">
+                    <p class="mt-2 text-sm font-bold text-brand-900">Nasi ayam dan tumis buncis</p>
+                    <div class="mt-2 rounded-xl glass-inset p-2">
+                        <div class="flex items-center justify-between text-[11px] font-bold text-brand-900">
                             <span>Sisa waktu aman</span><span>2 jam 10 menit</span>
                         </div>
-                        <div class="mt-2 h-2 overflow-hidden rounded-full bg-cream-200">
+                        <div class="mt-1.5 h-1.5 overflow-hidden rounded-full bg-cream-200">
                             <div class="h-full w-3/5 rounded-full bg-solid"></div>
                         </div>
                     </div>
-                    <div class="mt-4 grid grid-cols-2 gap-3">
-                        <div class="rounded-2xl glass-inset p-3 text-center">
-                            <x-nav-icon name="plus" class="mx-auto h-5 w-5 text-brand-700" />
-                            <p class="mt-1 text-xs font-bold text-brand-900">Klaim</p>
-                        </div>
-                        <div class="rounded-2xl glass-inset p-3 text-center">
-                            <x-nav-icon name="clipboard" class="mx-auto h-5 w-5 text-accent-700" />
-                            <p class="mt-1 text-xs font-bold text-brand-900">Tercatat</p>
-                        </div>
-                    </div>
                 </div>
-                <div class="glass absolute -bottom-6 -left-3 hidden rounded-full px-4 py-2.5 text-xs font-bold text-brand-900 sm:inline-flex sm:items-center sm:gap-2">
+                <div class="glass absolute -bottom-4 left-4 hidden rounded-full px-3.5 py-2 text-xs font-bold text-brand-900 sm:inline-flex sm:items-center sm:gap-2" aria-hidden="true">
                     <span class="h-2 w-2 rounded-full bg-accent-500"></span> Aturan {{ $jamMaks }} jam BGN
                 </div>
             </div>
@@ -83,7 +74,7 @@
                 ] as [$label, $nilai, $satuan])
                     <div class="glass-card rounded-[var(--radius-card)] p-4 sm:p-5">
                         <dt class="text-xs font-bold uppercase tracking-wide text-gray-700">{{ $label }}</dt>
-                        <dd class="mt-1.5 text-2xl font-bold text-brand-900 sm:text-3xl">
+                        <dd data-countup class="mt-1.5 text-2xl font-bold text-brand-900 sm:text-3xl">
                             @if ($nilai === null)
                                 {{ \App\Support\Angka::format((float) $dampak["tingkat_penyelamatan"], 1) }}%
                             @else

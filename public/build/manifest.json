@@ -24,7 +24,7 @@
     "src": "node_modules/@fontsource/plus-jakarta-sans/files/plus-jakarta-sans-latin-700-normal.woff2"
   },
   "resources/css/app.css": {
-    "file": "assets/app-DpBl9m_Q.css",
+    "file": "assets/app-jRQkzAzr.css",
     "src": "resources/css/app.css",
     "isEntry": true,
     "name": "app",
@@ -33,7 +33,7 @@
     ]
   },
   "resources/js/app.js": {
-    "file": "assets/app-DvPAtn66.js",
+    "file": "assets/app-usSHpdzy.js",
     "name": "app",
     "src": "resources/js/app.js",
     "isEntry": true

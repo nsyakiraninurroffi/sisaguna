@@ -4,8 +4,8 @@
  * Animasi hanya pada toast dan menghormati prefers-reduced-motion.
  */
 
-const DUR_FAST = 160;
-const DUR_BASE = 240;
+const DUR_FAST = 200;
+const DUR_BASE = 360;
 
 const EASE_OUT = 'cubic-bezier(0.22, 1, 0.36, 1)';
 

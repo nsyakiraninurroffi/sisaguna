@@ -23,18 +23,8 @@
                     </p>
                 </div>
 
-                {{-- Ilustrasi SVG Ringkas --}}
-                <div class="rounded-2xl bg-white/10 p-4 border border-white/15">
-                    <svg viewBox="0 0 280 120" class="w-full h-auto" aria-hidden="true">
-                        <circle cx="48" cy="60" r="28" fill="#dff2e5" fill-opacity="0.22" />
-                        <path d="M35 62c0 8.5 5.8 15 13 15s13-6.5 13-15H35Z" fill="#ffffff" />
-                        <path d="M48 39c3 1.8 4.5 4.2 4.5 6.8a4.5 4.5 0 1 1-9 0c0-2.6 1.5-5 4.5-6.8Z" fill="#ffc694" />
-                        <path d="M84 60h48" stroke="#ffffff" stroke-width="2.5" stroke-dasharray="5 4" stroke-linecap="round" />
-                        <rect x="142" y="34" width="114" height="52" rx="12" fill="#ffffff" fill-opacity="0.95" />
-                        <rect x="156" y="47" width="58" height="7" rx="3.5" fill="#165b3c" />
-                        <rect x="156" y="61" width="84" height="6" rx="3" fill="#6b7280" />
-                    </svg>
-                </div>
+                {{-- Langit dan maskot Guna: menyapa saat email diketik --}}
+                <x-langit :chips="false" bind="login" class="aspect-[4/3] w-full" />
 
                 <ul class="space-y-3 text-xs text-brand-50">
                     <li class="flex items-start gap-2.5">
@@ -54,6 +44,10 @@
 
             {{-- Kolom Kanan: Form Masuk + Chip Akun Demo (khusus APP_ENV=local) --}}
             <div class="lg:col-span-7 space-y-5">
+                <div class="flex items-end gap-3 px-1 lg:hidden">
+                    <x-maskot class="w-20 shrink-0" bubble-side="right" bind="login" bubble="Halo! Masuk dulu, yuk." />
+                </div>
+
                 <x-card glass padding="p-6 sm:p-8">
                     <div class="mb-6">
                         <span class="inline-flex items-center rounded-full border border-brand-200 bg-brand-50 px-3 py-1 text-xs font-semibold text-brand-900">
@@ -77,7 +71,7 @@
                         </x-alert>
                     @endif
 
-                    <form method="POST" action="{{ route('login.attempt') }}" class="space-y-4">
+                    <form method="POST" action="{{ route('login.attempt') }}" class="space-y-4" data-mascot-form @if ($errors->any()) data-mascot-error @endif>
                         @csrf
 
                         <x-input

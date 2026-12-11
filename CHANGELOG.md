@@ -1,5 +1,34 @@
 # Changelog
 
+## Motion tenang, navbar baru, maskot, dan langit (branch `feat/motion-tenang`)
+
+### Diubah
+- Motion dibuat tenang dan fisik: durasi 200/360/560 ms, kurva tanpa overshoot (tidak ada pegas memantul),
+  lensa tab bar kini teredam kritis dengan peregangan sangat tipis, skala tekan 1,05 (sebelumnya 1,14).
+- Transisi halaman memakai blur dan pudar halus, bukan potong mendadak. Konten halaman muncul bergantian
+  (naik 12 px, 560 ms) dan mati bila pengguna meminta gerakan dikurangi.
+- Navbar: di desktop berupa panel kaca melayang berisi logo, navigasi, dan akun yang sejajar dengan lebar konten
+  (label tab tidak terpotong lagi di layar 1024 px); di HP bilah header tipis dengan tab bar melayang di bawah.
+- Header publik (beranda dan login) mengikuti gaya yang sama. Footer dibuat ringkas.
+- Kolom isian 16 px di HP (Safari iOS tidak zoom otomatis), target sentuh minimal 44 px.
+
+### Ditambahkan
+- Maskot "Guna" (daun, karakter orisinal, SVG murni): bernapas, berkedip, menoleh mengikuti kursor atau jari,
+  gelembung ucapan dengan titik mengetik, dan ganti pose dengan efek digores seperti kartu undian
+  (jalur zigzag, serpihan daun). Menyapa di login saat email diketik, menutup mata saat kata sandi diisi.
+- Panel langit pagi / siang / sore mengikuti jam perangkat, dengan matahari dan bulan bergerak di busur,
+  serta tint tipis pada latar seluruh halaman. Pilihan Pagi/Siang/Sore memberi pratinjau.
+- Dashboard admin: indikator air cair untuk Tingkat Penyelamatan (canvas, riak 64 kolom, gelembung, buih,
+  goyang saat perangkat dimiringkan, sentuh untuk memberi riak), angka menghitung naik, grafik mingguan
+  yang bisa disentuh atau dipilih lewat keyboard dengan pembacaan angka, batang tumbuh bergantian.
+- Penanda segmen (pilihan tema) meluncur ke pilihan aktif.
+- Kartu donasi membesar menjadi halaman detail lewat View Transitions lintas dokumen (Chromium).
+
+### Catatan
+- Terinspirasi dari dua referensi prompt (onboarding burung hantu dan app kesehatan Pulse oleh Ayoub Kada).
+  Tidak ada karakter, aset, atau kode yang disalin; maskot dan simulasi air dibuat khusus untuk SisaGuna.
+- Tes `UiPolishTest` diperbarui: angka menghitung naik kini menjadi fitur yang diharapkan.
+
 ## Redesign Liquid Glass (branch `feat/liquid-glass-redesign`)
 
 ### Ditambahkan

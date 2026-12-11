@@ -43,7 +43,7 @@
             </x-slot:actions>
         </x-page-header>
 
-        <x-card padding="p-5 sm:p-8" data-countdown-wrapper>
+        <x-card padding="p-5 sm:p-8" data-countdown-wrapper data-vt-detail>
             <div class="flex flex-wrap items-center gap-2">
                 <x-status-badge :status="$donation->status" />
                 <x-status-badge :status="$donation->route" />

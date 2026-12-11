@@ -280,7 +280,10 @@ class UiPolishTest extends TestCase
             ->assertSee('role="status"', false)
             ->assertSee('data-toast-close', false)
             ->assertSee('data-toast-progress', false)
-            ->assertDontSee('data-countup', false);
+            // Angka dampak menghitung naik saat terlihat (dimatikan JS bila gerakan dikurangi)
+            ->assertSee('data-countup', false)
+            ->assertSee('data-gauge', false)
+            ->assertSee('data-chart-readout', false);
 
         Claim::factory()->create([
             'food_donation_id' => $donasi->id,

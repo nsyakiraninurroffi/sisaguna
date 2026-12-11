@@ -48,6 +48,7 @@
                         'route' => 'pic.donations.create',
                         'active' => 'pic.donations.create',
                         'icon' => 'plus',
+                        'primary' => true,
                     ],
                     [
                         'label' => 'Donasi Saya',
@@ -169,16 +170,25 @@
     @endif
 
     @auth
-        {{-- Header kaca. Di desktop, bar tab melayang di tengahnya. --}}
-        <header class="sg-header glass glass-thin sg-vt-header">
-            <div class="mx-auto flex h-16 max-w-6xl items-center justify-between gap-3 px-4 sm:px-6 lg:px-8">
-                <a href="{{ route($homeRoute) }}" class="min-w-0 rounded-xl" aria-label="{{ config('app.name', 'SisaGuna') }}, ke beranda">
+        {{--
+            Header: di HP berupa bilah tipis dengan tab bar melayang di bawah layar; di desktop berupa
+            panel kaca melayang berisi logo, navigasi, dan akun. Tab bar sengaja berada di dalam
+            header tetapi header sendiri tidak memakai blur, view-transition-name, atau filter apa pun (semuanya membuat
+            backdrop root dan fixed containing block) supaya tab bar tetap fixed dan blur-nya bekerja di HP.
+        --}}
+        <header class="sg-header">
+            <div class="sg-header-inner">
+                <div class="sg-header-bg sg-vt-header glass glass-thin" aria-hidden="true"></div>
+
+                <a href="{{ route($homeRoute) }}" class="sg-header-logo inline-flex min-h-11 min-w-0 items-center rounded-xl" aria-label="{{ config('app.name', 'SisaGuna') }}, ke beranda">
                     <x-brand.logo size="sm" />
                 </a>
 
-                <div class="flex min-w-0 items-center gap-3">
+                <x-liquid-tabbar :items="$navLinks" />
+
+                <div class="sg-header-user flex min-w-0 items-center gap-3">
                     <p class="hidden min-w-0 text-right leading-tight sm:block">
-                        <span class="block max-w-[14rem] truncate text-sm font-bold text-brand-900">{{ auth()->user()->name }}</span>
+                        <span class="block max-w-[12rem] truncate text-sm font-bold text-brand-900">{{ auth()->user()->name }}</span>
                         <span class="block truncate text-xs font-semibold text-brand-800">{{ auth()->user()->role_label }}</span>
                     </p>
                     <x-theme-switcher variant="button" />
@@ -186,11 +196,9 @@
             </div>
         </header>
 
-        <x-liquid-tabbar :items="$navLinks" />
-
         {{-- Konten utama --}}
         <div class="flex-1 flex flex-col min-w-0">
-            <main id="konten-utama" tabindex="-1" class="flex-1 w-full max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 sm:pt-8 pb-8 min-w-0 focus:outline-none">
+            <main id="konten-utama" tabindex="-1" class="flex-1 w-full max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 sm:pt-8 lg:pt-10 pb-8 min-w-0 focus:outline-none">
                 @yield('content')
             </main>
 

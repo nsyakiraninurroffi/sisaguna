@@ -2,8 +2,8 @@
  * Liquid tab bar: lensa kaca yang meluncur di antara tab dengan fisika pegas.
  *
  * Perilaku:
- *  - spring-slide dengan sedikit overshoot (keyframe dihitung dari persamaan pegas teredam)
- *  - squash-and-stretch sesuai kecepatan lensa
+ *  - meluncur dengan pegas yang sedikit memantul seperti kaca (keyframe dari persamaan pegas teredam)
+ *  - squash-and-stretch tipis sesuai kecepatan lensa
  *  - press: bar dan lensa membesar, kaca lebih bening (diatur CSS lewat data-pressed)
  *  - drag/scrub: lensa mengikuti jari, rubber-band di tepi, lepas = snap lalu pindah halaman
  *  - lintas halaman: View Transitions (CSS) atau, bila tidak didukung, animasi dari tab lama
@@ -15,17 +15,21 @@ const DRAG_THRESHOLD = 6;
 const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 const supportsViewTransitions = typeof window.CSSViewTransitionRule !== 'undefined';
 
-/** Frame animasi pegas teredam dari `from` ke `to` (satuan px). */
+/**
+ * Frame animasi untuk lensa dari `from` ke `to` (px): pegas teredam sedikit kurang (zeta 0,66)
+ * sehingga melewati tujuan sekitar 6 persen lalu mengendap, seperti kaca yang dilepas.
+ * Peregangan (squash) tipis mengikuti kecepatan.
+ */
 function springFrames(from, to, itemWidth) {
-    const zeta = 0.7;
-    const omega = 12;
+    const zeta = 0.66;
+    const omega = 11;
     const omegaD = omega * Math.sqrt(1 - zeta * zeta);
-    const duration = 0.7;
-    const steps = 42;
+    const duration = 0.9;
+    const steps = 56;
     const d0 = from - to;
     const dist = Math.abs(d0);
     const position = (t) =>
-        to + Math.exp(-zeta * omega * t) * (d0 * Math.cos(omegaD * t) + ((zeta * omega * d0) / omegaD) * Math.sin(omegaD * t));
+        to + d0 * Math.exp(-zeta * omega * t) * (Math.cos(omegaD * t) + ((zeta * omega) / omegaD) * Math.sin(omegaD * t));
 
     const xs = [];
     for (let i = 0; i <= steps; i++) xs.push(position((i / steps) * duration));
@@ -33,7 +37,7 @@ function springFrames(from, to, itemWidth) {
 
     const velocities = xs.map((x, i) => (i === 0 ? 0 : Math.abs(x - xs[i - 1])));
     const vMax = Math.max(...velocities, 0.0001);
-    const amplitude = Math.min(0.14 + (0.1 * dist) / Math.max(itemWidth, 1), 0.34);
+    const amplitude = Math.min(0.04 + (0.04 * dist) / Math.max(itemWidth, 1), 0.09);
 
     return {
         duration: duration * 1000,
@@ -226,7 +230,7 @@ function initTabbar(bar) {
             const go = () => {
                 window.location.href = target.href;
             };
-            reduceMotion.matches ? go() : Promise.race([snap, new Promise((r) => setTimeout(r, 260))]).then(go);
+            reduceMotion.matches ? go() : Promise.race([snap, new Promise((r) => setTimeout(r, 360))]).then(go);
         } else {
             snap.then(() => target.click());
         }

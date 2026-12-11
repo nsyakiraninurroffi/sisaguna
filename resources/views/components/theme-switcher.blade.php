@@ -12,7 +12,7 @@
         <x-nav-icon name="sun" class="hidden h-5 w-5 dark:block" />
     </button>
 @else
-    <div {{ $attributes->class(['sg-segment']) }} role="group" aria-label="Tema tampilan">
+    <div {{ $attributes->class(['sg-segment']) }} style="--seg-n: 3; --seg-i: 0;" role="group" aria-label="Tema tampilan">
         <button type="button" data-theme-set="light" aria-pressed="false">
             <x-nav-icon name="sun" class="h-4 w-4" /> Terang
         </button>
