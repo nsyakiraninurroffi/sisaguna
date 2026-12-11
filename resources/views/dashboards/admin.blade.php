@@ -2,6 +2,7 @@
 @extends('layouts.app')
 
 @section('title', 'Dashboard Admin')
+@section('live', 'halaman')
 
 @section('content')
     @php
@@ -85,9 +86,9 @@
         {{-- Tingkat penyelamatan: indikator air cair, sentuh untuk memberi riak --}}
         <x-card padding="p-5 sm:p-6">
             <div class="flex flex-col items-center gap-5 sm:flex-row sm:gap-8">
-                <div class="sg-gauge shrink-0" data-gauge data-value="{{ $impact['tingkat_penyelamatan'] }}" role="img" aria-label="Tingkat penyelamatan {{ Angka::format($impact['tingkat_penyelamatan'], 1) }} persen">
+                <div class="sg-gauge shrink-0" data-gauge data-live-keep="gauge" data-value="{{ $impact['tingkat_penyelamatan'] }}" role="img" aria-label="Tingkat penyelamatan {{ Angka::format($impact['tingkat_penyelamatan'], 1) }} persen">
                     <canvas aria-hidden="true"></canvas>
-                    <span class="sg-gauge-value" data-countup>{{ Angka::format($impact['tingkat_penyelamatan'], 1) }}%</span>
+                    <span class="sg-gauge-value" data-countup data-live-text>{{ Angka::format($impact['tingkat_penyelamatan'], 1) }}%</span>
                 </div>
                 <div class="min-w-0 text-center sm:text-left">
                     <p class="text-xs font-semibold uppercase tracking-wide text-brand-900">Tingkat Penyelamatan</p>

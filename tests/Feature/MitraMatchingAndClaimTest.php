@@ -266,8 +266,9 @@ class MitraMatchingAndClaimTest extends TestCase
             ->assertRedirect(route('mitra.donations.index'))
             ->assertSessionHasErrors('claim');
 
+        // Penutupan malas saat permintaan masuk sudah menandai donasi lewat batas sebagai kedaluwarsa
         $this->assertDatabaseCount('claims', 0);
-        $this->assertSame('tersedia', $donation->fresh()->status);
+        $this->assertSame('kedaluwarsa', $donation->fresh()->status);
     }
 
     /**

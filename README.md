@@ -11,7 +11,8 @@ Aplikasi web penyaluran sisa Makanan Bergizi Gratis (MBG) sekolah berbasis Larav
 - **Gerbang Keamanan Pangan Otomatis (Aturan BGN):** Menentukan jalur **Distribusi** atau **Daur Ulang** secara otomatis berdasarkan jenis makanan (`makanan_matang` maksimal 4 jam sejak matang atau `kemasan` hingga akhir hari tanggal kedaluwarsa) serta kondisi penyajian (`tersegel` wajib untuk distribusi).
 - **Pencocokan Berbasis Jarak (Haversine):** Mengurutkan donasi tersedia terdekat dari sekolah ke koordinat lokasi mitra terverifikasi serta mencegah klaim ganda dengan penguncian transaksi database (`lockForUpdate`).
 - **Reroute Penolakan Otomatis:** Donasi jalur distribusi yang ditolak mitra saat serah terima di lapangan otomatis dialihkan ke jalur `daur_ulang` berstatus `tersedia` agar masih dapat diambil dalam jendela daur ulang.
-- **Penanganan Kedaluwarsa Terjadwal:** Scheduler Laravel setiap menit memproses donasi yang melewati batas aman distribusi atau jendela pengambilan daur ulang, sekaligus membatalkan klaim yang belum dijemput.
+- **Penanganan Kedaluwarsa Terjadwal:** Scheduler Laravel setiap menit (dan, bila scheduler belum dijalankan, otomatis saat ada pengguna aktif, paling sering tiap 15 detik) memproses donasi yang melewati batas aman distribusi atau jendela pengambilan daur ulang, sekaligus membatalkan klaim yang belum dijemput.
+- **Pembaruan Langsung (realtime):** Layar admin, PIC, dan mitra berubah sendiri tanpa memuat ulang halaman. Browser menanyakan token versi ringan tiap 5 detik (hanya saat tab terlihat); saat token berubah, bagian halaman yang relevan diganti dengan halus. Donasi baru muncul di layar mitra, klaim muncul di layar PIC dan admin, dan mitra baru otomatis dipindah saat diverifikasi. Tanpa WebSocket atau library tambahan, jadi tetap jalan di `php artisan serve` atau XAMPP.
 - **Dashboard Dampak & Ekspor CSV:** Statistik porsi tersalurkan, didaur ulang, kedaluwarsa, persentase penyelamatan, estimasi kg, grafik tren 8 minggu, manajemen verifikasi mitra, log aktivitas audit, dan ekspor laporan CSV UTF-8 BOM.
 - **Tampilan Liquid Glass (terinspirasi iOS 26):** Kaca bertingkat, latar mesh hidup, mode **terang dan gelap** (ikut sistem, bisa diganti manual, tanpa kilatan), pengaturan **Kaca solid**, serta dukungan `prefers-reduced-motion`, `prefers-reduced-transparency`, dan kontras tinggi.
 - **Liquid Tab Bar:** Lensa kaca meluncur dengan fisika pegas, melar saat bergerak, membesar saat ditekan, bisa digeser (drag) dengan rubber-band, transisi halaman lintas dokumen, dan navigasi keyboard.
@@ -102,6 +103,8 @@ Aplikasi web penyaluran sisa Makanan Bergizi Gratis (MBG) sekolah berbasis Larav
 
 ## Menjalankan Scheduler Kedaluwarsa
 
+Scheduler bersifat **opsional untuk demo lokal**: selama ada pengguna yang membuka aplikasi, donasi yang melewati batas ditutup otomatis (paling sering tiap 15 detik) lewat middleware `ProcessExpiredDonations`. Di server sungguhan tetap jalankan scheduler agar penutupan tidak bergantung pada lalu lintas.
+
 Untuk memproses donasi yang melewati batas aman distribusi (`safe_until`) atau batas pengambilan daur ulang secara otomatis setiap menit, jalankan perintah berikut di **terminal terpisah**:
 
 ```powershell
@@ -113,6 +116,26 @@ Untuk menguji pemrosesan kedaluwarsa secara manual satu kali:
 ```powershell
 php artisan app:expire-donations
 ```
+
+---
+
+## Menyegarkan Data Demo dan Menguji Realtime
+
+Donasi demo dibuat relatif terhadap waktu `migrate --seed` dijalankan. Karena batas aman makanan matang hanya 4 jam, **segarkan data demo setiap kali akan menguji** supaya selalu ada donasi yang masih aktif:
+
+```powershell
+php artisan app:demo-segarkan
+```
+
+Perintah ini mengganti donasi aktif (beserta klaimnya) dengan set baru dari waktu sekarang. Donasi historis 8 minggu untuk grafik dashboard tidak disentuh. Tambahkan `--force` untuk melewati konfirmasi.
+
+Untuk melihat pembaruan langsung, buka dua jendela browser (atau satu jendela biasa dan satu jendela penyamaran) dengan akun berbeda, lalu:
+
+1. Masuk sebagai mitra distribusi dan buka **Donasi Tersedia**.
+2. Di terminal, jalankan `php artisan app:demo-donasi-baru`. Dalam sekitar 5 detik donasi baru muncul di layar mitra dan lencana navigasi bertambah, tanpa reload.
+3. Klaim donasi itu sebagai mitra, lalu lihat dashboard PIC dan admin berubah sendiri.
+
+Titik hijau di pojok kanan atas header menandakan layar terhubung langsung (abu-abu bila koneksi terputus).
 
 ---
 

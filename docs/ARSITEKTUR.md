@@ -63,6 +63,7 @@ HTTP Request
   - `EnsureVerifiedMitra` (`verified.mitra`): memblokir mitra dengan `is_verified = false` mengakses fitur donasi tersedia & klaim (`403`).
   - `CheckIdleSessionTimeout`: otomatis logout dan redirect ke login apabila sesi tidak aktif lebih dari 30 menit.
   - `SecurityHeaders`: menyuntikkan header HTTP anti-clickjacking, `nosniff`, referrer policy, dan permissions policy.
+  - `ProcessExpiredDonations` (`donasi.kedaluwarsa`): menutup donasi lewat batas secara malas saat ada permintaan masuk (kunci cache 15 detik), sehingga status tetap akurat walau scheduler belum berjalan.
 - **Policies (`app/Policies/*`):**
   - `FoodDonationPolicy`: membatasi akses lihat detail/foto donasi (`pic` pemilik, `admin`, atau `mitra` terverifikasi untuk donasi `tersedia` sesuai jalur atau donasi yang diklaimnya), buat (`pic`), klaim (`mitra` terverifikasi), dan ekspor (`admin`).
   - `ClaimPolicy`: memastikan hanya `mitra` terverifikasi pemilik klaim yang dapat memproses `selesai` atau `tolak`.
@@ -79,3 +80,22 @@ Service, Policy, dan FormRequest yang sama dengan versi web, sehingga tidak ada 
 Autentikasi memakai `AuthenticateApiToken` dan `ApiTokenService` (tabel `api_tokens`, hash SHA-256, masa berlaku
 30 hari). Middleware ini dipasang sebelum route model binding agar tamu mendapat 401, bukan 404.
 Rincian endpoint ada di `docs/API.md`.
+
+## Pembaruan langsung (realtime)
+
+Tanpa WebSocket atau library tambahan (agar jalan di `php artisan serve` satu proses), pembaruan langsung memakai
+polling ringan berbasis token versi:
+
+1. `LiveUpdateService::token()` menghitung hash dari agregat (jumlah baris dan waktu ubah terakhir) data yang
+   relevan bagi pengguna: admin melihat semua donasi, klaim, mitra, dan log; PIC hanya donasi miliknya beserta
+   klaimnya; mitra hanya klaimnya sendiri, status verifikasinya, dan donasi pada jalur yang ia layani.
+2. `GET /langsung` (`LiveUpdateController`, `throttle:live-updates` 40/menit) mengembalikan `{token, badge}`.
+3. `resources/js/live.js` menanyakannya tiap 5 detik saat tab terlihat. Bila token berubah, halaman bermode
+   `halaman` mengambil ulang URL-nya dan mengganti isi `#konten-utama`; halaman bermode `daftar` (donasi tersedia
+   mitra) cukup memicu muat ulang daftarnya sendiri. Elemen berat bertanda `data-live-keep` (kanvas air) dipindahkan,
+   bukan dibuat ulang. Penggantian ditunda bila pengguna sedang mengetik, dialog terbuka, atau formulir dikirim.
+4. Halaman ikut serta dengan mengisi `@section('live', 'halaman')` atau `'daftar'`.
+
+Cache ringkasan dampak dihapus otomatis tiap `FoodDonation` atau `Claim` berubah (`booted()`), sehingga dashboard
+admin langsung akurat. Polling latar belakang tidak dihitung sebagai aktivitas untuk batas idle 30 menit
+(lihat `docs/KEAMANAN.md`).

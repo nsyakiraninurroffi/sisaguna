@@ -1,5 +1,27 @@
 # Changelog
 
+## Realtime, data demo segar, dan navbar kaca ringkas (branch `feat/navbar-pulse`)
+
+### Ditambahkan
+- **Pembaruan langsung lintas peran:** token versi per pengguna (`GET /langsung`), polling 5 detik saat tab terlihat,
+  konten halaman diganti halus bila data berubah. Donasi baru muncul di layar mitra, klaim muncul di layar PIC dan
+  admin, dan mitra yang baru diverifikasi otomatis dipindah ke dashboard. Lencana navigasi ikut diperbarui.
+- Titik status "terhubung langsung" di header, dan pengumuman `aria-live` untuk pembaca layar.
+- Middleware `ProcessExpiredDonations`: donasi lewat batas ditutup otomatis saat ada pengguna aktif, jadi status tetap
+  akurat tanpa scheduler (scheduler tetap ada untuk server sungguhan).
+- Perintah `app:demo-segarkan` (membuat ulang donasi aktif demo dari waktu sekarang, data historis tetap) dan
+  `app:demo-donasi-baru` (satu donasi baru untuk memperlihatkan realtime).
+- Tes: `LiveUpdateTest` dan `DemoCommandTest`.
+
+### Diubah
+- Tab bar menjadi pil kaca ringkas: hanya ikon di HP (nama tetap untuk pembaca layar), ikon tak aktif lebih redup,
+  lensa kaca dengan tepi berkilau berlapis, tekan membesarkan 6 persen, dan pegas sedikit memantul. Aksi "Catat"
+  untuk PIC berupa cakram putih.
+- Cache ringkasan dampak dihapus otomatis saat donasi atau klaim berubah (sebelumnya baru segar setelah 60 detik).
+- Polling latar belakang tidak lagi memperpanjang batas idle 30 menit, termasuk feed donasi mitra yang sebelumnya
+  menjaga sesi tetap hidup tanpa batas.
+- Gauge air dashboard admin menerima nilai baru tanpa dibuat ulang.
+
 ## Motion tenang, navbar baru, maskot, dan langit (branch `feat/motion-tenang`)
 
 ### Diubah

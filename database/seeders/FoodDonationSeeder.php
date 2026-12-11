@@ -15,6 +15,7 @@ use Carbon\Carbon;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
 
 class FoodDonationSeeder extends Seeder
 {
@@ -57,6 +58,54 @@ class FoodDonationSeeder extends Seeder
         }
 
         Cache::forget(ImpactService::CACHE_KEY);
+    }
+
+    /**
+     * Mengganti donasi aktif demo dengan set baru yang waktunya dihitung dari sekarang.
+     *
+     * Donasi historis 8 minggu (penanda `[Historis 8 Minggu]`) tidak disentuh. Donasi lain beserta
+     * klaimnya dihapus, termasuk fotonya, lalu 9 donasi demo dibuat ulang sehingga selalu ada yang
+     * masih dalam jendela aman 4 jam saat demo atau penilaian berlangsung.
+     */
+    public function segarkanDonasiAktif(): int
+    {
+        [$pic, $distribusi1, $distribusi2, $daurUlang] = $this->akunDemo();
+
+        if (! $pic || ! $distribusi1 || ! $distribusi2 || ! $daurUlang) {
+            return 0;
+        }
+
+        $lama = FoodDonation::query()
+            ->where(fn ($q) => $q->whereNull('notes')->orWhere('notes', 'not like', self::HISTORIS_MARKER.'%'));
+
+        foreach ((clone $lama)->whereNotNull('photo_path')->pluck('photo_path') as $foto) {
+            Storage::disk('private')->delete($foto);
+        }
+        $lama->delete();
+
+        $this->isiDonasiAktifDemo($pic, $distribusi1, $distribusi2, $daurUlang);
+        Cache::forget(ImpactService::CACHE_KEY);
+
+        return FoodDonation::query()
+            ->where(fn ($q) => $q->whereNull('notes')->orWhere('notes', 'not like', self::HISTORIS_MARKER.'%'))
+            ->count();
+    }
+
+    /**
+     * Akun demo yang dipakai seeder: PIC, dua mitra distribusi, dan satu mitra daur ulang.
+     *
+     * @return array{0: ?User, 1: ?User, 2: ?User, 3: ?User}
+     */
+    private function akunDemo(): array
+    {
+        $cari = fn (string $email): ?User => User::query()->where('email', $email)->first();
+
+        return [
+            $cari('pic@foodrescue.test'),
+            $cari('distribusi1@foodrescue.test'),
+            $cari('distribusi2@foodrescue.test'),
+            $cari('daurulang@foodrescue.test'),
+        ];
     }
 
     /**

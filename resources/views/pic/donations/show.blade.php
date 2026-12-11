@@ -2,6 +2,7 @@
 @extends('layouts.app')
 
 @section('title', 'Detail Donasi')
+@section('live', 'halaman')
 
 @section('content')
     @php
