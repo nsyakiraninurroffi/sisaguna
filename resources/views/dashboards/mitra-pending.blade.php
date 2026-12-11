@@ -1,6 +1,7 @@
 @extends('layouts.app')
 
 @section('title', 'Menunggu Verifikasi Admin')
+@section('live', 'halaman')
 
 @section('content')
     <div class="mx-auto max-w-2xl py-4 sm:py-8">

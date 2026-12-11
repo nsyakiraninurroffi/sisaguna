@@ -1,6 +1,7 @@
 @extends('layouts.app')
 
 @section('title', 'Kelola Verifikasi Mitra')
+@section('live', 'halaman')
 
 @section('content')
     <x-page-header

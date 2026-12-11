@@ -4,6 +4,7 @@ use App\Http\Middleware\AuthenticateApiToken;
 use App\Http\Middleware\CheckIdleSessionTimeout;
 use App\Http\Middleware\EnsureRole;
 use App\Http\Middleware\EnsureVerifiedMitra;
+use App\Http\Middleware\ProcessExpiredDonations;
 use App\Http\Middleware\SecurityHeaders;
 use App\Services\AuthService;
 use Illuminate\Foundation\Application;
@@ -47,6 +48,7 @@ return Application::configure(basePath: dirname(__DIR__))
             'role' => EnsureRole::class,
             'verified.mitra' => EnsureVerifiedMitra::class,
             'auth.token' => AuthenticateApiToken::class,
+            'donasi.kedaluwarsa' => ProcessExpiredDonations::class,
         ]);
 
         // Arahkan pengguna yang sudah login sesuai rolenya saat mengakses halaman tamu

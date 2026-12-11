@@ -62,6 +62,11 @@ class AppServiceProvider extends ServiceProvider
             return Limit::perMinute(30)->by((string) ($request->user()?->id ?: $request->ip()));
         });
 
+        // Rate limit pembaruan langsung: dicek tiap beberapa detik, jadi lebih longgar dari aksi sensitif
+        RateLimiter::for('live-updates', function (Request $request): Limit {
+            return Limit::perMinute(40)->by((string) ($request->user()?->id ?: $request->ip()));
+        });
+
         // Sisipkan jumlah donasi tersedia pada navigasi khusus mitra terverifikasi
         View::composer('layouts.app', function (\Illuminate\View\View $view): void {
             $user = auth()->user();

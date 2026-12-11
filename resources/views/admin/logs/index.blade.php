@@ -1,6 +1,7 @@
 @extends('layouts.app')
 
 @section('title', 'Log Aktivitas Sistem')
+@section('live', 'halaman')
 
 @section('content')
     <x-page-header

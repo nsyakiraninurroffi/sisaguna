@@ -2,6 +2,7 @@
 @extends('layouts.app')
 
 @section('title', 'Dashboard Mitra')
+@section('live', 'halaman')
 
 @section('content')
     @php
