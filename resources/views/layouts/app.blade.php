@@ -48,6 +48,7 @@
                         'route' => 'pic.donations.create',
                         'active' => 'pic.donations.create',
                         'icon' => 'plus',
+                        'primary' => true,
                     ],
                     [
                         'label' => 'Donasi Saya',

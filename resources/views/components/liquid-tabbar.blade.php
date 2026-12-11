@@ -35,10 +35,10 @@
                 data-tab
                 draggable="false"
                 @if ($item['is_active']) aria-current="page" @endif
-                class="sg-tab"
+                class="sg-tab @if ($item['primary'] ?? false) sg-tab-primary @endif"
             >
-                <span class="relative inline-flex">
-                    <x-nav-icon :name="$item['icon']" class="h-5 w-5 shrink-0" />
+                <span class="sg-tab-ico relative inline-flex">
+                    <x-nav-icon :name="$item['icon']" class="h-6 w-6 shrink-0 lg:h-5 lg:w-5" />
                     @if (($item['badge_key'] ?? null) === 'mitra_available')
                         @php $jumlahTersediaNav = (int) ($mitraAvailableCount ?? 0); @endphp
                         <span
@@ -49,15 +49,15 @@
                         </span>
                     @endif
                 </span>
-                <span class="lg:hidden">{{ $item['short'] }}</span>
+                <span class="sr-only lg:hidden">{{ $item['short'] }}</span>
                 <span class="hidden lg:inline">{{ $item['label'] }}</span>
             </a>
         @endforeach
 
         @if ($akun)
             <button type="button" data-tab data-account-open aria-haspopup="dialog" aria-expanded="false" aria-controls="sg-account" class="sg-tab">
-                <x-nav-icon name="user" class="h-5 w-5 shrink-0" />
-                <span>Akun</span>
+                <span class="sg-tab-ico inline-flex"><x-nav-icon name="user" class="h-6 w-6 shrink-0 lg:h-5 lg:w-5" /></span>
+                <span class="sr-only lg:not-sr-only">Akun</span>
             </button>
         @endif
     </div>
