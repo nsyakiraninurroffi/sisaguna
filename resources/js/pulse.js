@@ -51,8 +51,12 @@ function initCountUp() {
     els.forEach((el) => io.observe(el));
 }
 
-function initChart() {
-    document.querySelectorAll('[data-chart]').forEach((chart) => {
+/**
+ * Mengaktifkan grafik mingguan. Dapat dipanggil ulang untuk bagian halaman yang baru diganti
+ * (`root`), sehingga tombol minggu tetap berfungsi setelah pembaruan langsung.
+ */
+export function initChart(root = document) {
+    root.querySelectorAll('[data-chart]').forEach((chart) => {
         const readout = chart.querySelector('[data-chart-readout]');
         const weeks = Array.from(chart.querySelectorAll('[data-week]'));
         const fmt = new Intl.NumberFormat('id-ID');

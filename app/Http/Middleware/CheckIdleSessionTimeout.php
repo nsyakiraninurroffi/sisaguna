@@ -45,7 +45,14 @@ class CheckIdleSessionTimeout
                 ->with('error', $pesan);
         }
 
-        $request->session()->put('last_activity_at', $sekarang);
+        // Permintaan latar belakang (pembaruan langsung dan daftar donasi mitra) bukan aktivitas
+        // pengguna. Browser menandai aktivitas nyata (klik, ketik, geser) lewat parameter `aktif`,
+        // jadi tab yang dibiarkan terbuka tanpa disentuh tetap berakhir setelah 30 menit.
+        $latarBelakang = $request->routeIs('live.token', 'mitra.donations.feed') && ! $request->boolean('aktif');
+
+        if (! $latarBelakang) {
+            $request->session()->put('last_activity_at', $sekarang);
+        }
 
         return $next($request);
     }

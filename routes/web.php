@@ -6,6 +6,7 @@ use App\Http\Controllers\AdminMitraController;
 use App\Http\Controllers\AdminReportController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\DonationPhotoController;
+use App\Http\Controllers\LiveUpdateController;
 use App\Http\Controllers\MitraClaimController;
 use App\Http\Controllers\MitraDashboardController;
 use App\Http\Controllers\MitraDonationController;
@@ -21,8 +22,13 @@ Route::middleware('guest')->group(function (): void {
 });
 
 // Rute terautentikasi berbasis session
-Route::middleware('auth')->group(function (): void {
+Route::middleware(['auth', 'donasi.kedaluwarsa'])->group(function (): void {
     Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
+
+    // Token versi ringan untuk pembaruan langsung (dipoll browser tiap beberapa detik)
+    Route::get('/langsung', LiveUpdateController::class)
+        ->middleware('throttle:live-updates')
+        ->name('live.token');
 
     // Penyajian foto donasi dari disk private dengan otorisasi Policy
     Route::get('/donasi/{foodDonation}/foto', DonationPhotoController::class)

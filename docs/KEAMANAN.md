@@ -19,6 +19,7 @@ Dokumen ini merangkum ancaman keamanan utama yang dimitigasi pada aplikasi **Sis
 | 11 | **Hak akses yang tertinggal** | Saat admin mencabut verifikasi mitra, klaim yang belum diambil dibatalkan, donasi tersedia kembali, dan perubahan dicatat ke log. | `app/Services/AdminService.php` | `AturanLanjutanTest` |
 | 12 | **Pangan lewat batas waktu** | Konfirmasi serah terima setelah batas waktu ditolak di server, walaupun scheduler belum berjalan. | `app/Services/ClaimService.php` | `AturanLanjutanTest` |
 | 13 | **Kebocoran detail galat** | `.env.example` memakai `APP_DEBUG=false` dan halaman galat 403/404/419/429/500/503 tampil dalam bahasa Indonesia tanpa jejak kode. | `resources/views/errors/*`, `.env.example` | `AturanLanjutanTest` |
+| 14 | **Sesi yang tidak pernah berakhir karena polling** | Permintaan latar belakang (`GET /langsung` dan feed donasi mitra) tidak memperbarui `last_activity_at`, kecuali browser menandai aktivitas nyata (klik, ketik, geser) lewat `?aktif=1`. Token versi hanya memuat agregat data yang memang boleh dilihat pengguna itu, dibatasi `throttle:live-updates`. | `app/Http/Middleware/CheckIdleSessionTimeout.php`, `app/Services/LiveUpdateService.php`, `app/Http/Controllers/LiveUpdateController.php` | `LiveUpdateTest` |
 
 ## Audit Rute
 

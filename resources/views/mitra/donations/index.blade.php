@@ -2,6 +2,7 @@
 @extends('layouts.app')
 
 @section('title', 'Donasi Tersedia')
+@section('live', 'daftar')
 
 @section('content')
     <x-page-header

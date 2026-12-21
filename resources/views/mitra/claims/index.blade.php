@@ -2,6 +2,7 @@
 @extends('layouts.app')
 
 @section('title', 'Riwayat Klaim')
+@section('live', 'halaman')
 
 @section('content')
     <x-page-header

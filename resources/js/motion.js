@@ -254,6 +254,9 @@ function initCountdowns() {
         if (isTabVisible()) renderAll();
     }, 30000);
 
+    // Hitung ulang segera setelah bagian halaman diganti oleh pembaruan langsung
+    window.addEventListener('sg:live-updated', renderAll);
+
     return renderAll;
 }
 
@@ -406,7 +409,7 @@ function initMitraDonationsPolling(renderCountdowns) {
                 window.scrollTo({ top: prevScrollY, behavior: 'auto' });
             }
 
-            setStatusDisplay('Daftar diperbarui otomatis tiap 30 detik.', true);
+            setStatusDisplay('Daftar diperbarui langsung saat ada perubahan.', true);
             if (lastUpdatedEl) {
                 lastUpdatedEl.textContent = `Terakhir diperbarui: ${formatJamSekarang()} WIB`;
             }
@@ -421,6 +424,11 @@ function initMitraDonationsPolling(renderCountdowns) {
             activeController = null;
         }
     };
+
+    // Token pembaruan langsung berubah: ambil daftar terbaru sekarang, tanpa menunggu jadwal 30 detik
+    window.addEventListener('sg:live-change', () => {
+        if (isAutoRefreshEnabled()) pollFeed();
+    });
 
     if (reachableToggle instanceof HTMLInputElement) {
         reachableToggle.addEventListener('change', applyReachableFilter);
@@ -450,7 +458,7 @@ function initMitraDonationsPolling(renderCountdowns) {
                 activeController?.abort();
                 setStatusDisplay('Pembaruan otomatis dimatikan.', false);
             } else {
-                setStatusDisplay('Daftar diperbarui otomatis tiap 30 detik.', true);
+                setStatusDisplay('Daftar diperbarui langsung saat ada perubahan.', true);
                 scheduleNext(baseIntervalMs);
             }
         });
@@ -470,7 +478,7 @@ function initMitraDonationsPolling(renderCountdowns) {
             return;
         }
 
-        setStatusDisplay('Daftar diperbarui otomatis tiap 30 detik.', true);
+        setStatusDisplay('Daftar diperbarui langsung saat ada perubahan.', true);
         const elapsed = Date.now() - lastFetchMs;
         if (elapsed >= baseIntervalMs) {
             pollFeed();

@@ -2,6 +2,7 @@
 @extends('layouts.app')
 
 @section('title', 'Dashboard PIC')
+@section('live', 'halaman')
 
 @section('content')
     <div class="space-y-6">
