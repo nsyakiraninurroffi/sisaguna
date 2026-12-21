@@ -16,6 +16,13 @@ class DatabaseSeeder extends Seeder
      */
     public function run(): void
     {
+        // Akun demo berpassword "password": jangan pernah dibuat di server produksi
+        if (app()->isProduction()) {
+            $this->command?->error('Seeder demo diblokir di lingkungan production (akun demo berpassword lemah).');
+
+            return;
+        }
+
         $this->call([
             UserSeeder::class,
             FoodDonationSeeder::class,

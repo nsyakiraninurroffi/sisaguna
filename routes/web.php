@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\AccountPasswordController;
 use App\Http\Controllers\AdminDashboardController;
 use App\Http\Controllers\AdminLogController;
 use App\Http\Controllers\AdminMitraController;
@@ -24,6 +25,12 @@ Route::middleware('guest')->group(function (): void {
 // Rute terautentikasi berbasis session
 Route::middleware(['auth', 'donasi.kedaluwarsa'])->group(function (): void {
     Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
+
+    // Ganti kata sandi akun sendiri (semua peran, termasuk mitra yang belum terverifikasi)
+    Route::get('/akun/kata-sandi', [AccountPasswordController::class, 'edit'])->name('account.password.edit');
+    Route::put('/akun/kata-sandi', [AccountPasswordController::class, 'update'])
+        ->middleware('throttle:sensitive-actions')
+        ->name('account.password.update');
 
     // Token versi ringan untuk pembaruan langsung (dipoll browser tiap beberapa detik)
     Route::get('/langsung', LiveUpdateController::class)

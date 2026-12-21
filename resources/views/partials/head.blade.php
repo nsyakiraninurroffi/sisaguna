@@ -26,7 +26,7 @@
     <meta name="twitter:card" content="summary">
 @endif
 {{-- Pasang tema sebelum render pertama supaya tidak berkedip. Hanya membaca localStorage dan preferensi sistem. --}}
-<script>
+<script nonce="{{ \Illuminate\Support\Facades\Vite::cspNonce() }}">
     (function () {
         var d = document.documentElement;
         var theme = 'system';
@@ -50,7 +50,7 @@
         if (meta) meta.setAttribute('content', dark ? '#09110d' : '#eef6f0');
     })();
 </script>
-<style>
+<style nonce="{{ \Illuminate\Support\Facades\Vite::cspNonce() }}">
     @supports (view-transition-name: none) {
         @view-transition {
             navigation: auto;

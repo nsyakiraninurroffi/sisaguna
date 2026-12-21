@@ -9,6 +9,11 @@
 - **Penanda data contoh:** `ImpactService` menambahkan `ada_data_contoh`; dashboard admin menampilkan catatan, beranda memakai
   kalimat yang jujur soal angka dari seeder.
 
+- **Content-Security-Policy** bernonce, HSTS khusus HTTPS, dan penjaga seeder demo di production
+  (`docs/KEAMANAN.md` baris 15 sampai 17).
+- **Ganti kata sandi** untuk semua peran, mencabut sesi perangkat lain dan token API (`AccountPasswordTest`).
+- Tautan "Kode Sumber" di footer (`config/sisaguna.php`); catatan TODO dirapikan.
+
 ### Diperbaiki
 - **Pembaruan langsung terlewat saat ada baris bertanggal masa depan.** Seeder riwayat memberi `updated_at` hingga 2 jam
   setelah dibuat (bisa melewati sekarang), sehingga `MAX(updated_at)` pada token versi tertahan dan klaim/batal tidak

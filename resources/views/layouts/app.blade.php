@@ -265,6 +265,10 @@
                     <x-button variant="secondary" type="button" class="w-full">Pasang aplikasi di layar utama</x-button>
                 </div>
 
+                <x-button variant="secondary" :href="route('account.password.edit')" class="w-full">
+                    Ganti kata sandi
+                </x-button>
+
                 <form method="POST" action="{{ route('logout') }}">
                     @csrf
                     <x-button variant="secondary" type="submit" class="w-full" loading-text="Keluar...">

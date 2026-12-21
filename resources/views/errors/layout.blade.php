@@ -6,7 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <meta name="color-scheme" content="light dark">
     <title>@yield('kode') · SisaGuna</title>
-    <style>
+    <style nonce="{{ \Illuminate\Support\Facades\Vite::cspNonce() }}">
         :root { --bg1: #dff2e5; --bg2: #fcfaf5; --bg3: #ffe4cc; --card: rgba(255,255,255,.72); --edge: rgba(255,255,255,.85); --text: #0c3523; --muted: #3f4f47; --solid: #165b3c; --on: #fff; }
         @media (prefers-color-scheme: dark) { :root { --bg1: #0f2a1d; --bg2: #09110d; --bg3: #2a1a0f; --card: rgba(255,255,255,.08); --edge: rgba(255,255,255,.16); --text: #e8f8ef; --muted: #b6c5bc; --solid: #7fdcae; --on: #052415; } }
         * { box-sizing: border-box; }
