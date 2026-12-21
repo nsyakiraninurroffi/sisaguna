@@ -36,7 +36,7 @@
 
         @if ($impact['ada_data_contoh'] ?? false)
             <x-alert type="info">
-                Sebagian angka dan grafik tren berasal dari <strong>data contoh</strong> (riwayat 8 minggu buatan seeder) agar dashboard terisi saat demo. Donasi yang dicatat langsung lewat aplikasi ikut terhitung bersama data ini.
+                <strong>Data contoh:</strong> sebagian angka dan tren berasal dari riwayat 8 minggu buatan seeder untuk demo, digabung dengan donasi yang dicatat langsung.
             </x-alert>
         @endif
 

@@ -261,7 +261,7 @@ function initCountdowns() {
 }
 
 /**
- * Pembaruan otomatis daftar donasi mitra setiap 30 detik beserta skeleton >150ms,
+ * Pembaruan otomatis daftar donasi mitra (langsung saat token berubah, jadwal cadangan 30 detik) beserta skeleton >150ms,
  * sorotan item baru, filter client "Hanya yang sempat dijangkau", dan switch "Perbarui otomatis".
  */
 function initMitraDonationsPolling(renderCountdowns) {
