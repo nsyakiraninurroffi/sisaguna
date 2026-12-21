@@ -43,6 +43,8 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                 ->middleware('throttle:sensitive-actions')->name('claims.complete');
             Route::post('/claims/{claim}/reject', [ClaimController::class, 'reject'])
                 ->middleware('throttle:sensitive-actions')->name('claims.reject');
+            Route::post('/claims/{claim}/cancel', [ClaimController::class, 'cancel'])
+                ->middleware('throttle:sensitive-actions')->name('claims.cancel');
         });
 
         // Khusus admin

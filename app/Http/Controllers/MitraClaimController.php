@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\CancelClaimRequest;
 use App\Http\Requests\CompleteClaimRequest;
 use App\Http\Requests\RejectClaimRequest;
 use App\Http\Requests\StoreClaimRequest;
@@ -69,5 +70,17 @@ class MitraClaimController extends Controller
         return redirect()
             ->route('mitra.claims.index')
             ->with('success', 'Penolakan serah terima donasi berhasil dicatat.');
+    }
+
+    /**
+     * Membatalkan klaim yang belum diambil agar donasi bisa dijemput mitra lain.
+     */
+    public function cancel(CancelClaimRequest $request, Claim $claim): RedirectResponse
+    {
+        $this->claimService->batalkan($request->user(), $claim);
+
+        return redirect()
+            ->route('mitra.claims.index')
+            ->with('success', 'Klaim dibatalkan. Donasi dikembalikan agar bisa diambil mitra lain.');
     }
 }

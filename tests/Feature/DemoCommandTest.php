@@ -3,6 +3,8 @@
 namespace Tests\Feature;
 
 use App\Models\FoodDonation;
+use App\Models\User;
+use App\Services\ImpactService;
 use Database\Seeders\FoodDonationSeeder;
 use Database\Seeders\UserSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -49,5 +51,27 @@ class DemoCommandTest extends TestCase
     public function test_segarkan_gagal_dengan_pesan_jelas_bila_akun_demo_belum_ada(): void
     {
         $this->artisan('app:demo-segarkan', ['--force' => true])->assertFailed();
+    }
+
+    public function test_angka_ditandai_data_contoh_hanya_bila_riwayat_seeder_ada(): void
+    {
+        $impact = app(ImpactService::class);
+
+        $this->assertFalse($impact->ringkasanDampak()['ada_data_contoh']);
+
+        FoodDonation::factory()->create(['notes' => FoodDonation::PENANDA_DATA_CONTOH.' contoh']);
+
+        $this->assertTrue($impact->ringkasanDampak()['ada_data_contoh']);
+    }
+
+    public function test_dashboard_admin_dan_beranda_menampilkan_catatan_data_contoh(): void
+    {
+        $this->seed(UserSeeder::class);
+        $this->seed(FoodDonationSeeder::class);
+        $admin = User::query()->where('role', 'admin')->firstOrFail();
+
+        $this->actingAs($admin)->get(route('admin.dashboard'))->assertOk()->assertSee('data contoh');
+        auth()->logout();
+        $this->get(route('home'))->assertOk()->assertSee('bukan data nyata sekolah');
     }
 }

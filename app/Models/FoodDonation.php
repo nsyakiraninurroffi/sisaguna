@@ -12,6 +12,11 @@ use Illuminate\Support\Facades\Cache;
 
 class FoodDonation extends Model
 {
+    /**
+     * Awalan catatan pada donasi riwayat 8 minggu buatan seeder. Dipakai untuk menandai angka sebagai data contoh.
+     */
+    public const PENANDA_DATA_CONTOH = '[Historis 8 Minggu]';
+
     /** @use HasFactory<FoodDonationFactory> */
     use HasFactory;
 

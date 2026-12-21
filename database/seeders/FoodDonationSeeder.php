@@ -19,7 +19,7 @@ use Illuminate\Support\Facades\Storage;
 
 class FoodDonationSeeder extends Seeder
 {
-    private const HISTORIS_MARKER = '[Historis 8 Minggu]';
+    private const HISTORIS_MARKER = FoodDonation::PENANDA_DATA_CONTOH;
 
     /**
      * Mengisi data donasi demo aktif saat ini serta sekitar 150 donasi historis selama 8 minggu terakhir
@@ -462,6 +462,12 @@ class FoodDonationSeeder extends Seeder
                 }
             }
         });
+
+        // Riwayat tidak boleh "dari masa depan": updated_at melewati sekarang akan menutupi
+        // perubahan nyata pada pembaruan langsung (MAX(updated_at) tertahan di nilai masa depan).
+        $sekarang = now()->toDateTimeString();
+        FoodDonation::query()->where('updated_at', '>', $sekarang)->update(['updated_at' => $sekarang]);
+        Claim::query()->where('updated_at', '>', $sekarang)->update(['updated_at' => $sekarang]);
     }
 
     /**

@@ -83,5 +83,8 @@ Route::middleware(['auth', 'donasi.kedaluwarsa'])->group(function (): void {
         Route::post('/klaim/{claim}/tolak', [MitraClaimController::class, 'reject'])
             ->middleware('throttle:sensitive-actions')
             ->name('claims.reject');
+        Route::post('/klaim/{claim}/batal', [MitraClaimController::class, 'cancel'])
+            ->middleware('throttle:sensitive-actions')
+            ->name('claims.cancel');
     });
 });

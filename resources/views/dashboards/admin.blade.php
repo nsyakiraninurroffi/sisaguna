@@ -34,6 +34,12 @@
             </x-slot:actions>
         </x-page-header>
 
+        @if ($impact['ada_data_contoh'] ?? false)
+            <x-alert type="info">
+                Sebagian angka dan grafik tren berasal dari <strong>data contoh</strong> (riwayat 8 minggu buatan seeder) agar dashboard terisi saat demo. Donasi yang dicatat langsung lewat aplikasi ikut terhitung bersama data ini.
+            </x-alert>
+        @endif
+
         {{-- Panel Perlu Tindakan: Mitra Belum Terverifikasi --}}
         @if ($unverifiedMitras->isNotEmpty())
             <x-card padding="p-5 sm:p-6" class="border-accent-200 bg-accent-50/45">
