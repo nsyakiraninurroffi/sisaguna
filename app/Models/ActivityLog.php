@@ -49,6 +49,7 @@ class ActivityLog extends Model
         'donasi_kedaluwarsa' => 'Donasi kedaluwarsa',
         'mitra_diverifikasi' => 'Mitra diverifikasi',
         'verifikasi_mitra_dicabut' => 'Verifikasi mitra dicabut',
+        'password_diubah' => 'Kata sandi diganti',
     ];
 
     public static function labelAksi(string $action): string
