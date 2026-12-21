@@ -86,7 +86,7 @@ Rincian endpoint ada di `docs/API.md`.
 Tanpa WebSocket atau library tambahan (agar jalan di `php artisan serve` satu proses), pembaruan langsung memakai
 polling ringan berbasis token versi:
 
-1. `LiveUpdateService::token()` menghitung hash dari agregat (jumlah baris dan waktu ubah terakhir) data yang
+1. `LiveUpdateService::token()` menghitung hash dari agregat (jumlah baris dan waktu ubah terakhir per status, satu query per agregat; hitungan per status dipakai karena `MAX(updated_at)` global bisa tertahan baris bertanggal masa depan) data yang
    relevan bagi pengguna: admin melihat semua donasi, klaim, mitra, dan log; PIC hanya donasi miliknya beserta
    klaimnya; mitra hanya klaimnya sendiri, status verifikasinya, dan donasi pada jalur yang ia layani.
 2. `GET /langsung` (`LiveUpdateController`, `throttle:live-updates` 40/menit) mengembalikan `{token, badge}`.

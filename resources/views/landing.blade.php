@@ -84,7 +84,13 @@
                     </div>
                 @endforeach
             </dl>
-            <p class="mt-3 text-xs text-gray-700">Angka diambil langsung dari data sistem. Pada demo lokal, datanya berasal dari data contoh.</p>
+            <p class="mt-3 text-xs text-gray-700">
+                @if ($dampak['ada_data_contoh'] ?? false)
+                    Sebagian angka berasal dari data contoh untuk demo (riwayat 8 minggu), bukan data nyata sekolah.
+                @else
+                    Angka diambil langsung dari data sistem.
+                @endif
+            </p>
         @endif
     </section>
 

@@ -48,6 +48,14 @@ class ClaimPolicy
     }
 
     /**
+     * Menentukan apakah mitra boleh membatalkan klaim miliknya yang belum diambil.
+     */
+    public function cancel(User $user, Claim $claim): bool
+    {
+        return $this->process($user, $claim);
+    }
+
+    /**
      * Memeriksa status peran mitra dan kelengkapan verifikasi admin.
      */
     private function isVerifiedMitra(User $user): bool

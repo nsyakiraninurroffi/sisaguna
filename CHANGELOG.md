@@ -1,5 +1,20 @@
 # Changelog
 
+## Batal klaim dan penanda data contoh (branch `feat/batal-klaim`)
+
+### Ditambahkan
+- **Mitra dapat membatalkan klaim** berstatus *menunggu* (web: `POST /mitra/klaim/{claim}/batal`, API: `POST /api/v1/claims/{id}/cancel`).
+  Transaksi dengan `lockForUpdate`; donasi kembali `tersedia` atau `kedaluwarsa` bila batas aman terlewat; dicatat sebagai
+  `klaim_dibatalkan`. Tes: `ClaimCancellationTest` (8 kasus).
+- **Penanda data contoh:** `ImpactService` menambahkan `ada_data_contoh`; dashboard admin menampilkan catatan, beranda memakai
+  kalimat yang jujur soal angka dari seeder.
+
+### Diperbaiki
+- **Pembaruan langsung terlewat saat ada baris bertanggal masa depan.** Seeder riwayat memberi `updated_at` hingga 2 jam
+  setelah dibuat (bisa melewati sekarang), sehingga `MAX(updated_at)` pada token versi tertahan dan klaim/batal tidak
+  terdeteksi. Seeder kini membatasi ke waktu sekarang, dan token menghitung per status (satu query per agregat) sehingga
+  tidak bergantung pada `MAX(updated_at)` global. Tes regresi ditambahkan di `LiveUpdateTest`.
+
 ## Realtime, data demo segar, dan navbar kaca ringkas (branch `feat/navbar-pulse`)
 
 ### Ditambahkan

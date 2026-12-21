@@ -53,7 +53,7 @@ class LiveUpdateService
         return [
             $this->agregat(FoodDonation::query()),
             $this->agregat(Claim::query()),
-            $this->agregat(User::query()->where('role', 'mitra')),
+            $this->agregat(User::query()->where('role', 'mitra'), 'is_verified'),
             ActivityLog::query()->max('id'),
         ];
     }
@@ -96,14 +96,27 @@ class LiveUpdateService
     }
 
     /**
-     * Ringkasan agregat satu query: jumlah baris dan waktu ubah terakhir.
+     * Ringkasan agregat dalam satu query: jumlah baris dan waktu ubah terakhir per nilai kolom pengelompok.
      *
-     * @return array{int, string|null}
+     * Hitungan per nilai (umumnya status) membuat perubahan, misalnya klaim lalu batal, tetap
+     * terdeteksi walau ada baris dengan updated_at yang lebih baru atau berada di masa depan,
+     * karena MAX(updated_at) global saja bisa tertahan oleh data seperti itu.
+     *
+     * @return array<string, array{int, string|null}>
      */
-    private function agregat(Builder $query): array
+    private function agregat(Builder $query, string $kolomKelompok = 'status'): array
     {
-        $baris = $query->selectRaw('COUNT(*) as jumlah, MAX(updated_at) as terakhir')->toBase()->first();
+        $baris = $query->toBase()
+            ->selectRaw($kolomKelompok.' as kelompok, COUNT(*) as jumlah, MAX(updated_at) as terakhir')
+            ->groupBy($kolomKelompok)
+            ->orderBy($kolomKelompok)
+            ->get();
 
-        return [(int) ($baris->jumlah ?? 0), $baris->terakhir ?? null];
+        $hasil = [];
+        foreach ($baris as $b) {
+            $hasil[(string) $b->kelompok] = [(int) $b->jumlah, $b->terakhir];
+        }
+
+        return $hasil;
     }
 }

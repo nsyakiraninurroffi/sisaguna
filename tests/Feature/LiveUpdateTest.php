@@ -71,6 +71,24 @@ class LiveUpdateTest extends TestCase
         $this->assertNotSame($awal, $service->token($mitra));
     }
 
+    public function test_token_mitra_berubah_saat_status_donasi_berubah_walau_ada_baris_bertanggal_masa_depan(): void
+    {
+        $mitra = User::factory()->mitra('distribusi')->verified()->create();
+        $service = app(LiveUpdateService::class);
+
+        // Baris dengan updated_at di masa depan tidak boleh menutupi perubahan nyata
+        FoodDonation::factory()->create(['route' => 'distribusi', 'status' => 'selesai', 'updated_at' => now()->addHour()]);
+        $donasi = FoodDonation::factory()->create(['route' => 'distribusi', 'status' => 'tersedia', 'safe_until' => now()->addHours(2)]);
+        $awal = $service->token($mitra);
+
+        $donasi->forceFill(['status' => 'diklaim'])->save();
+        $setelahKlaim = $service->token($mitra);
+        $this->assertNotSame($awal, $setelahKlaim);
+
+        $donasi->forceFill(['status' => 'tersedia'])->save();
+        $this->assertNotSame($setelahKlaim, $service->token($mitra));
+    }
+
     public function test_token_mitra_berubah_saat_diverifikasi(): void
     {
         $mitra = User::factory()->mitra('distribusi')->unverifiedMitra()->create();

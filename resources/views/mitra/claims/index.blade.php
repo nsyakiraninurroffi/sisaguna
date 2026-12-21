@@ -87,6 +87,19 @@
                                     </x-button>
                                 </form>
 
+                                <form method="POST" action="{{ route('mitra.claims.cancel', $claim) }}">
+                                    @csrf
+                                    <x-button
+                                        variant="secondary"
+                                        type="submit"
+                                        class="w-full"
+                                        loading-text="Membatalkan..."
+                                        confirm="Batalkan klaim ini? Donasi akan dikembalikan agar bisa diambil mitra lain."
+                                    >
+                                        Batalkan Klaim
+                                    </x-button>
+                                </form>
+
                                 <form method="POST" action="{{ route('mitra.claims.reject', $claim) }}" class="hidden md:flex md:flex-col gap-2">
                                     @csrf
                                     <label for="reject_reason_{{ $claim->id }}" class="sr-only">
