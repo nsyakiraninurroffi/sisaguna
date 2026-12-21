@@ -30,7 +30,7 @@
                         Ada surplus ompreng MBG hari ini?
                     </h2>
                     <p class="mt-1.5 text-sm text-gray-700 leading-relaxed">
-                        Catat kondisi dan jam matang dalam kurang dari 30 detik agar mitra terdekat dapat segera menjemput sebelum batas waktu aman berakhir.
+                        Catat kondisi dan jam matang dengan cepat agar mitra terdekat dapat segera menjemput sebelum batas waktu aman berakhir.
                     </p>
                 </div>
 
