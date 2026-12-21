@@ -21,15 +21,13 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
-        // Tambahkan proteksi header keamanan dan batas waktu idle sesi ke seluruh rute web
+        // Header keamanan dipasang global (paling luar) agar semua respons membawanya,
+        // termasuk 404 untuk rute yang tidak ada, 401, dan 419 yang tidak melewati grup web/api
+        $middleware->append(SecurityHeaders::class);
+
+        // Batas waktu idle sesi hanya relevan untuk rute web berbasis session
         $middleware->web(append: [
             CheckIdleSessionTimeout::class,
-            SecurityHeaders::class,
-        ]);
-
-        // API stateless: header keamanan yang sama, tanpa session dan CSRF
-        $middleware->api(append: [
-            SecurityHeaders::class,
         ]);
 
         // Autentikasi token harus jalan sebelum route model binding agar tamu mendapat 401, bukan 404
