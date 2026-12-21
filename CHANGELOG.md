@@ -14,7 +14,13 @@
 - **Ganti kata sandi** untuk semua peran, mencabut sesi perangkat lain dan token API (`AccountPasswordTest`).
 - Tautan "Kode Sumber" di footer (`config/sisaguna.php`); catatan TODO dirapikan.
 
+- **Dokumentasi untuk juri:** tangkapan layar dan "Peta Kriteria Penilaian" di README, ERD Mermaid (termasuk tabel
+  `api_tokens`) dan diagram siklus status di `docs/`.
+- **CI GitHub Actions** (`.github/workflows/tes.yml`): Pint dan seluruh tes pada PHP 8.2 dan 8.3.
+- `composer setup` sekali jalan (tanpa Node.js, sudah termasuk `migrate --seed`).
+
 ### Diperbaiki
+- `public/favicon.ico` yang sebelumnya kosong (0 byte) kini berisi ikon asli.
 - **Pembaruan langsung terlewat saat ada baris bertanggal masa depan.** Seeder riwayat memberi `updated_at` hingga 2 jam
   setelah dibuat (bisa melewati sekarang), sehingga `MAX(updated_at)` pada token versi tertahan dan klaim/batal tidak
   terdeteksi. Seeder kini membatasi ke waktu sekarang, dan token menghitung per status (satu query per agregat) sehingga

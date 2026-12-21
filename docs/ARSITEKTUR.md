@@ -38,6 +38,25 @@ HTTP Request
 
 ---
 
+## 1b. Siklus Status Donasi dan Klaim
+
+```mermaid
+stateDiagram-v2
+    [*] --> tersedia: PIC mencatat (jalur ditentukan otomatis)
+    tersedia --> diklaim: mitra mengklaim
+    diklaim --> tersedia: mitra membatalkan klaim
+    diklaim --> selesai: mitra menandai serah terima
+    diklaim --> tersedia: mitra distribusi menolak (dialihkan ke daur ulang)
+    diklaim --> ditolak: mitra daur ulang menolak
+    tersedia --> kedaluwarsa: lewat batas pengambilan
+    diklaim --> kedaluwarsa: lewat batas pengambilan
+    selesai --> [*]
+    ditolak --> [*]
+    kedaluwarsa --> [*]
+```
+
+Catatan: penolakan oleh mitra distribusi mengalihkan donasi ke jalur `daur_ulang` (status kembali `tersedia`), sedangkan penolakan pada jalur daur ulang bersifat final (`ditolak`). Klaim yang dibatalkan atau ditolak berstatus `dibatalkan` atau `ditolak`; klaim yang donasinya kedaluwarsa dibatalkan otomatis oleh sistem.
+
 ## 2. Tanggung Jawab Tiap Service (`app/Services`)
 
 | Service | Tanggung Jawab Utama |
@@ -48,7 +67,7 @@ HTTP Request
 | `DonationService` | Menangani pembuatan donasi PIC secara atomik dalam `DB::transaction`, memanggil `FoodSafetyService` dan `ImageSanitizerService`, mencatat log `donasi_dibuat`, mengambil daftar donasi PIC (`with(['pic', 'claims.mitra'])->paginate(10)`), memuat detail donasi, serta menghitung ringkasan dashboard PIC. |
 | `HaversineService` | Menghitung jarak garis lurus (km) antara koordinat sekolah (PIC) dan mitra menggunakan rumus Haversine dengan acuan radius Bumi WGS-84 (`6371.0` km). |
 | `DonationMatchingService` | Mengambil donasi berstatus `tersedia` yang sesuai `mitra_type` dan masih dalam batas pengambilan jalurnya, eager loading `with('pic')`, menghitung jarak Haversine ke mitra, mengurutkan terdekat dulu, dan menyajikan hasil berpaginasi (`paginate(10)`). |
-| `ClaimService` | Menangani siklus klaim dalam `DB::transaction` + `lockForUpdate()` untuk mencegah klaim ganda (race condition): `klaim()` (validasi status/batas waktu/jalur & simpan jarak km), `selesaikan()` (konfirmasi serah terima, ditolak jika sudah lewat batas waktu), `tolak()` (reroute otomatis `distribusi` -> `daur_ulang` atau `ditolak` final jika sudah `daur_ulang`), riwayat klaim mitra (`paginate(10)`), dan ringkasan dashboard mitra. |
+| `ClaimService` | Menangani siklus klaim dalam `DB::transaction` + `lockForUpdate()` untuk mencegah klaim ganda (race condition): `klaim()` (validasi status/batas waktu/jalur & simpan jarak km), `selesaikan()` (konfirmasi serah terima, ditolak jika sudah lewat batas waktu), `tolak()` (reroute otomatis `distribusi` -> `daur_ulang` atau `ditolak` final jika sudah `daur_ulang`), `batalkan()` (mitra membatalkan klaim `menunggu`; donasi kembali `tersedia` atau `kedaluwarsa` bila batas aman terlewat), riwayat klaim mitra (`paginate(10)`), dan ringkasan dashboard mitra. |
 | `DonationExpiryService` | Dipanggil oleh Artisan command terjadwal `app:expire-donations` setiap menit untuk menandai donasi berstatus `tersedia` atau `diklaim` yang melewati batas waktu pengambilan sebagai `kedaluwarsa` menggunakan `chunkById(100)`, membatalkan klaim `menunggu`, dan mencatat log sistem (`user_id = null`). |
 | `AdminService` | Mengelola daftar mitra (`paginate(10)`), verifikasi dan pencabutan verifikasi mitra (klaim yang belum diambil ikut dibatalkan) dalam `DB::transaction` dengan assignment `is_verified` eksplisit + log aktivitas, serta daftar log aktivitas terpaginasi (`paginate(20)`) dengan filter aksi. |
 | `ImpactService` | Menghitung metrik dampak penyelamatan pangan (porsi tersalurkan, didaur ulang, kedaluwarsa, persentase penyelamatan, estimasi kg) dan tren 8 minggu menggunakan query agregat `groupBy` yang di-cache selama 60 detik (`Cache::remember`). |

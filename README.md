@@ -6,6 +6,40 @@ Aplikasi web penyaluran sisa Makanan Bergizi Gratis (MBG) sekolah berbasis Larav
 
 ---
 
+## Tampilan Aplikasi
+
+<p align="center">
+  <img src="docs/screenshots/beranda.jpg" alt="Beranda SisaGuna dengan angka dampak" width="49%">
+  <img src="docs/screenshots/admin.jpg" alt="Dashboard dampak admin" width="49%">
+</p>
+<p align="center">
+  <img src="docs/screenshots/pic-catat.jpg" alt="Form pencatatan sisa MBG oleh PIC sekolah" width="49%">
+  <img src="docs/screenshots/mitra-hp.jpg" alt="Daftar donasi tersedia untuk mitra (HP)" width="17%">
+  <img src="docs/screenshots/pic-hp-gelap.jpg" alt="Dashboard PIC mode gelap (HP)" width="17%">
+</p>
+
+**Alur singkat:** PIC sekolah mencatat sisa MBG, sistem menentukan jalur aman (distribusi atau daur ulang) sesuai aturan BGN, mitra terdekat mengklaim dan menjemput, lalu admin memantau dampak. Semua layar ikut berubah langsung tanpa reload.
+
+---
+
+## Peta Kriteria Penilaian
+
+Tabel ini menunjuk bukti konkret untuk setiap kriteria, supaya juri bisa langsung membuka berkasnya.
+
+| Kriteria | Bukti di proyek |
+|---|---|
+| **Logika Code** | Aturan keamanan pangan terpusat di `FoodSafetyService` (`config/foodsafety.php`); klaim, tolak, batal, dan selesai berjalan dalam `DB::transaction` + `lockForUpdate()` di `ClaimService` sehingga tidak ada klaim ganda; kedaluwarsa otomatis lewat scheduler dan middleware malas; jarak Haversine di `DonationMatchingService`. Diagram status ada di `docs/ARSITEKTUR.md`. |
+| **UI** | Design system Liquid Glass dengan mode terang, gelap, dan kaca solid; tab bar lensa berfisika pegas; responsif dari 320 px hingga desktop; dukungan `prefers-reduced-motion`, transparansi, dan kontras. Lihat `docs/MOTION.md`. |
+| **Keamanan** | 18 ancaman dipetakan ke kode dan tes di `docs/KEAMANAN.md`: CSP bernonce, CSRF, Policy per aksi, rate limit, idle timeout, foto privat dengan sanitasi EXIF, token API ter-hash, ganti kata sandi yang mencabut sesi lain. |
+| **Easy Development** | Aset sudah terkompilasi (`public/build`), jadi cukup `composer install`, `.env`, `migrate --seed`, `serve`; `php artisan app:demo-segarkan` menyegarkan data demo; `composer setup` untuk pemasangan sekali jalan dan `composer dev` untuk pengembangan. Lihat bagian Instalasi. |
+| **Kreativitas** | Penyaluran surplus MBG lewat dua jalur aman, estimasi jarak dan waktu tempuh, pembaruan langsung lintas peran tanpa WebSocket, maskot Sandi interaktif, PWA dan pembungkus Capacitor. |
+| **Performa** | Indeks komposit terdokumentasi dengan `EXPLAIN` nyata (`docs/DATABASE.md`), `Model::preventLazyLoading`, agregat di-cache, polling ringan satu query per agregat, tes batas jumlah query. |
+| **Pengetahuan Dasar Code** | Pola berlapis Route, Middleware, FormRequest, Controller tipis, Service, Model; komentar berbahasa Indonesia yang menjelaskan alasan, bukan sekadar apa. Lihat `docs/ARSITEKTUR.md`. |
+| **Database** | 5 tabel domain dengan FK dan aksi hapus yang disengaja, ERD Mermaid, indeks beralasan, seeder 8 minggu data historis, dan factory. Lihat `docs/DATABASE.md`. |
+| **Kerapihan Code** | Laravel Pint bersih, 130 tes otomatis (1.241 assertion), struktur folder konsisten, tanpa kode mati atau debug tersisa, riwayat perubahan di `CHANGELOG.md`. |
+
+---
+
 ## Fitur Utama
 
 - **Gerbang Keamanan Pangan Otomatis (Aturan BGN):** Menentukan jalur **Distribusi** atau **Daur Ulang** secara otomatis berdasarkan jenis makanan (`makanan_matang` maksimal 4 jam sejak matang atau `kemasan` hingga akhir hari tanggal kedaluwarsa) serta kondisi penyajian (`tersegel` wajib untuk distribusi).
@@ -20,7 +54,7 @@ Aplikasi web penyaluran sisa Makanan Bergizi Gratis (MBG) sekolah berbasis Larav
 - **Tampilan Liquid Glass (terinspirasi iOS 26):** Kaca bertingkat, latar mesh hidup, mode **terang dan gelap** (ikut sistem, bisa diganti manual, tanpa kilatan), pengaturan **Kaca solid**, serta dukungan `prefers-reduced-motion`, `prefers-reduced-transparency`, dan kontras tinggi.
 - **Liquid Tab Bar:** Lensa kaca meluncur dengan fisika pegas, melar saat bergerak, membesar saat ditekan, bisa digeser (drag) dengan rubber-band, transisi halaman lintas dokumen, dan navigasi keyboard.
 - **Beranda Publik, PWA, dan API:** Halaman beranda dengan angka dampak, bagian unduh dan FAQ; aplikasi bisa dipasang (PWA, service worker hanya menyimpan aset statis); API JSON v1 dengan token Bearer (`docs/API.md`); pembungkus Android/iOS dengan Capacitor di `mobile/`.
-- **Keamanan & Performa:** Header keamanan HTTP (`X-Frame-Options: DENY`, `nosniff`, `Referrer-Policy`, `Permissions-Policy`), idle session timeout 30 menit, rate limiting login dan aksi sensitif, penyajian foto lewat disk `private` + Policy + sanitasi EXIF GD, serta pencegahan N+1 (`Model::preventLazyLoading`).
+- **Keamanan & Performa:** Header keamanan HTTP (Content-Security-Policy bernonce, `X-Frame-Options: DENY`, `nosniff`, `Referrer-Policy`, `Permissions-Policy`, HSTS di HTTPS), idle session timeout 30 menit, rate limiting login dan aksi sensitif, penyajian foto lewat disk `private` + Policy + sanitasi EXIF GD, serta pencegahan N+1 (`Model::preventLazyLoading`).
 
 ---
 
@@ -92,6 +126,8 @@ Aplikasi web penyaluran sisa Makanan Bergizi Gratis (MBG) sekolah berbasis Larav
 
 > **Penting sebelum demo:** waktu donasi contoh dibuat relatif terhadap saat seeding, sehingga habis setelah beberapa jam.
 > Segarkan data demo dengan `php artisan migrate:fresh --seed` (menghapus seluruh data) sesaat sebelum presentasi.
+
+> **Jalan pintas:** setelah database `food_rescue` dibuat (langkah 5) dan `.env` disesuaikan, perintah `composer setup` mengerjakan instal dependensi, salin `.env`, key, migrasi, dan seed sekaligus. Aset front-end sudah terkompilasi, jadi Node.js tidak diperlukan.
 
 ### Kendala yang sering muncul
 
@@ -191,10 +227,10 @@ php vendor/bin/pint --test
 
 ```text
 app/
-├── Console/Commands/    # Artisan command scheduler (ExpireDonations)
+├── Console/Commands/    # ExpireDonations (scheduler), DemoSegarkan dan DemoDonasiBaru (data demo)
 ├── Http/
 │   ├── Controllers/     # Controller tipis per fitur & penyaji foto private
-│   ├── Middleware/      # SecurityHeaders, CheckIdleSessionTimeout, EnsureRole, EnsureVerifiedMitra
+│   ├── Middleware/      # SecurityHeaders, CheckIdleSessionTimeout, ProcessExpiredDonations, EnsureRole, EnsureVerifiedMitra
 │   └── Requests/        # FormRequest validasi & otorisasi Policy
 ├── Models/              # User, FoodDonation, Claim, ActivityLog
 ├── Policies/            # FoodDonationPolicy, ClaimPolicy, UserPolicy, ActivityLogPolicy
@@ -208,8 +244,10 @@ database/
 docs/
 ├── API.md               # Endpoint API JSON v1, token, dan contoh
 ├── ARSITEKTUR.md        # Alur arsitektur dan tanggung jawab tiap Service
-├── DATABASE.md          # ERD teks, daftar index, dan hasil EXPLAIN MySQL lokal
-└── KEAMANAN.md          # Tabel ancaman keamanan, pencegahan, dan lokasi kode
+├── DATABASE.md          # ERD Mermaid, daftar index, dan hasil EXPLAIN MySQL lokal
+├── KEAMANAN.md          # Tabel ancaman keamanan, pencegahan, dan lokasi kode
+├── MOTION.md            # Sistem gerak, token durasi, dan aksesibilitas animasi
+└── screenshots/         # Tangkapan layar untuk README
 resources/
 ├── css/                 # Design system Tailwind CSS v4
 ├── js/                  # Vanilla JS (hitung mundur, konfirmasi, pengaman kirim form)
