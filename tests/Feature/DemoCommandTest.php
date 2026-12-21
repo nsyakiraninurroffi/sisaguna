@@ -70,7 +70,7 @@ class DemoCommandTest extends TestCase
         $this->seed(FoodDonationSeeder::class);
         $admin = User::query()->where('role', 'admin')->firstOrFail();
 
-        $this->actingAs($admin)->get(route('admin.dashboard'))->assertOk()->assertSee('data contoh');
+        $this->actingAs($admin)->get(route('admin.dashboard'))->assertOk()->assertSee('Data contoh:', false);
         auth()->logout();
         $this->get(route('home'))->assertOk()->assertSee('bukan data nyata sekolah');
     }
