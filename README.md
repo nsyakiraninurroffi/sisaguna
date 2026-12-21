@@ -227,7 +227,7 @@ mobile/                  # Pembungkus Capacitor Android/iOS (lihat mobile/README
 
 - **Mode terang/gelap:** ikon bulan/matahari di header, atau menu **Akun** pada bar tab (pilihan Terang, Gelap, Sistem). Pilihan tersimpan di peramban.
 - **Kaca solid:** menu **Akun**, mematikan transparansi dan animasi latar bila perangkat terasa berat atau teks kurang jelas.
-- **Logo:** letakkan logo di `public/brand/logo.svg` (atau `.png`, latar transparan). Bila ada, otomatis dipakai di header dan footer. Jika memakai logo MBG/BGN, pastikan ketentuan penggunaannya mengizinkan.
+- **Logo:** letakkan logo di `public/brand/logo.svg` (atau `.png`, latar transparan). Bila ada, otomatis dipakai di header dan footer. Logo SisaGuna sebaiknya tetap milik sendiri: logo BGN memuat Garuda Pancasila (lambang negara) dan memakainya sebagai identitas aplikasi dapat menyiratkan aplikasi resmi pemerintah. Rujukan BGN cukup disebut sebagai teks.
 - **Tautan unduh:** isi `APP_ANDROID_APK_URL`, `APP_PLAY_STORE_URL`, `APP_IOS_URL` di `.env`. Yang kosong tampil sebagai "Segera hadir".
 - **Memasang sebagai aplikasi:** buka situs lewat Chrome/Edge lalu pilih "Pasang aplikasi", atau di iPhone lewat Safari: Bagikan, lalu Tambah ke Layar Utama. Service worker butuh HTTPS (atau `localhost`).
 - **APK/iOS:** lihat `mobile/README.md`. Build iOS hanya bisa dilakukan di macOS.
@@ -238,6 +238,7 @@ mobile/                  # Pembungkus Capacitor Android/iOS (lihat mobile/README
 
 ## Catatan Asumsi dan Keterbatasan
 
-- **Aturan 4 Jam & Kondisi Tersegel (`config/foodsafety.php`):** Batas maksimal konsumsi makanan matang `240` menit (`4` jam) sejak matang dan syarat kondisi `tersegel` untuk jalur distribusi mengacu pada aturan **Badan Gizi Nasional (BGN)** yang mulai berlaku **10 Agustus 2026**. Teks resmi aturan BGN perlu dilampirkan dalam dokumentasi operasional instansi.
+- **Aturan 4 Jam (`config/foodsafety.php`):** Batas maksimal konsumsi makanan matang `240` menit (`4` jam) sejak matang mengacu pada ketentuan **Badan Gizi Nasional (BGN)** yang diumumkan Kepala BGN pada **10 Agustus 2026**: makanan MBG paling lambat dikonsumsi empat jam setelah matang, wadah wajib berlabel batas waktu konsumsi, dan makanan tidak boleh dibawa pulang. Rujukan pemberitaan: [ANTARA](https://megapolitan.antaranews.com/berita/544597/bgn-resmi-berlakukan-batas-waktu-konsumsi-mbg-maksimal-4-jam-setelah-makanan-matang), [detikHealth](https://health.detik.com/berita-detikhealth/d-8613863/resmi-bgn-batasi-waktu-ideal-makan-mbg-biar-tak-berujung-keracunan). Teks peraturan resmi perlu dilampirkan instansi pengguna.
+- **Syarat Kondisi `tersegel` untuk Distribusi:** ini kebijakan kehati-hatian rancangan SisaGuna (makanan yang sudah dibuka atau disajikan dialihkan ke daur ulang), bukan kutipan pasal BGN.
 - **Asumsi Awal (`berat_kg_per_porsi` & `jendela_daur_ulang_jam`):** Nilai estimasi `0.4` kg per porsi untuk perhitungan dampak serta batas waktu pengambilan daur ulang `24` jam sejak donasi dicatat adalah asumsi awal aplikasi (makanan jalur daur ulang tidak dikonsumsi manusia) yang perlu disesuaikan bila ada ketetapan resmi ahli gizi/pengelola.
 - **Sanitasi Upload Foto:** Penghapusan metadata EXIF bergantung pada ekstensi PHP `gd`. Jika dijalankan di server PHP tanpa `gd`, upload tetap tervalidasi MIME dan tersimpan di disk `private`, namun re-encode EXIF tidak berjalan.
