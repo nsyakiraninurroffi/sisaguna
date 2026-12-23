@@ -991,7 +991,8 @@ html[data-glass='solid'] {
             transform var(--dur-slow) var(--ease-out) var(--sg-delay, 0ms);
     }
 
-    html.sg-reveal #konten-utama > *:not([data-in]) {
+    /* Blok pertama (layar paling atas) tidak disembunyikan: konten utama langsung tampil tanpa menunggu skrip, agar LCP cepat. */
+    html.sg-reveal #konten-utama > *:not([data-in], :first-child) {
         opacity: 0;
         transform: translate3d(0, 12px, 0);
         animation: sg-reveal-failsafe 1ms linear 2.5s forwards;
