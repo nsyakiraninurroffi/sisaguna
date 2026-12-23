@@ -1,7 +1,7 @@
 @props(['homeRoute' => 'home'])
 
 {{--
-    Footer kaca ringkas. TODO: tambahkan tautan GitHub, kontak, atau kebijakan privasi bila sudah tersedia.
+    Footer kaca ringkas dengan tautan navigasi dan kode sumber (alamat repositori diatur di config/sisaguna.php).
 --}}
 <footer {{ $attributes->class(['glass-card rounded-[var(--radius-panel)] px-5 py-4 sm:px-6']) }}>
     <div class="flex flex-col gap-1 sm:flex-row sm:items-center sm:justify-between">
@@ -14,6 +14,9 @@
             @else
                 <a href="{{ route('login') }}" class="inline-flex min-h-[44px] items-center hover:underline">Masuk</a>
             @endauth
+            @if (config('sisaguna.repositori'))
+                <a href="{{ config('sisaguna.repositori') }}" target="_blank" rel="noopener noreferrer" class="inline-flex min-h-[44px] items-center hover:underline">Kode Sumber</a>
+            @endif
         </nav>
     </div>
 

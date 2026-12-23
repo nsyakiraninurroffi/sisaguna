@@ -29,7 +29,8 @@ function initGauge(root) {
     const ctx = canvas?.getContext('2d');
     if (!ctx) return;
 
-    const target = Math.max(0, Math.min(100, Number.parseFloat(root.dataset.value ?? '0'))) / 100;
+    const bacaTarget = () => Math.max(0, Math.min(100, Number.parseFloat(root.dataset.value ?? '0'))) / 100;
+    let target = bacaTarget();
     const seeps = [0.24, 0.52, 0.78];
     const h = new Float32Array(COLS);
     const v = new Float32Array(COLS);
@@ -258,6 +259,18 @@ function initGauge(root) {
             { passive: true },
         );
     }
+
+    // Nilai baru dari pembaruan langsung: permukaan air naik atau turun perlahan ke target baru
+    new MutationObserver(() => {
+        target = bacaTarget();
+        if (reduced()) {
+            level = target;
+            draw();
+        } else {
+            started = true;
+            play();
+        }
+    }).observe(root, { attributes: true, attributeFilter: ['data-value'] });
 
     // Warna ikut tema
     new MutationObserver(() => {

@@ -1,5 +1,57 @@
 # Changelog
 
+## Batal klaim dan penanda data contoh (branch `feat/batal-klaim`)
+
+### Ditambahkan
+- **Mitra dapat membatalkan klaim** berstatus *menunggu* (web: `POST /mitra/klaim/{claim}/batal`, API: `POST /api/v1/claims/{id}/cancel`).
+  Transaksi dengan `lockForUpdate`; donasi kembali `tersedia` atau `kedaluwarsa` bila batas aman terlewat; dicatat sebagai
+  `klaim_dibatalkan`. Tes: `ClaimCancellationTest` (8 kasus).
+- **Penanda data contoh:** `ImpactService` menambahkan `ada_data_contoh`; dashboard admin menampilkan catatan, beranda memakai
+  kalimat yang jujur soal angka dari seeder.
+
+- **Content-Security-Policy** bernonce, HSTS khusus HTTPS, dan penjaga seeder demo di production
+  (`docs/KEAMANAN.md` baris 15 sampai 17).
+- **Ganti kata sandi** untuk semua peran, mencabut sesi perangkat lain dan token API (`AccountPasswordTest`).
+- Tautan "Kode Sumber" di footer (`config/sisaguna.php`); catatan TODO dirapikan.
+
+- **Dokumentasi untuk juri:** tangkapan layar dan "Peta Kriteria Penilaian" di README, ERD Mermaid (termasuk tabel
+  `api_tokens`) dan diagram siklus status di `docs/`.
+- **CI GitHub Actions** (`.github/workflows/tes.yml`): Pint dan seluruh tes pada PHP 8.2 dan 8.3.
+- `composer setup` sekali jalan (tanpa Node.js, sudah termasuk `migrate --seed`).
+
+### Diperbaiki
+- **Render awal lebih cepat.** Blok konten pertama tidak lagi disembunyikan menunggu skrip animasi, sehingga LCP beranda turun dari 2,7 dtk ke 1,0 dtk
+  (skor performa Lighthouse 93 menjadi 98; login 88 menjadi 99). Nama aksesibel tautan logo kini memuat teks yang terlihat.
+- **Header keamanan pada halaman 404 dan 401.** `SecurityHeaders` kini dipasang global, bukan hanya di grup web/api, sehingga respons galat
+  tetap membawa CSP dan `X-Frame-Options`. Aksi verifikasi dan cabut verifikasi mitra ikut dibatasi `throttle:sensitive-actions`.
+- `public/favicon.ico` yang sebelumnya kosong (0 byte) kini berisi ikon asli.
+- **Pembaruan langsung terlewat saat ada baris bertanggal masa depan.** Seeder riwayat memberi `updated_at` hingga 2 jam
+  setelah dibuat (bisa melewati sekarang), sehingga `MAX(updated_at)` pada token versi tertahan dan klaim/batal tidak
+  terdeteksi. Seeder kini membatasi ke waktu sekarang, dan token menghitung per status (satu query per agregat) sehingga
+  tidak bergantung pada `MAX(updated_at)` global. Tes regresi ditambahkan di `LiveUpdateTest`.
+
+## Realtime, data demo segar, dan navbar kaca ringkas (branch `feat/navbar-pulse`)
+
+### Ditambahkan
+- **Pembaruan langsung lintas peran:** token versi per pengguna (`GET /langsung`), polling 5 detik saat tab terlihat,
+  konten halaman diganti halus bila data berubah. Donasi baru muncul di layar mitra, klaim muncul di layar PIC dan
+  admin, dan mitra yang baru diverifikasi otomatis dipindah ke dashboard. Lencana navigasi ikut diperbarui.
+- Titik status "terhubung langsung" di header, dan pengumuman `aria-live` untuk pembaca layar.
+- Middleware `ProcessExpiredDonations`: donasi lewat batas ditutup otomatis saat ada pengguna aktif, jadi status tetap
+  akurat tanpa scheduler (scheduler tetap ada untuk server sungguhan).
+- Perintah `app:demo-segarkan` (membuat ulang donasi aktif demo dari waktu sekarang, data historis tetap) dan
+  `app:demo-donasi-baru` (satu donasi baru untuk memperlihatkan realtime).
+- Tes: `LiveUpdateTest` dan `DemoCommandTest`.
+
+### Diubah
+- Tab bar menjadi pil kaca ringkas: hanya ikon di HP (nama tetap untuk pembaca layar), ikon tak aktif lebih redup,
+  lensa kaca dengan tepi berkilau berlapis, tekan membesarkan 6 persen, dan pegas sedikit memantul. Aksi "Catat"
+  untuk PIC berupa cakram putih.
+- Cache ringkasan dampak dihapus otomatis saat donasi atau klaim berubah (sebelumnya baru segar setelah 60 detik).
+- Polling latar belakang tidak lagi memperpanjang batas idle 30 menit, termasuk feed donasi mitra yang sebelumnya
+  menjaga sesi tetap hidup tanpa batas.
+- Gauge air dashboard admin menerima nilai baru tanpa dibuat ulang.
+
 ## Motion tenang, navbar baru, maskot, dan langit (branch `feat/motion-tenang`)
 
 ### Diubah

@@ -233,6 +233,62 @@ class ClaimService
     }
 
     /**
+     * Membatalkan klaim yang belum diambil atas permintaan mitra pemilik klaim.
+     *
+     * Donasi kembali tersedia untuk mitra lain selama masih dalam batas aman. Bila batas sudah
+     * lewat, donasi langsung ditandai kedaluwarsa sehingga makanan tidak pernah kembali ke daftar
+     * dalam keadaan lewat batas. Pembatalan tercatat di activity_logs.
+     *
+     * @throws AuthorizationException
+     * @throws ValidationException
+     */
+    public function batalkan(User $mitra, Claim $claim): Claim
+    {
+        return DB::transaction(function () use ($mitra, $claim): Claim {
+            /** @var Claim $lockedClaim */
+            $lockedClaim = Claim::query()
+                ->whereKey($claim->id)
+                ->lockForUpdate()
+                ->firstOrFail();
+
+            if ($lockedClaim->mitra_id !== $mitra->id) {
+                throw new AuthorizationException('Anda tidak berhak membatalkan klaim milik mitra lain.');
+            }
+
+            if ($lockedClaim->status !== 'menunggu') {
+                throw ValidationException::withMessages([
+                    'claim' => 'Hanya klaim yang masih menunggu yang bisa dibatalkan.',
+                ]);
+            }
+
+            /** @var FoodDonation $lockedDonation */
+            $lockedDonation = FoodDonation::query()
+                ->whereKey($lockedClaim->food_donation_id)
+                ->lockForUpdate()
+                ->firstOrFail();
+
+            $lockedClaim->update(['status' => 'dibatalkan']);
+
+            if ($this->foodSafetyService->sudahLewatBatasAmbil($lockedDonation)) {
+                $lockedDonation->update(['status' => 'kedaluwarsa']);
+                $akibat = 'Donasi sudah melewati batas waktu sehingga ditandai kedaluwarsa.';
+            } else {
+                $lockedDonation->update(['status' => 'tersedia']);
+                $akibat = 'Donasi kembali tersedia untuk mitra lain.';
+            }
+
+            ActivityLog::create([
+                'user_id' => $mitra->id,
+                'food_donation_id' => $lockedDonation->id,
+                'action' => 'klaim_dibatalkan',
+                'description' => "Mitra {$mitra->name} membatalkan klaim donasi {$lockedDonation->menu_name}. {$akibat}",
+            ]);
+
+            return $lockedClaim;
+        });
+    }
+
+    /**
      * Mengambil riwayat klaim milik mitra dengan eager loading donasi beserta PIC dan paginasi.
      *
      * @return LengthAwarePaginator<int, Claim>

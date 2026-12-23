@@ -3,11 +3,14 @@
 namespace App\Services;
 
 use App\Http\Requests\Auth\LoginRequest;
+use App\Models\ActivityLog;
+use App\Models\ApiToken;
 use App\Models\User;
 use Carbon\Carbon;
 use Illuminate\Auth\Events\Lockout;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
@@ -80,6 +83,38 @@ class AuthService
 
         $request->session()->invalidate();
         $request->session()->regenerateToken();
+    }
+
+    /**
+     * Mengganti kata sandi akun yang sedang masuk.
+     *
+     * Setelah diganti: ID session diperbarui (cegah session fixation), session di perangkat lain
+     * dan seluruh token API dicabut supaya penyusup yang sudah memegang kredensial lama terkunci,
+     * lalu kejadian dicatat di log aktivitas.
+     */
+    public function ubahPassword(User $user, string $passwordBaru, Request $request): void
+    {
+        DB::transaction(function () use ($user, $passwordBaru): void {
+            $user->password = $passwordBaru; // di-hash otomatis oleh cast `hashed`
+            $user->save();
+
+            ApiToken::query()->where('user_id', $user->id)->delete();
+
+            ActivityLog::query()->create([
+                'user_id' => $user->id,
+                'action' => 'password_diubah',
+                'description' => "{$user->name} mengganti kata sandi akunnya.",
+            ]);
+        });
+
+        $request->session()->regenerate();
+
+        if (config('session.driver') === 'database') {
+            DB::table(config('session.table', 'sessions'))
+                ->where('user_id', $user->id)
+                ->where('id', '!=', $request->session()->getId())
+                ->delete();
+        }
     }
 
     /**

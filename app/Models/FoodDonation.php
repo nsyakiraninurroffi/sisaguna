@@ -2,14 +2,21 @@
 
 namespace App\Models;
 
+use App\Services\ImpactService;
 use Database\Factories\FoodDonationFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Facades\Cache;
 
 class FoodDonation extends Model
 {
+    /**
+     * Awalan catatan pada donasi riwayat 8 minggu buatan seeder. Dipakai untuk menandai angka sebagai data contoh.
+     */
+    public const PENANDA_DATA_CONTOH = '[Historis 8 Minggu]';
+
     /** @use HasFactory<FoodDonationFactory> */
     use HasFactory;
 
@@ -40,6 +47,18 @@ class FoodDonation extends Model
      *
      * @return array<string, string>
      */
+    /**
+     * Ringkasan dampak di-cache; hapus cache setiap kali data sumbernya berubah supaya dashboard
+     * admin langsung akurat (pembaruan langsung) tanpa menunggu cache kedaluwarsa.
+     */
+    protected static function booted(): void
+    {
+        $hapusCache = static fn () => Cache::forget(ImpactService::CACHE_KEY);
+
+        static::saved($hapusCache);
+        static::deleted($hapusCache);
+    }
+
     protected function casts(): array
     {
         return [

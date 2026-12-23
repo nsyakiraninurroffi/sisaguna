@@ -70,6 +70,10 @@ class ImpactService
         $trenMingguan = $this->hitungTrenDelapanMinggu();
 
         return [
+            // Jujur pada pembaca: ada riwayat contoh dari seeder yang ikut terhitung pada angka ini
+            'ada_data_contoh' => FoodDonation::query()
+                ->where('notes', 'like', FoodDonation::PENANDA_DATA_CONTOH.'%')
+                ->exists(),
             'total_donasi' => $totalDonasi,
             'total_porsi' => $totalPorsi,
             'total_porsi_tersalurkan' => $porsiTersalurkan,

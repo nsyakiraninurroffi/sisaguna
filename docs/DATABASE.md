@@ -5,7 +5,64 @@ Dokumen ini menjelaskan skema basis data **SisaGuna**, relasi antar tabel (ERD t
 - **Mesin Basis Data Terverifikasi Lokal:** `10.4.32-MariaDB` (XAMPP), database `food_rescue`
 - **Timezone Aplikasi:** `Asia/Jakarta`
 
-## 1. ERD Teks (Entitas, Kolom Kunci, dan Relasi)
+## 1. ERD (Entitas, Kolom Kunci, dan Relasi)
+
+```mermaid
+erDiagram
+    users ||--o{ food_donations : "pic_id (restrict)"
+    users ||--o{ claims : "mitra_id (restrict)"
+    users ||--o{ activity_logs : "user_id (null on delete)"
+    users ||--o{ api_tokens : "user_id (cascade)"
+    food_donations ||--o{ claims : "food_donation_id (cascade)"
+    food_donations ||--o{ activity_logs : "food_donation_id (null on delete)"
+
+    users {
+        bigint id PK
+        string email UK
+        enum role "admin, pic, mitra"
+        enum mitra_type "distribusi, daur_ulang"
+        boolean is_verified
+        decimal latitude
+        decimal longitude
+    }
+    food_donations {
+        bigint id PK
+        bigint pic_id FK
+        string menu_name
+        smallint portions
+        enum item_type "makanan_matang, kemasan"
+        enum food_condition "tersegel, dibuka, disajikan"
+        datetime safe_until
+        enum route "distribusi, daur_ulang"
+        enum status "tersedia, diklaim, selesai, ditolak, kedaluwarsa"
+    }
+    claims {
+        bigint id PK
+        bigint food_donation_id FK
+        bigint mitra_id FK
+        enum status "menunggu, selesai, ditolak, dibatalkan"
+        decimal distance_km
+        datetime claimed_at
+        datetime picked_up_at
+        string reject_reason
+    }
+    activity_logs {
+        bigint id PK
+        bigint user_id FK
+        bigint food_donation_id FK
+        string action
+        text description
+    }
+    api_tokens {
+        bigint id PK
+        bigint user_id FK
+        string name
+        char token_hash UK "SHA-256"
+        timestamp expires_at
+    }
+```
+
+Rincian tiap tabel:
 
 ### Tabel Utama Aplikasi
 
@@ -39,6 +96,12 @@ Dokumen ini menjelaskan skema basis data **SisaGuna**, relasi antar tabel (ERD t
      - `user_id` -> `users.id` (`nullable`, `nullOnDelete`, null untuk aksi otomatis sistem)
      - `food_donation_id` -> `food_donations.id` (`nullable`, `nullOnDelete`)
    - **Kolom Kunci:** `action` (`varchar(50)`), `description`, `created_at`.
+
+5. **`api_tokens`**
+   - **PK:** `id`
+   - **FK:** `user_id` -> `users.id` (`cascadeOnDelete`)
+   - **Kolom Kunci:** `name`, `token_hash` (`char(64)`, `UNIQUE`; yang disimpan hanya hash SHA-256, bukan token asli), `last_used_at`, `expires_at` (token berlaku 30 hari).
+   - Seluruh token milik pengguna dihapus saat ia mengganti kata sandi.
 
 ### Tabel Infrastruktur Laravel (Session & Cache)
 
