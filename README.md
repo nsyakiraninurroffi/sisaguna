@@ -33,10 +33,10 @@ Tabel ini menunjuk bukti konkret untuk setiap kriteria, supaya juri bisa langsun
 | **Keamanan** | 18 ancaman dipetakan ke kode dan tes di `docs/KEAMANAN.md`: CSP bernonce, CSRF, Policy per aksi, rate limit, idle timeout, foto privat dengan sanitasi EXIF, token API ter-hash, ganti kata sandi yang mencabut sesi lain. |
 | **Easy Development** | Aset sudah terkompilasi (`public/build`), jadi cukup `composer install`, `.env`, `migrate --seed`, `serve`; `php artisan app:demo-segarkan` menyegarkan data demo; `composer setup` untuk pemasangan sekali jalan dan `composer dev` untuk pengembangan. Lihat bagian Instalasi. |
 | **Kreativitas** | Penyaluran surplus MBG lewat dua jalur aman, estimasi jarak dan waktu tempuh, pembaruan langsung lintas peran tanpa WebSocket, maskot Sandi interaktif, PWA dan pembungkus Capacitor. |
-| **Performa** | Indeks komposit terdokumentasi dengan `EXPLAIN` nyata (`docs/DATABASE.md`), `Model::preventLazyLoading`, agregat di-cache, polling ringan satu query per agregat, tes batas jumlah query. |
+| **Performa** | Indeks komposit terdokumentasi dengan `EXPLAIN` nyata (`docs/DATABASE.md`), `Model::preventLazyLoading`, agregat di-cache, polling ringan satu query per agregat, tes batas jumlah query. Lighthouse (emulasi seluler, `php artisan serve` lokal): performa 98 sampai 100, aksesibilitas 100, praktik terbaik 100, SEO 100 pada beranda, login, dan dashboard tiga peran. |
 | **Pengetahuan Dasar Code** | Pola berlapis Route, Middleware, FormRequest, Controller tipis, Service, Model; komentar berbahasa Indonesia yang menjelaskan alasan, bukan sekadar apa. Lihat `docs/ARSITEKTUR.md`. |
 | **Database** | 5 tabel domain dengan FK dan aksi hapus yang disengaja, ERD Mermaid, indeks beralasan, seeder 8 minggu data historis, dan factory. Lihat `docs/DATABASE.md`. |
-| **Kerapihan Code** | Laravel Pint bersih, 130 tes otomatis (1.241 assertion), struktur folder konsisten, tanpa kode mati atau debug tersisa, riwayat perubahan di `CHANGELOG.md`. |
+| **Kerapihan Code** | Laravel Pint bersih, 131 tes otomatis (1.250 assertion), struktur folder konsisten, tanpa kode mati atau debug tersisa, riwayat perubahan di `CHANGELOG.md`. |
 
 ---
 
@@ -134,6 +134,7 @@ Tabel ini menunjuk bukti konkret untuk setiap kriteria, supaya juri bisa langsun
 | Gejala | Penyebab dan solusi |
 |---|---|
 | `could not find driver` | Aktifkan `extension=pdo_mysql` di `php.ini`, lalu buka ulang terminal. |
+| Tampilan berantakan atau tautan salah alamat | Cara yang diuji adalah `php artisan serve` lalu buka `http://127.0.0.1:8000`. Menyajikan lewat subfolder Apache (`htdocs`) tidak diuji; bila dipakai, arahkan DocumentRoot ke folder `public`. |
 | `Access denied for user` / `Unknown database` | Jalankan MySQL di XAMPP, buat database `food_rescue`, dan cocokkan `DB_USERNAME` / `DB_PASSWORD` di `.env`. |
 | Halaman "Galat 500" | Ubah sementara `APP_DEBUG=true` di `.env` untuk melihat pesan galat, atau baca `storage/logs/laravel.log`. |
 | Donasi tersedia kosong | Data demo sudah lewat batas waktu. Jalankan `php artisan migrate:fresh --seed`. |

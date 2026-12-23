@@ -20,6 +20,10 @@
 - `composer setup` sekali jalan (tanpa Node.js, sudah termasuk `migrate --seed`).
 
 ### Diperbaiki
+- **Render awal lebih cepat.** Blok konten pertama tidak lagi disembunyikan menunggu skrip animasi, sehingga LCP beranda turun dari 2,7 dtk ke 1,0 dtk
+  (skor performa Lighthouse 93 menjadi 98; login 88 menjadi 99). Nama aksesibel tautan logo kini memuat teks yang terlihat.
+- **Header keamanan pada halaman 404 dan 401.** `SecurityHeaders` kini dipasang global, bukan hanya di grup web/api, sehingga respons galat
+  tetap membawa CSP dan `X-Frame-Options`. Aksi verifikasi dan cabut verifikasi mitra ikut dibatasi `throttle:sensitive-actions`.
 - `public/favicon.ico` yang sebelumnya kosong (0 byte) kini berisi ikon asli.
 - **Pembaruan langsung terlewat saat ada baris bertanggal masa depan.** Seeder riwayat memberi `updated_at` hingga 2 jam
   setelah dibuat (bisa melewati sekarang), sehingga `MAX(updated_at)` pada token versi tertahan dan klaim/batal tidak

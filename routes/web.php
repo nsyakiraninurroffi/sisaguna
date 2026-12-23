@@ -45,8 +45,12 @@ Route::middleware(['auth', 'donasi.kedaluwarsa'])->group(function (): void {
     Route::middleware('role:admin')->prefix('admin')->name('admin.')->group(function (): void {
         Route::get('/', [AdminDashboardController::class, 'index'])->name('dashboard');
         Route::get('/mitra', [AdminMitraController::class, 'index'])->name('mitra.index');
-        Route::post('/mitra/{mitra}/verifikasi', [AdminMitraController::class, 'verify'])->name('mitra.verify');
-        Route::post('/mitra/{mitra}/cabut-verifikasi', [AdminMitraController::class, 'revoke'])->name('mitra.revoke');
+        Route::post('/mitra/{mitra}/verifikasi', [AdminMitraController::class, 'verify'])
+            ->middleware('throttle:sensitive-actions')
+            ->name('mitra.verify');
+        Route::post('/mitra/{mitra}/cabut-verifikasi', [AdminMitraController::class, 'revoke'])
+            ->middleware('throttle:sensitive-actions')
+            ->name('mitra.revoke');
         Route::get('/log', [AdminLogController::class, 'index'])->name('logs.index');
         Route::get('/laporan/ekspor', [AdminReportController::class, 'export'])->name('reports.export');
     });
