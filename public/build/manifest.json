@@ -1,4 +1,9 @@
 {
+  "_matter-BuoE_Mqi.js": {
+    "file": "assets/matter-BuoE_Mqi.js",
+    "name": "matter",
+    "isDynamicEntry": true
+  },
   "node_modules/@fontsource/plus-jakarta-sans/files/plus-jakarta-sans-latin-400-normal.woff": {
     "file": "assets/plus-jakarta-sans-latin-400-normal-BDKaGhyp.woff",
     "src": "node_modules/@fontsource/plus-jakarta-sans/files/plus-jakarta-sans-latin-400-normal.woff"
@@ -23,8 +28,16 @@
     "file": "assets/plus-jakarta-sans-latin-700-normal-CfpNZvy6.woff2",
     "src": "node_modules/@fontsource/plus-jakarta-sans/files/plus-jakarta-sans-latin-700-normal.woff2"
   },
+  "node_modules/@fontsource/plus-jakarta-sans/files/plus-jakarta-sans-latin-800-normal.woff": {
+    "file": "assets/plus-jakarta-sans-latin-800-normal-BRNHt2w0.woff",
+    "src": "node_modules/@fontsource/plus-jakarta-sans/files/plus-jakarta-sans-latin-800-normal.woff"
+  },
+  "node_modules/@fontsource/plus-jakarta-sans/files/plus-jakarta-sans-latin-800-normal.woff2": {
+    "file": "assets/plus-jakarta-sans-latin-800-normal-CusIZhrK.woff2",
+    "src": "node_modules/@fontsource/plus-jakarta-sans/files/plus-jakarta-sans-latin-800-normal.woff2"
+  },
   "resources/css/app.css": {
-    "file": "assets/app-CPiMUkQf.css",
+    "file": "assets/app-DIq8VlDO.css",
     "src": "resources/css/app.css",
     "isEntry": true,
     "name": "app",
@@ -33,9 +46,12 @@
     ]
   },
   "resources/js/app.js": {
-    "file": "assets/app-BKyjuw-b.js",
+    "file": "assets/app-DdNb4vRj.js",
     "name": "app",
     "src": "resources/js/app.js",
-    "isEntry": true
+    "isEntry": true,
+    "dynamicImports": [
+      "_matter-BuoE_Mqi.js"
+    ]
   }
 }

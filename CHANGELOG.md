@@ -3,6 +3,9 @@
 ## Batal klaim dan penanda data contoh (branch `feat/batal-klaim`)
 
 ### Ditambahkan
+- **Kata seret di hero beranda** (`resources/js/draggable-word.js`, komponen `<x-kata-seret>`): huruf "SisaGuna" bisa diseret, diketuk, dan disapu, lalu pulang sendiri.
+  Dipindah dari komponen React ke JS biasa agar sesuai Blade. Satu dependensi baru, `matter-js` 0.20.0 (MIT), dimuat malas sebagai chunk terpisah.
+  Fallback teks statis untuk *reduced motion*, hemat data, dan FPS rendah; ukuran awal dihitung di CSS sehingga tidak ada loncatan tata letak (CLS 0,002).
 - **Mitra dapat membatalkan klaim** berstatus *menunggu* (web: `POST /mitra/klaim/{claim}/batal`, API: `POST /api/v1/claims/{id}/cancel`).
   Transaksi dengan `lockForUpdate`; donasi kembali `tersedia` atau `kedaluwarsa` bila batas aman terlewat; dicatat sebagai
   `klaim_dibatalkan`. Tes: `ClaimCancellationTest` (8 kasus).

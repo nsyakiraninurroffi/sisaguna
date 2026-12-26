@@ -15,6 +15,7 @@
         "vite": "^7.0.7"
     },
     "dependencies": {
-        "@fontsource/plus-jakarta-sans": "^5.3.0"
+        "@fontsource/plus-jakarta-sans": "^5.3.0",
+        "matter-js": "^0.20.0"
     }
 }
