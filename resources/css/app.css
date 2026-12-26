@@ -1,6 +1,7 @@
 @import '@fontsource/plus-jakarta-sans/latin-400.css';
 @import '@fontsource/plus-jakarta-sans/latin-600.css';
 @import '@fontsource/plus-jakarta-sans/latin-700.css';
+@import '@fontsource/plus-jakarta-sans/latin-800.css';
 @import 'tailwindcss';
 @import './maskot.css';
 
@@ -1004,4 +1005,89 @@ html[data-glass='solid'] {
         opacity: 1;
         transform: none;
     }
+}
+
+
+/* ---------------------------------------------------------------
+ * Kata seret (hero beranda): huruf fisik yang bisa diseret.
+ * Warna lewat variabel tema, ukuran font diatur otomatis oleh JS.
+ * --------------------------------------------------------------- */
+.dw-lockup {
+    --dw-color: var(--color-brand-900);
+    --dw-grab-color: var(--color-accent-500);
+    position: relative;
+    z-index: 20; /* huruf yang terlempar tetap di atas kartu dan panel di sekitarnya */
+    width: 100%;
+    max-width: 100%;
+    container-type: inline-size;
+}
+
+.dw-stage {
+    display: flex; /* tanpa strut baris: tinggi hanya ditentukan ukuran font, tidak bergeser saat font web tiba */
+    width: 100%;
+    max-width: 100%;
+}
+
+.dw-word {
+    position: relative;
+    display: block;
+    flex: 0 1 auto;
+    max-width: 100%;
+    /* Ukuran awal sebelum JS mengukur: mengikuti lebar induk agar tidak ada loncatan tata letak */
+    font-size: min(var(--dw-max, 112px), calc(100cqw / var(--dw-em, 5)));
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    line-height: 1.04;
+    color: var(--dw-color);
+    white-space: nowrap;
+    user-select: none;
+    -webkit-user-select: none;
+    touch-action: pan-y; /* scroll vertikal tetap jalan di layar sentuh */
+}
+
+.dw-word span {
+    display: inline-block;
+}
+
+.dw-word:not(.is-static) span[data-dw-char="1"] {
+    cursor: grab;
+    touch-action: pan-y;
+}
+
+/* Saat fisika aktif, tiap huruf dilepas dari alur teks dan digerakkan lewat transform */
+.dw-word.is-physics span[data-dw-char="1"] {
+    position: absolute;
+    left: 0;
+    top: 0;
+    transform-origin: 0 0;
+}
+
+.dw-word.is-physics.is-animating span[data-dw-char="1"] {
+    will-change: transform; /* hanya selama loop berjalan */
+}
+
+.dw-word span.is-grabbed {
+    cursor: grabbing;
+    color: var(--dw-grab-color);
+}
+
+/* Huruf terakhir miring sedikit (di mode fisika dibuat lewat sudut awal benda) */
+.dw-word .dw-last-tilt {
+    transform: rotate(-5.2deg);
+}
+
+.dw-word.is-physics .dw-last-tilt {
+    transform: none;
+}
+
+.dw-sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
 }

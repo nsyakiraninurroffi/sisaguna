@@ -23,7 +23,10 @@
                     <span class="h-2 w-2 rounded-full bg-solid" aria-hidden="true"></span>
                     Penyaluran Surplus Makan Bergizi Gratis (MBG) Sekolah
                 </span>
-                <h1 class="mt-5 text-4xl font-bold leading-[1.1] tracking-tight text-brand-900 sm:text-5xl lg:text-[3.4rem]">
+                {{-- Nama aplikasi sebagai kata seret: coba seret atau ketuk hurufnya --}}
+                <x-kata-seret class="mt-4" kata="SisaGuna" :maks="104" />
+                <p class="mt-1 text-xs font-semibold text-gray-600" aria-hidden="true">Coba seret atau ketuk hurufnya</p>
+                <h1 class="mt-4 text-4xl font-bold leading-[1.1] tracking-tight text-brand-900 sm:text-5xl lg:text-[3.4rem]">
                     Salurkan surplus ompreng MBG sekolah dengan aman sebelum terbuang.
                 </h1>
                 <p class="mt-4 text-lg font-bold text-brand-800">Sisa MBG, jadi guna.</p>

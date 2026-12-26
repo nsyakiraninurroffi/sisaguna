@@ -16,6 +16,26 @@ class UiPolishTest extends TestCase
     use RefreshDatabase;
 
     /**
+     * Hero beranda memuat kata seret "SisaGuna": setiap huruf menjadi span tanpa spasi di antaranya,
+     * dan pembaca layar tetap mendapat teks utuh (tampilan hurufnya disembunyikan dari aksesibilitas).
+     */
+    public function test_hero_beranda_memuat_kata_seret_yang_ramah_aksesibilitas(): void
+    {
+        $html = $this->get(route('home'))->assertOk()->getContent();
+
+        $this->assertStringContainsString('data-draggable-word', $html);
+        $this->assertStringContainsString('<span class="dw-sr-only">SisaGuna</span>', $html);
+        $this->assertMatchesRegularExpression('/aria-hidden="true">\s*<div class="dw-word is-static" data-dw-word>/', $html);
+        // 8 huruf, tanpa spasi atau baris baru di antara span agar tidak muncul celah
+        $this->assertStringContainsString(
+            '<span data-dw-char="1">S</span><span data-dw-char="1">i</span><span data-dw-char="1">s</span><span data-dw-char="1">a</span>',
+            $html
+        );
+        $this->assertSame(8, substr_count($html, 'data-dw-char="1"'));
+        $this->assertStringContainsString('<span data-dw-char="1" class="dw-last-tilt">a</span>', $html);
+    }
+
+    /**
      * Branding SisaGuna, lang="id", tombol lihat password, dan chip akun demo hanya tampil ketika APP_ENV=local.
      */
     public function test_branding_dan_akun_demo_hanya_tampil_di_env_local(): void

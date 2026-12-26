@@ -9,6 +9,7 @@ import { initSky } from './sky';
 import { initPulse } from './pulse';
 import { initLiquid } from './liquid';
 import { initLive } from './live';
+import { initDraggableWords } from './draggable-word';
 
 document.addEventListener('DOMContentLoaded', () => {
     initTheme();
@@ -21,6 +22,7 @@ document.addEventListener('DOMContentLoaded', () => {
     initPulse();
     initLiquid();
     initLive();
+    initDraggableWords();
     initPasswordToggles();
     initDemoAccountChips();
 });
