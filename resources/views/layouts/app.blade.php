@@ -191,6 +191,13 @@
                         <span class="block max-w-[12rem] truncate text-sm font-bold text-brand-900">{{ auth()->user()->name }}</span>
                         <span class="block truncate text-xs font-semibold text-brand-800">{{ auth()->user()->role_label }}</span>
                     </p>
+                    @if (filled(config('asisten.gemini.api_key')))
+                    <button type="button" data-asisten-open aria-haspopup="dialog" aria-label="Tanya {{ config('asisten.nama') }}, asisten SisaGuna" title="Tanya {{ config('asisten.nama') }}" class="sg-ompi-btn sg-btn-tactile inline-flex h-11 items-center justify-center gap-2 rounded-full glass-card px-2.5 text-brand-900 cursor-pointer sm:px-3.5">
+                        <x-ompi class="h-7 w-7 shrink-0" />
+                        <span class="hidden text-sm font-bold sm:inline">Tanya {{ config('asisten.nama') }}</span>
+                    </button>
+                    @endif
+                    <span class="sg-live-dot" data-live-dot title="Terhubung langsung: data diperbarui otomatis" role="img" aria-label="Terhubung langsung"></span>
                     <x-theme-switcher variant="button" />
                 </div>
             </div>
@@ -198,9 +205,14 @@
 
         {{-- Konten utama --}}
         <div class="flex-1 flex flex-col min-w-0">
+            {{-- Halaman yang mengisi section "live" ikut pembaruan langsung: "halaman" = konten diganti saat data berubah, "daftar" = daftar donasi mitra memuat ulang sendiri --}}
+            @hasSection('live')
+                <div hidden data-live-config data-url="{{ route('live.token') }}" data-token="{{ app(\App\Services\LiveUpdateService::class)->token(auth()->user()) }}" data-mode="@yield('live')"></div>
+            @endif
             <main id="konten-utama" tabindex="-1" class="flex-1 w-full max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 sm:pt-8 lg:pt-10 pb-8 min-w-0 focus:outline-none">
                 @yield('content')
             </main>
+            <p class="sr-only" role="status" aria-live="polite" data-live-announce></p>
 
             <div class="mx-auto w-full max-w-6xl px-4 sm:px-6 lg:px-8 pb-28 lg:pb-10">
                 <x-site-footer :home-route="$homeRoute" />
@@ -259,6 +271,10 @@
                     <x-button variant="secondary" type="button" class="w-full">Pasang aplikasi di layar utama</x-button>
                 </div>
 
+                <x-button variant="secondary" :href="route('account.password.edit')" class="w-full">
+                    Ganti kata sandi
+                </x-button>
+
                 <form method="POST" action="{{ route('logout') }}">
                     @csrf
                     <x-button variant="secondary" type="submit" class="w-full" loading-text="Keluar...">
@@ -268,6 +284,10 @@
                 </form>
             </div>
         </dialog>
+
+        @if (filled(config('asisten.gemini.api_key')))
+            @include('partials.asisten')
+        @endif
 
         {{-- Dialog konfirmasi untuk aksi sensitif --}}
         <dialog

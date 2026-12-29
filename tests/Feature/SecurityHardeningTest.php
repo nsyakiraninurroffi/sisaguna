@@ -6,6 +6,7 @@ use App\Models\Claim;
 use App\Models\FoodDonation;
 use App\Models\User;
 use Carbon\Carbon;
+use Database\Seeders\DatabaseSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Routing\Route as RoutingRoute;
@@ -44,6 +45,56 @@ class SecurityHardeningTest extends TestCase
             ->assertHeader('X-Content-Type-Options', 'nosniff')
             ->assertHeader('Referrer-Policy', 'strict-origin-when-cross-origin')
             ->assertHeader('Permissions-Policy', 'camera=(), microphone=(), geolocation=()');
+    }
+
+    /**
+     * CSP membatasi sumber ke asal sendiri dan skrip/gaya inline hanya boleh yang bernonce.
+     */
+    public function test_csp_terpasang_dengan_nonce_yang_sama_pada_tag_inline(): void
+    {
+        $respons = $this->get(route('login'))->assertOk();
+        $csp = $respons->headers->get('Content-Security-Policy');
+
+        $this->assertStringContainsString("default-src 'self'", $csp);
+        $this->assertStringContainsString("object-src 'none'", $csp);
+        $this->assertStringContainsString("frame-ancestors 'none'", $csp);
+        $this->assertStringNotContainsString("script-src 'self' 'unsafe-inline'", $csp);
+
+        $this->assertSame(1, preg_match("/script-src 'self' 'nonce-([^']+)'/", $csp, $cocok));
+        $respons->assertSee('<script nonce="'.$cocok[1].'">', false);
+        $respons->assertSee('<style nonce="'.$cocok[1].'">', false);
+    }
+
+    public function test_header_keamanan_juga_terpasang_pada_halaman_404_dan_api(): void
+    {
+        $this->get('/halaman-yang-tidak-ada-sama-sekali')
+            ->assertNotFound()
+            ->assertHeader('X-Frame-Options', 'DENY')
+            ->assertHeader('X-Content-Type-Options', 'nosniff')
+            ->assertHeader('Content-Security-Policy');
+
+        $this->getJson('/api/v1/donations')
+            ->assertUnauthorized()
+            ->assertHeader('X-Frame-Options', 'DENY');
+    }
+
+    public function test_nonce_csp_berbeda_di_setiap_permintaan_dan_hsts_hanya_lewat_https(): void
+    {
+        $satu = $this->get(route('login'))->headers->get('Content-Security-Policy');
+        $dua = $this->get(route('login'))->headers->get('Content-Security-Policy');
+
+        $this->assertNotSame($satu, $dua);
+        $this->get(route('login'))->assertHeaderMissing('Strict-Transport-Security');
+        $this->get('https://localhost'.route('login', [], false))->assertHeader('Strict-Transport-Security');
+    }
+
+    public function test_seeder_demo_diblokir_di_production(): void
+    {
+        $this->app['env'] = 'production';
+
+        app(DatabaseSeeder::class)->run();
+
+        $this->assertDatabaseCount('users', 0);
     }
 
     /**

@@ -8,6 +8,9 @@ import { initMascots } from './mascot';
 import { initSky } from './sky';
 import { initPulse } from './pulse';
 import { initLiquid } from './liquid';
+import { initLive } from './live';
+import { initDraggableWords } from './draggable-word';
+import { initAsisten } from './asisten';
 
 document.addEventListener('DOMContentLoaded', () => {
     initTheme();
@@ -19,6 +22,9 @@ document.addEventListener('DOMContentLoaded', () => {
     initSky();
     initPulse();
     initLiquid();
+    initLive();
+    initDraggableWords();
+    initAsisten();
     initPasswordToggles();
     initDemoAccountChips();
 });

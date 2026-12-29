@@ -66,6 +66,18 @@
         </svg>
         @break
 
+    @case('sparkles')
+        <svg {{ $attributes }} viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9.8 4.5 11 8.2a3 3 0 0 0 1.8 1.8l3.7 1.2-3.7 1.2a3 3 0 0 0-1.8 1.8L9.8 18l-1.2-3.8a3 3 0 0 0-1.8-1.8L3.1 11.2 6.8 10a3 3 0 0 0 1.8-1.8L9.8 4.5ZM18 3.5l.5 1.6a1.5 1.5 0 0 0 1 1l1.5.5-1.5.5a1.5 1.5 0 0 0-1 1L18 9.7l-.5-1.6a1.5 1.5 0 0 0-1-1l-1.5-.5 1.5-.5a1.5 1.5 0 0 0 1-1L18 3.5Z" />
+        </svg>
+        @break
+
+    @case('send')
+        <svg {{ $attributes }} viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 12 3.3 4.2a.6.6 0 0 1 .85-.73l16.4 7.9a.6.6 0 0 1 0 1.08l-16.4 7.9a.6.6 0 0 1-.85-.73L6 12Zm0 0h7.5" />
+        </svg>
+        @break
+
     @case('close')
         <svg {{ $attributes }} viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
             <path stroke-linecap="round" stroke-linejoin="round" d="M6 6l12 12M18 6 6 18" />

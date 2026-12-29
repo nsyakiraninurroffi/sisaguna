@@ -2,10 +2,12 @@
 
 namespace App\Models;
 
+use App\Services\ImpactService;
 use Database\Factories\ClaimFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Support\Facades\Cache;
 
 class Claim extends Model
 {
@@ -32,6 +34,18 @@ class Claim extends Model
      *
      * @return array<string, string>
      */
+    /**
+     * Ringkasan dampak di-cache; hapus cache setiap kali data sumbernya berubah supaya dashboard
+     * admin langsung akurat (pembaruan langsung) tanpa menunggu cache kedaluwarsa.
+     */
+    protected static function booted(): void
+    {
+        $hapusCache = static fn () => Cache::forget(ImpactService::CACHE_KEY);
+
+        static::saved($hapusCache);
+        static::deleted($hapusCache);
+    }
+
     protected function casts(): array
     {
         return [

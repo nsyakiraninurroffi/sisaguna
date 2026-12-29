@@ -2,6 +2,7 @@
 @extends('layouts.app')
 
 @section('title', 'Donasi Tersedia')
+@section('live', 'daftar')
 
 @section('content')
     <x-page-header
@@ -46,7 +47,7 @@
                     id="toggle-auto-refresh"
                     name="auto_refresh"
                     label="Perbarui otomatis"
-                    description="Muat ulang daftar setiap 30 detik selama tab terbuka."
+                    description="Daftar ikut berubah saat ada donasi baru atau diklaim, selama tab terbuka."
                     :checked="true"
                 />
             </div>
@@ -54,7 +55,7 @@
             <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-brand-800">
                 <div class="flex items-center gap-2">
                     <span id="mitra-poll-dot" class="h-2 w-2 rounded-full bg-solid" aria-hidden="true"></span>
-                    <span id="mitra-poll-status" class="font-medium">Daftar diperbarui otomatis tiap 30 detik.</span>
+                    <span id="mitra-poll-status" class="font-medium">Daftar diperbarui langsung saat ada perubahan.</span>
                 </div>
                 <span id="mitra-last-updated" class="font-semibold text-brand-900">
                     Terakhir diperbarui: {{ now()->format('H:i:s') }} WIB

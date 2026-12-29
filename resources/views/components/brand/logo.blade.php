@@ -6,7 +6,7 @@
 
 @php
     /*
-     * TODO(logo): letakkan berkas logo resmi di public/brand/logo.svg (atau logo.png, transparan).
+     * Logo resmi: letakkan berkas di public/brand/logo.svg (atau logo.png, transparan).
      * Jika berkas ada, komponen ini otomatis memakainya. Jika belum, tampil lambang daun placeholder.
      * Catatan: bila memakai logo MBG/BGN, pastikan ketentuan penggunaan logonya mengizinkan.
      */

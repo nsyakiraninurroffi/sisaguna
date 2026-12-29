@@ -2,6 +2,7 @@
 @extends('layouts.app')
 
 @section('title', 'Riwayat Klaim')
+@section('live', 'halaman')
 
 @section('content')
     <x-page-header
@@ -83,6 +84,19 @@
                                     @csrf
                                     <x-button variant="primary" type="submit" class="w-full" loading-text="Memproses...">
                                         Tandai Selesai
+                                    </x-button>
+                                </form>
+
+                                <form method="POST" action="{{ route('mitra.claims.cancel', $claim) }}">
+                                    @csrf
+                                    <x-button
+                                        variant="secondary"
+                                        type="submit"
+                                        class="w-full"
+                                        loading-text="Membatalkan..."
+                                        confirm="Batalkan klaim ini? Donasi akan dikembalikan agar bisa diambil mitra lain."
+                                    >
+                                        Batalkan Klaim
                                     </x-button>
                                 </form>
 

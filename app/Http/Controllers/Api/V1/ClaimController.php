@@ -3,9 +3,10 @@
 namespace App\Http\Controllers\Api\V1;
 
 use App\Http\Controllers\Controller;
-use App\Http\Requests\CompleteClaimRequest;
-use App\Http\Requests\RejectClaimRequest;
-use App\Http\Requests\StoreClaimRequest;
+use App\Http\Requests\Claim\CancelClaimRequest;
+use App\Http\Requests\Claim\CompleteClaimRequest;
+use App\Http\Requests\Claim\RejectClaimRequest;
+use App\Http\Requests\Claim\StoreClaimRequest;
 use App\Http\Resources\ClaimResource;
 use App\Models\Claim;
 use App\Models\FoodDonation;
@@ -43,6 +44,13 @@ class ClaimController extends Controller
     public function reject(RejectClaimRequest $request, Claim $claim): ClaimResource
     {
         $klaim = $this->claimService->tolak($request->user(), $claim, (string) $request->validated('reject_reason'));
+
+        return new ClaimResource($klaim->load('foodDonation'));
+    }
+
+    public function cancel(CancelClaimRequest $request, Claim $claim): ClaimResource
+    {
+        $klaim = $this->claimService->batalkan($request->user(), $claim);
 
         return new ClaimResource($klaim->load('foodDonation'));
     }

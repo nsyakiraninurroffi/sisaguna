@@ -35,6 +35,7 @@ pengembangan ini, dan aturan proyek melarang menambah pustaka tanpa izin. Perila
 | GET | `/claims` | mitra terverifikasi | Riwayat klaim |
 | POST | `/claims/{id}/complete` | mitra pemilik klaim | Konfirmasi serah terima selesai |
 | POST | `/claims/{id}/reject` | mitra pemilik klaim | Tolak, body `reject_reason` |
+| POST | `/claims/{id}/cancel` | mitra pemilik klaim | Batalkan klaim berstatus `menunggu` (tanpa body). Donasi kembali `tersedia`, atau `kedaluwarsa` bila batas aman sudah lewat |
 | GET | `/admin/impact` | admin | Ringkasan dampak dan tren 8 minggu |
 | GET | `/admin/mitra` | admin | Daftar mitra |
 | POST | `/admin/mitra/{id}/verify` | admin | Verifikasi mitra |
