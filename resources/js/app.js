@@ -10,6 +10,7 @@ import { initPulse } from './pulse';
 import { initLiquid } from './liquid';
 import { initLive } from './live';
 import { initDraggableWords } from './draggable-word';
+import { initAsisten } from './asisten';
 
 document.addEventListener('DOMContentLoaded', () => {
     initTheme();
@@ -23,6 +24,7 @@ document.addEventListener('DOMContentLoaded', () => {
     initLiquid();
     initLive();
     initDraggableWords();
+    initAsisten();
     initPasswordToggles();
     initDemoAccountChips();
 });

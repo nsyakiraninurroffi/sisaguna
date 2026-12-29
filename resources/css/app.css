@@ -1091,3 +1091,214 @@ html[data-glass='solid'] {
     white-space: nowrap;
     border: 0;
 }
+
+/* ---------- Asisten SisaGuna ---------- */
+@layer components {
+    dialog.sg-asisten {
+        display: flex;
+        flex-direction: column;
+    }
+
+    dialog.sg-asisten:not([open]) {
+        display: none;
+    }
+
+    .sg-asisten-log {
+        display: flex;
+        flex-direction: column;
+        gap: 0.625rem;
+        min-height: 9rem;
+        max-height: min(50dvh, 26rem);
+        overflow-y: auto;
+        overscroll-behavior: contain;
+        padding-right: 0.25rem;
+    }
+
+    .sg-asisten-msg {
+        max-width: 92%;
+        padding: 0.625rem 0.875rem;
+        border-radius: 1.125rem;
+        font-size: 0.875rem;
+        line-height: 1.55;
+        color: var(--color-brand-900);
+        background: var(--color-field);
+        border: 1px solid var(--glass-edge);
+        overflow-wrap: anywhere;
+    }
+
+    .sg-asisten-msg[data-peran='user'] {
+        align-self: flex-end;
+        background: var(--color-brand-100);
+        border-bottom-right-radius: 0.375rem;
+    }
+
+    .sg-asisten-msg[data-peran='model'] {
+        align-self: flex-start;
+        border-bottom-left-radius: 0.375rem;
+    }
+
+    .sg-asisten-msg p + p {
+        margin-top: 0.375rem;
+    }
+
+    .sg-asisten-msg[data-galat] {
+        border-color: var(--color-accent-200);
+        color: var(--color-accent-800);
+    }
+
+    .sg-asisten-mode::before {
+        content: '';
+        display: inline-block;
+        width: 0.5rem;
+        height: 0.5rem;
+        margin-right: 0.375rem;
+        border-radius: 999px;
+        background: var(--color-brand-500);
+    }
+
+    .sg-asisten-chip {
+        min-height: 44px;
+        padding: 0.375rem 0.875rem;
+        border-radius: 999px;
+        border: 1px solid var(--color-cream-300);
+        background: var(--color-field);
+        font-size: 0.75rem;
+        font-weight: 600;
+        color: var(--color-brand-900);
+        cursor: pointer;
+        text-align: left;
+    }
+
+    .sg-asisten-chip:hover {
+        background: var(--color-brand-50);
+    }
+
+    /* Titik berdenyut saat asisten menyusun jawaban */
+    .sg-asisten-mengetik {
+        display: inline-flex;
+        gap: 0.25rem;
+        align-items: center;
+        height: 1.25rem;
+    }
+
+    .sg-asisten-mengetik i {
+        width: 0.375rem;
+        height: 0.375rem;
+        border-radius: 999px;
+        background: var(--color-brand-800);
+        animation: sg-asisten-titik 1s ease-in-out infinite;
+    }
+
+    .sg-asisten-mengetik i:nth-child(2) {
+        animation-delay: 0.15s;
+    }
+
+    .sg-asisten-mengetik i:nth-child(3) {
+        animation-delay: 0.3s;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .sg-asisten-mengetik i {
+            animation: none;
+            opacity: 0.6;
+        }
+    }
+}
+
+@keyframes sg-asisten-titik {
+    0%,
+    80%,
+    100% {
+        transform: translateY(0);
+        opacity: 0.4;
+    }
+    40% {
+        transform: translateY(-0.25rem);
+        opacity: 1;
+    }
+}
+
+/* ---------- Ompi, maskot asisten ---------- */
+.ompi {
+    overflow: visible;
+}
+
+.ompi-badan {
+    fill: var(--color-brand-100);
+    stroke: var(--color-brand-800);
+}
+
+.ompi-rim {
+    stroke: var(--color-brand-800);
+    opacity: 0.28;
+}
+
+.ompi-mata {
+    fill: var(--color-brand-900);
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: ompi-kedip 5s infinite;
+}
+
+.ompi-mata-b {
+    animation-delay: 0.04s;
+}
+
+.ompi-pipi {
+    fill: #f6a58b;
+    opacity: 0.65;
+}
+
+.ompi-mulut {
+    stroke: var(--color-brand-900);
+}
+
+.ompi-daun {
+    fill: var(--color-brand-500);
+}
+
+.ompi-tangkai {
+    stroke: var(--color-brand-800);
+    stroke-width: 1.6;
+}
+
+/* Menyapa saat disentuh atau difokus, dan berayun pelan selagi menyusun jawaban */
+.sg-ompi-btn:hover .ompi,
+.sg-ompi-btn:focus-visible .ompi {
+    animation: ompi-goyang 0.6s ease-in-out;
+}
+
+dialog.sg-asisten[data-sibuk] .sg-ompi-lencana .ompi {
+    animation: ompi-goyang 1.1s ease-in-out infinite;
+}
+
+@keyframes ompi-kedip {
+    0%,
+    92%,
+    100% {
+        transform: scaleY(1);
+    }
+    95% {
+        transform: scaleY(0.1);
+    }
+}
+
+@keyframes ompi-goyang {
+    0%,
+    100% {
+        transform: rotate(0);
+    }
+    25% {
+        transform: rotate(-9deg) translateY(-1px);
+    }
+    75% {
+        transform: rotate(9deg) translateY(-1px);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .ompi,
+    .ompi-mata {
+        animation: none !important;
+    }
+}

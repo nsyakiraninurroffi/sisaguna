@@ -31,6 +31,12 @@
                 <x-button variant="secondary" :href="route('admin.logs.index')">
                     Lihat Log Aktivitas
                 </x-button>
+                @if (filled(config('asisten.gemini.api_key')))
+                    <x-button variant="secondary" type="button" data-asisten-ringkasan :data-url="route('admin.asisten.ringkasan')">
+                    <x-ompi class="h-5 w-5 shrink-0" />
+                    <span>Ringkasan dari {{ config('asisten.nama') }}</span>
+                </x-button>
+                @endif
             </x-slot:actions>
         </x-page-header>
 
@@ -38,6 +44,22 @@
             <x-alert type="info">
                 <strong>Data contoh:</strong> sebagian angka dan tren berasal dari riwayat 8 minggu buatan seeder untuk demo, digabung dengan donasi yang dicatat langsung.
             </x-alert>
+        @endif
+
+        {{-- Ringkasan dampak dari asisten: diisi lewat asisten.js setelah tombol "Ringkasan AI" ditekan --}}
+        @if (filled(config('asisten.gemini.api_key')))
+        <x-card hidden data-asisten-ringkasan-hasil padding="p-5 sm:p-6" class="border-brand-200">
+            <div class="flex items-start gap-3">
+                <span class="sg-ompi-lencana inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-brand-100" aria-hidden="true">
+                    <x-ompi class="h-7 w-7" />
+                </span>
+                <div class="min-w-0 flex-1" role="status" aria-live="polite">
+                    <h2 class="text-base font-bold text-gray-900">Ringkasan dampak dari {{ config('asisten.nama') }}</h2>
+                    <div class="mt-1 space-y-2 text-sm leading-relaxed text-gray-900" data-asisten-ringkasan-isi></div>
+                    <p class="mt-2 text-xs font-semibold text-brand-800">Ditulis oleh Gemini dari angka dashboard</p>
+                </div>
+            </div>
+        </x-card>
         @endif
 
         {{-- Panel Perlu Tindakan: Mitra Belum Terverifikasi --}}

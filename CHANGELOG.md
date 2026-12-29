@@ -3,6 +3,11 @@
 ## Batal klaim dan penanda data contoh (branch `feat/batal-klaim`)
 
 ### Ditambahkan
+- **Ompi, asisten SisaGuna (Gemini).** Maskot ompreng berwajah ramah (kedip dan goyang, mengikuti preferensi kurangi gerakan) dengan gaya bicara hangat, tombol *Tanya Ompi* di header, jendela tanya jawab untuk semua peran, dan tombol *Ringkasan dari Ompi* di dashboard admin. Nama bisa diganti lewat `ASISTEN_NAMA`.
+  `GeminiClient` memakai `Http` bawaan Laravel (tanpa library baru), `AsistenService` menyusun instruksi dari `config/asisten.php`
+  dan `config/foodsafety.php`, rute `POST /asisten/tanya` dan `POST /admin/asisten/ringkasan` dibatasi `throttle:asisten`.
+  Hanya Gemini: tanpa `GEMINI_API_KEY` tombol disembunyikan, dan bila Gemini gagal rute menjawab 503.
+  Tes: `AsistenTest` (17 kasus, memakai `Http::fake`). Keamanan: `docs/KEAMANAN.md` baris 19 dan 20.
 - **Kata seret di hero beranda** (`resources/js/draggable-word.js`, komponen `<x-kata-seret>`): huruf "SisaGuna" bisa diseret, diketuk, dan disapu, lalu pulang sendiri.
   Dipindah dari komponen React ke JS biasa agar sesuai Blade. Satu dependensi baru, `matter-js` 0.20.0 (MIT), dimuat malas sebagai chunk terpisah.
   Fallback teks statis untuk *reduced motion*, hemat data, dan FPS rendah; ukuran awal dihitung di CSS sehingga tidak ada loncatan tata letak (CLS 0,002).

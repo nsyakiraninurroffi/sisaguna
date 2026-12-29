@@ -191,6 +191,12 @@
                         <span class="block max-w-[12rem] truncate text-sm font-bold text-brand-900">{{ auth()->user()->name }}</span>
                         <span class="block truncate text-xs font-semibold text-brand-800">{{ auth()->user()->role_label }}</span>
                     </p>
+                    @if (filled(config('asisten.gemini.api_key')))
+                    <button type="button" data-asisten-open aria-haspopup="dialog" aria-label="Tanya {{ config('asisten.nama') }}, asisten SisaGuna" title="Tanya {{ config('asisten.nama') }}" class="sg-ompi-btn sg-btn-tactile inline-flex h-11 items-center justify-center gap-2 rounded-full glass-card px-2.5 text-brand-900 cursor-pointer sm:px-3.5">
+                        <x-ompi class="h-7 w-7 shrink-0" />
+                        <span class="hidden text-sm font-bold sm:inline">Tanya {{ config('asisten.nama') }}</span>
+                    </button>
+                    @endif
                     <span class="sg-live-dot" data-live-dot title="Terhubung langsung: data diperbarui otomatis" role="img" aria-label="Terhubung langsung"></span>
                     <x-theme-switcher variant="button" />
                 </div>
@@ -278,6 +284,10 @@
                 </form>
             </div>
         </dialog>
+
+        @if (filled(config('asisten.gemini.api_key')))
+            @include('partials.asisten')
+        @endif
 
         {{-- Dialog konfirmasi untuk aksi sensitif --}}
         <dialog

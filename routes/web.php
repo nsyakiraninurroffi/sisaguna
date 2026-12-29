@@ -5,6 +5,7 @@ use App\Http\Controllers\AdminDashboardController;
 use App\Http\Controllers\AdminLogController;
 use App\Http\Controllers\AdminMitraController;
 use App\Http\Controllers\AdminReportController;
+use App\Http\Controllers\AsistenController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\DonationPhotoController;
 use App\Http\Controllers\LiveUpdateController;
@@ -37,6 +38,11 @@ Route::middleware(['auth', 'donasi.kedaluwarsa'])->group(function (): void {
         ->middleware('throttle:live-updates')
         ->name('live.token');
 
+    // Asisten SisaGuna: tanya jawab untuk semua peran
+    Route::post('/asisten/tanya', [AsistenController::class, 'tanya'])
+        ->middleware('throttle:asisten')
+        ->name('asisten.tanya');
+
     // Penyajian foto donasi dari disk private dengan otorisasi Policy
     Route::get('/donasi/{foodDonation}/foto', DonationPhotoController::class)
         ->name('donations.photo');
@@ -51,6 +57,9 @@ Route::middleware(['auth', 'donasi.kedaluwarsa'])->group(function (): void {
         Route::post('/mitra/{mitra}/cabut-verifikasi', [AdminMitraController::class, 'revoke'])
             ->middleware('throttle:sensitive-actions')
             ->name('mitra.revoke');
+        Route::post('/asisten/ringkasan', [AsistenController::class, 'ringkasan'])
+            ->middleware('throttle:asisten')
+            ->name('asisten.ringkasan');
         Route::get('/log', [AdminLogController::class, 'index'])->name('logs.index');
         Route::get('/laporan/ekspor', [AdminReportController::class, 'export'])->name('reports.export');
     });

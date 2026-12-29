@@ -30,13 +30,13 @@ Tabel ini menunjuk bukti konkret untuk setiap kriteria, supaya juri bisa langsun
 |---|---|
 | **Logika Code** | Aturan keamanan pangan terpusat di `FoodSafetyService` (`config/foodsafety.php`); klaim, tolak, batal, dan selesai berjalan dalam `DB::transaction` + `lockForUpdate()` di `ClaimService` sehingga tidak ada klaim ganda; kedaluwarsa otomatis lewat scheduler dan middleware malas; jarak Haversine di `DonationMatchingService`. Diagram status ada di `docs/ARSITEKTUR.md`. |
 | **UI** | Design system Liquid Glass dengan mode terang, gelap, dan kaca solid; tab bar lensa berfisika pegas; responsif dari 320 px hingga desktop; dukungan `prefers-reduced-motion`, transparansi, dan kontras. Lihat `docs/MOTION.md`. |
-| **Keamanan** | 18 ancaman dipetakan ke kode dan tes di `docs/KEAMANAN.md`: CSP bernonce, CSRF, Policy per aksi, rate limit, idle timeout, foto privat dengan sanitasi EXIF, token API ter-hash, ganti kata sandi yang mencabut sesi lain. |
+| **Keamanan** | 20 ancaman dipetakan ke kode dan tes di `docs/KEAMANAN.md`: CSP bernonce, CSRF, Policy per aksi, rate limit, idle timeout, foto privat dengan sanitasi EXIF, token API ter-hash, ganti kata sandi yang mencabut sesi lain. |
 | **Easy Development** | Aset sudah terkompilasi (`public/build`), jadi cukup `composer install`, `.env`, `migrate --seed`, `serve`; `php artisan app:demo-segarkan` menyegarkan data demo; `composer setup` untuk pemasangan sekali jalan dan `composer dev` untuk pengembangan. Lihat bagian Instalasi. |
-| **Kreativitas** | Penyaluran surplus MBG lewat dua jalur aman, estimasi jarak dan waktu tempuh, pembaruan langsung lintas peran tanpa WebSocket, maskot Sandi interaktif, PWA dan pembungkus Capacitor. |
+| **Kreativitas** | Penyaluran surplus MBG lewat dua jalur aman, estimasi jarak dan waktu tempuh, pembaruan langsung lintas peran tanpa WebSocket, maskot Sandi interaktif, Ompi, asisten berbasis Gemini, PWA dan pembungkus Capacitor. |
 | **Performa** | Indeks komposit terdokumentasi dengan `EXPLAIN` nyata (`docs/DATABASE.md`), `Model::preventLazyLoading`, agregat di-cache, polling ringan satu query per agregat, tes batas jumlah query. Lighthouse (emulasi seluler, `php artisan serve` lokal): performa 98 sampai 100, aksesibilitas 100, praktik terbaik 100, SEO 100 pada beranda, login, dan dashboard tiga peran. |
 | **Pengetahuan Dasar Code** | Pola berlapis Route, Middleware, FormRequest, Controller tipis, Service, Model; komentar berbahasa Indonesia yang menjelaskan alasan, bukan sekadar apa. Lihat `docs/ARSITEKTUR.md`. |
 | **Database** | 5 tabel domain dengan FK dan aksi hapus yang disengaja, ERD Mermaid, indeks beralasan, seeder 8 minggu data historis, dan factory. Lihat `docs/DATABASE.md`. |
-| **Kerapihan Code** | Laravel Pint bersih, 131 tes otomatis (1.250 assertion), struktur folder konsisten, tanpa kode mati atau debug tersisa, riwayat perubahan di `CHANGELOG.md`. |
+| **Kerapihan Code** | Laravel Pint bersih, 149 tes otomatis (1.324 assertion), struktur folder konsisten, tanpa kode mati atau debug tersisa, riwayat perubahan di `CHANGELOG.md`. |
 
 ---
 
@@ -49,6 +49,7 @@ Tabel ini menunjuk bukti konkret untuk setiap kriteria, supaya juri bisa langsun
 - **Pembaruan Langsung (realtime):** Layar admin, PIC, dan mitra berubah sendiri tanpa memuat ulang halaman. Browser menanyakan token versi ringan tiap 5 detik (hanya saat tab terlihat); saat token berubah, bagian halaman yang relevan diganti dengan halus. Donasi baru muncul di layar mitra, klaim muncul di layar PIC dan admin, dan mitra baru otomatis dipindah saat diverifikasi. Tanpa WebSocket atau library tambahan, jadi tetap jalan di `php artisan serve` atau XAMPP.
 - **Batal Klaim oleh Mitra:** Mitra dapat membatalkan klaim berstatus *menunggu* dari **Riwayat Klaim Saya** (dengan konfirmasi). Donasi kembali tersedia untuk mitra lain, atau otomatis *kedaluwarsa* bila batas aman sudah lewat. Aksi dicatat di log aktivitas (`klaim_dibatalkan`).
 - **Ganti Kata Sandi:** Semua peran dapat mengganti kata sandi dari menu akun (kata sandi lama wajib, baru minimal 8 karakter berisi huruf dan angka). Perangkat lain dan token API lama otomatis keluar.
+- **Ompi, si ompreng pintar (asisten Gemini, opsional):** Maskot ompreng berwajah ramah. Tombol "Tanya Ompi" di header membuka jendela tanya jawab untuk semua peran (aturan 4 jam BGN, cara memakai fitur sesuai peran, arti status donasi). Admin juga punya tombol **Ringkasan dari Ompi** di dashboard yang menuliskan ringkasan dampak dari angka agregat. Gemini dipanggil dari server lewat HTTP client Laravel (tanpa library tambahan) sehingga kunci tidak pernah sampai ke browser. Asisten hanya memakai Gemini: **tanpa `GEMINI_API_KEY` tombolnya disembunyikan** dan seluruh fitur lain berjalan normal; bila Gemini gagal atau kuotanya habis, pengguna melihat pesan "asisten sedang tidak tersedia".
 - **Penanda Data Contoh:** Bila ada riwayat 8 minggu buatan seeder, dashboard admin dan beranda menyatakannya terang-terangan agar angka demo tidak disangka data nyata sekolah.
 - **Dashboard Dampak & Ekspor CSV:** Statistik porsi tersalurkan, didaur ulang, kedaluwarsa, persentase penyelamatan, estimasi kg, grafik tren 8 minggu, manajemen verifikasi mitra, log aktivitas audit, dan ekspor laporan CSV UTF-8 BOM.
 - **Tampilan Liquid Glass (terinspirasi iOS 26):** Kaca bertingkat, latar mesh hidup, mode **terang dan gelap** (ikut sistem, bisa diganti manual, tanpa kilatan), pengaturan **Kaca solid**, serta dukungan `prefers-reduced-motion`, `prefers-reduced-transparency`, dan kontras tinggi.
@@ -238,6 +239,7 @@ app/
 ├── Policies/            # FoodDonationPolicy, ClaimPolicy, UserPolicy, ActivityLogPolicy
 └── Services/            # Seluruh logika bisnis inti (Auth, FoodSafety, Claim, Matching, Impact, dll.)
 config/
+├── asisten.php          # Konfigurasi Gemini dan fakta aplikasi untuk asisten
 └── foodsafety.php       # Konfigurasi aturan BGN dan asumsi keamanan pangan
 database/
 ├── factories/           # Model factories untuk pengujian
@@ -273,6 +275,18 @@ mobile/                  # Pembungkus Capacitor Android/iOS (lihat mobile/README
 - **APK/iOS:** lihat `mobile/README.md`. Build iOS hanya bisa dilakukan di macOS.
 - **Motion & maskot:** gerak dibuat tenang (tanpa memantul) dan mati otomatis bila sistem meminta gerakan dikurangi. Prinsip lengkap ada di `docs/MOTION.md`. Maskot Guna dan panel langit tampil di beranda dan login.
 - **API:** lihat `docs/API.md`. Migrasi `api_tokens` ikut dijalankan oleh `php artisan migrate`.
+
+---
+
+## Mengaktifkan Asisten Gemini (opsional)
+
+Ompi (nama bisa diganti lewat `ASISTEN_NAMA` di `.env`) hanya muncul bila kunci Gemini diisi; tanpa kunci aplikasi berjalan seperti biasa tanpa tombol asisten.
+
+1. Buat kunci di [Google AI Studio](https://aistudio.google.com/apikey).
+2. Isi `.env` (berkas ini tidak ikut ke repositori): `GEMINI_API_KEY=kunci_anda`. Model bisa diganti lewat `GEMINI_MODEL` (bawaan `gemini-2.5-flash`).
+3. Jalankan `php artisan config:clear`, lalu muat ulang halaman.
+
+Pertanyaan pengguna dan angka agregat dashboard dikirim ke Google saat kunci aktif; nama, email, dan data pribadi tidak pernah dikirim. Lihat `docs/KEAMANAN.md` baris 19 dan 20.
 
 ---
 
