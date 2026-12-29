@@ -283,7 +283,7 @@ mobile/                  # Pembungkus Capacitor Android/iOS (lihat mobile/README
 Ompi (nama bisa diganti lewat `ASISTEN_NAMA` di `.env`) hanya muncul bila kunci Gemini diisi; tanpa kunci aplikasi berjalan seperti biasa tanpa tombol asisten.
 
 1. Buat kunci di [Google AI Studio](https://aistudio.google.com/apikey).
-2. Isi `.env` (berkas ini tidak ikut ke repositori): `GEMINI_API_KEY=kunci_anda`. Model bisa diganti lewat `GEMINI_MODEL` (bawaan `gemini-2.5-flash`).
+2. Isi `.env` (berkas ini tidak ikut ke repositori): `GEMINI_API_KEY=kunci_anda`. Model bisa diganti lewat `GEMINI_MODEL` (bawaan `gemini-flash-lite-latest`, alias model flash-lite terbaru; bila Google menghentikan sebuah model, log mencatat status 404 dan nama model lain bisa diisi di sini).
 3. Jalankan `php artisan config:clear`, lalu muat ulang halaman.
 
 Pertanyaan pengguna dan angka agregat dashboard dikirim ke Google saat kunci aktif; nama, email, dan data pribadi tidak pernah dikirim. Lihat `docs/KEAMANAN.md` baris 19 dan 20.
