@@ -1,7 +1,8 @@
 <?php
 
-namespace App\Http\Controllers;
+namespace App\Http\Controllers\Mitra;
 
+use App\Http\Controllers\Controller;
 use App\Models\FoodDonation;
 use App\Services\DonationMatchingService;
 use App\Services\FoodSafetyService;
@@ -10,7 +11,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\View\View;
 
-class MitraDonationController extends Controller
+class DonationController extends Controller
 {
     public function __construct(
         private readonly DonationMatchingService $matchingService,

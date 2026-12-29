@@ -3,10 +3,10 @@
 namespace App\Http\Controllers\Api\V1;
 
 use App\Http\Controllers\Controller;
-use App\Http\Requests\CancelClaimRequest;
-use App\Http\Requests\CompleteClaimRequest;
-use App\Http\Requests\RejectClaimRequest;
-use App\Http\Requests\StoreClaimRequest;
+use App\Http\Requests\Claim\CancelClaimRequest;
+use App\Http\Requests\Claim\CompleteClaimRequest;
+use App\Http\Requests\Claim\RejectClaimRequest;
+use App\Http\Requests\Claim\StoreClaimRequest;
 use App\Http\Resources\ClaimResource;
 use App\Models\Claim;
 use App\Models\FoodDonation;

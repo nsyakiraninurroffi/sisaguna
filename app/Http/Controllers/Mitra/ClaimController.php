@@ -1,11 +1,12 @@
 <?php
 
-namespace App\Http\Controllers;
+namespace App\Http\Controllers\Mitra;
 
-use App\Http\Requests\CancelClaimRequest;
-use App\Http\Requests\CompleteClaimRequest;
-use App\Http\Requests\RejectClaimRequest;
-use App\Http\Requests\StoreClaimRequest;
+use App\Http\Controllers\Controller;
+use App\Http\Requests\Claim\CancelClaimRequest;
+use App\Http\Requests\Claim\CompleteClaimRequest;
+use App\Http\Requests\Claim\RejectClaimRequest;
+use App\Http\Requests\Claim\StoreClaimRequest;
 use App\Models\Claim;
 use App\Models\FoodDonation;
 use App\Services\ClaimService;
@@ -14,7 +15,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\View\View;
 
-class MitraClaimController extends Controller
+class ClaimController extends Controller
 {
     public function __construct(
         private readonly ClaimService $claimService

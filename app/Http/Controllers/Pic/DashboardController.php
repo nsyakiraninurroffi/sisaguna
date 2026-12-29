@@ -1,13 +1,14 @@
 <?php
 
-namespace App\Http\Controllers;
+namespace App\Http\Controllers\Pic;
 
+use App\Http\Controllers\Controller;
 use App\Services\DonationService;
 use App\Services\FoodSafetyService;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 
-class PicDashboardController extends Controller
+class DashboardController extends Controller
 {
     public function __construct(
         private readonly DonationService $donationService,

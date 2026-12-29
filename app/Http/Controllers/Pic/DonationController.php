@@ -1,8 +1,9 @@
 <?php
 
-namespace App\Http\Controllers;
+namespace App\Http\Controllers\Pic;
 
-use App\Http\Requests\StoreDonationRequest;
+use App\Http\Controllers\Controller;
+use App\Http\Requests\Donation\StoreDonationRequest;
 use App\Models\FoodDonation;
 use App\Services\DonationMatchingService;
 use App\Services\DonationService;
@@ -12,7 +13,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\View\View;
 
-class PicDonationController extends Controller
+class DonationController extends Controller
 {
     public function __construct(
         private readonly DonationService $donationService,

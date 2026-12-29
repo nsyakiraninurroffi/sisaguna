@@ -1,14 +1,14 @@
 <?php
 
-namespace App\Http\Requests;
+namespace App\Http\Requests\Claim;
 
 use App\Models\Claim;
 use Illuminate\Foundation\Http\FormRequest;
 
-class CompleteClaimRequest extends FormRequest
+class CancelClaimRequest extends FormRequest
 {
     /**
-     * Memastikan hanya mitra pemilik klaim (dan terverifikasi) yang boleh menyelesaikan klaim.
+     * Memastikan hanya mitra pemilik klaim (dan terverifikasi) yang boleh membatalkan klaim.
      */
     public function authorize(): bool
     {
@@ -16,11 +16,11 @@ class CompleteClaimRequest extends FormRequest
         /** @var Claim|null $claim */
         $claim = $this->route('claim');
 
-        return $user !== null && $claim !== null && $user->can('process', $claim);
+        return $user !== null && $claim !== null && $user->can('cancel', $claim);
     }
 
     /**
-     * Aturan validasi konfirmasi serah terima selesai.
+     * Pembatalan tidak membutuhkan input tambahan.
      *
      * @return array<string, list<mixed>>
      */

@@ -1,12 +1,13 @@
 <?php
 
-namespace App\Http\Controllers;
+namespace App\Http\Controllers\Admin;
 
+use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\ActivityLogFilterRequest;
 use App\Services\AdminService;
 use Illuminate\View\View;
 
-class AdminLogController extends Controller
+class LogController extends Controller
 {
     public function __construct(
         private readonly AdminService $adminService

@@ -1,7 +1,8 @@
 <?php
 
-namespace App\Http\Controllers;
+namespace App\Http\Controllers\Mitra;
 
+use App\Http\Controllers\Controller;
 use App\Services\ClaimService;
 use App\Services\DonationMatchingService;
 use App\Services\FoodSafetyService;
@@ -9,7 +10,7 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 
-class MitraDashboardController extends Controller
+class DashboardController extends Controller
 {
     public function __construct(
         private readonly ClaimService $claimService,

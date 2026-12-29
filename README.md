@@ -36,7 +36,7 @@ Tabel ini menunjuk bukti konkret untuk setiap kriteria, supaya juri bisa langsun
 | **Performa** | Indeks komposit terdokumentasi dengan `EXPLAIN` nyata (`docs/DATABASE.md`), `Model::preventLazyLoading`, agregat di-cache, polling ringan satu query per agregat, tes batas jumlah query. Lighthouse (emulasi seluler, `php artisan serve` lokal): performa 98 sampai 100, aksesibilitas 100, praktik terbaik 100, SEO 100 pada beranda, login, dan dashboard tiga peran. |
 | **Pengetahuan Dasar Code** | Pola berlapis Route, Middleware, FormRequest, Controller tipis, Service, Model; komentar berbahasa Indonesia yang menjelaskan alasan, bukan sekadar apa. Lihat `docs/ARSITEKTUR.md`. |
 | **Database** | 5 tabel domain dengan FK dan aksi hapus yang disengaja, ERD Mermaid, indeks beralasan, seeder 8 minggu data historis, dan factory. Lihat `docs/DATABASE.md`. |
-| **Kerapihan Code** | Laravel Pint bersih, 149 tes otomatis (1.324 assertion), struktur folder konsisten, tanpa kode mati atau debug tersisa, riwayat perubahan di `CHANGELOG.md`. |
+| **Kerapihan Code** | Laravel Pint bersih, 147 tes otomatis (1.322 assertion), struktur folder konsisten, tanpa kode mati atau debug tersisa, riwayat perubahan di `CHANGELOG.md`. |
 
 ---
 
@@ -232,9 +232,9 @@ php vendor/bin/pint --test
 app/
 ├── Console/Commands/    # ExpireDonations (scheduler), DemoSegarkan dan DemoDonasiBaru (data demo)
 ├── Http/
-│   ├── Controllers/     # Controller tipis per fitur & penyaji foto private
+│   ├── Controllers/     # Controller tipis, dikelompokkan per peran: Admin/, Pic/, Mitra/, Api/V1/
 │   ├── Middleware/      # SecurityHeaders, CheckIdleSessionTimeout, ProcessExpiredDonations, EnsureRole, EnsureVerifiedMitra
-│   └── Requests/        # FormRequest validasi & otorisasi Policy
+│   └── Requests/        # FormRequest validasi & otorisasi Policy, dikelompokkan per fitur: Admin/, Auth/, Claim/, Donation/, Asisten/
 ├── Models/              # User, FoodDonation, Claim, ActivityLog
 ├── Policies/            # FoodDonationPolicy, ClaimPolicy, UserPolicy, ActivityLogPolicy
 └── Services/            # Seluruh logika bisnis inti (Auth, FoodSafety, Claim, Matching, Impact, dll.)

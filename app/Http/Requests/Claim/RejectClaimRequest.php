@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Http\Requests;
+namespace App\Http\Requests\Claim;
 
 use App\Models\Claim;
 use Illuminate\Foundation\Http\FormRequest;

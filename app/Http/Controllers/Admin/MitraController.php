@@ -1,7 +1,8 @@
 <?php
 
-namespace App\Http\Controllers;
+namespace App\Http\Controllers\Admin;
 
+use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\VerifyMitraRequest;
 use App\Models\User;
 use App\Services\AdminService;
@@ -9,7 +10,7 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\View\View;
 
-class AdminMitraController extends Controller
+class MitraController extends Controller
 {
     public function __construct(
         private readonly AdminService $adminService

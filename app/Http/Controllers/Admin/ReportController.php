@@ -1,12 +1,13 @@
 <?php
 
-namespace App\Http\Controllers;
+namespace App\Http\Controllers\Admin;
 
+use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\ExportReportRequest;
 use App\Services\ReportService;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
-class AdminReportController extends Controller
+class ReportController extends Controller
 {
     public function __construct(
         private readonly ReportService $reportService

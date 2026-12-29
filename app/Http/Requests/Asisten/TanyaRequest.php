@@ -1,10 +1,10 @@
 <?php
 
-namespace App\Http\Requests;
+namespace App\Http\Requests\Asisten;
 
 use Illuminate\Foundation\Http\FormRequest;
 
-class AsistenTanyaRequest extends FormRequest
+class TanyaRequest extends FormRequest
 {
     /**
      * Semua pengguna yang sudah masuk boleh bertanya; akses rute dijaga middleware auth dan throttle.

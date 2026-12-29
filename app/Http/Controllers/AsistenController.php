@@ -2,7 +2,7 @@
 
 namespace App\Http\Controllers;
 
-use App\Http\Requests\AsistenTanyaRequest;
+use App\Http\Requests\Asisten\TanyaRequest;
 use App\Services\AsistenService;
 use App\Services\GeminiClient;
 use Illuminate\Http\JsonResponse;
@@ -17,7 +17,7 @@ class AsistenController extends Controller
     /**
      * Menjawab pertanyaan pengguna (hanya Gemini; 503 bila tidak tersedia).
      */
-    public function tanya(AsistenTanyaRequest $request): JsonResponse
+    public function tanya(TanyaRequest $request): JsonResponse
     {
         if (! $this->gemini->tersedia()) {
             return $this->tidakTersedia();

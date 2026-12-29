@@ -1,6 +1,9 @@
 # Changelog
 
-## Batal klaim dan penanda data contoh (branch `feat/batal-klaim`)
+## Penyempurnaan final Traspac 2027 (branch `release/traspac-2027`)
+
+### Diubah
+- **Struktur folder dirapikan:** controller dikelompokkan per peran (`Admin/`, `Pic/`, `Mitra/`, selain `Api/V1/`) dengan nama tanpa awalan peran, FormRequest dikelompokkan per fitur (`Claim/`, `Donation/`, `Asisten/`), dan dua tes contoh bawaan Laravel dihapus. Perilaku aplikasi tidak berubah.
 
 ### Ditambahkan
 - **Ompi, asisten SisaGuna (Gemini).** Maskot ompreng berwajah ramah (kedip dan goyang, mengikuti preferensi kurangi gerakan) dengan gaya bicara hangat, tombol *Tanya Ompi* di header, jendela tanya jawab untuk semua peran, dan tombol *Ringkasan dari Ompi* di dashboard admin. Nama bisa diganti lewat `ASISTEN_NAMA`.

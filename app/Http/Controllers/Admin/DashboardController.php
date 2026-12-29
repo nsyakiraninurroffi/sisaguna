@@ -1,13 +1,14 @@
 <?php
 
-namespace App\Http\Controllers;
+namespace App\Http\Controllers\Admin;
 
+use App\Http\Controllers\Controller;
 use App\Services\AdminService;
 use App\Services\ImpactService;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 
-class AdminDashboardController extends Controller
+class DashboardController extends Controller
 {
     public function __construct(
         private readonly ImpactService $impactService,

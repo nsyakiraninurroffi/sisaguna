@@ -3,7 +3,7 @@
 namespace App\Http\Controllers\Api\V1;
 
 use App\Http\Controllers\Controller;
-use App\Http\Requests\StoreDonationRequest;
+use App\Http\Requests\Donation\StoreDonationRequest;
 use App\Http\Resources\DonationResource;
 use App\Models\FoodDonation;
 use App\Services\DonationMatchingService;

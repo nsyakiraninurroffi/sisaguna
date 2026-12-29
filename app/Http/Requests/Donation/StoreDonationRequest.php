@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Http\Requests;
+namespace App\Http\Requests\Donation;
 
 use App\Models\FoodDonation;
 use App\Services\FoodSafetyService;
