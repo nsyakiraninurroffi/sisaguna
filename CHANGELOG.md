@@ -3,6 +3,7 @@
 ## Penyempurnaan final Traspac 2027 (branch `release/traspac-2027`)
 
 ### Diubah
+- **Model Gemini bawaan** diganti dari `gemini-2.5-flash` (menjawab 404 pada akun yang diuji) menjadi alias `gemini-flash-lite-latest`; log galat Gemini kini mencatat status dan nama model (tanpa kunci atau isi percakapan).
 - **Struktur folder dirapikan:** controller dikelompokkan per peran (`Admin/`, `Pic/`, `Mitra/`, selain `Api/V1/`) dengan nama tanpa awalan peran, FormRequest dikelompokkan per fitur (`Claim/`, `Donation/`, `Asisten/`), dan dua tes contoh bawaan Laravel dihapus. Perilaku aplikasi tidak berubah.
 
 ### Ditambahkan

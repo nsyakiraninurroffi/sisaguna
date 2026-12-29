@@ -2,7 +2,7 @@
 
 /*
 |--------------------------------------------------------------------------
-| Asisten SisaGuna (Gemini + jawaban cadangan lokal)
+| Asisten SisaGuna (Gemini)
 |--------------------------------------------------------------------------
 | Kunci API Gemini diisi lewat .env dan TIDAK PERNAH dikirim ke browser maupun repositori.
 | Asisten hanya memakai Gemini. Bila GEMINI_API_KEY kosong, tombol asisten disembunyikan;
@@ -17,9 +17,9 @@ return [
 
     'gemini' => [
         'api_key' => env('GEMINI_API_KEY'),
-        'model' => env('GEMINI_MODEL', 'gemini-2.5-flash'),
+        'model' => env('GEMINI_MODEL', 'gemini-flash-lite-latest'),
         'base_url' => env('GEMINI_BASE_URL', 'https://generativelanguage.googleapis.com/v1beta'),
-        // Batas waktu tunggu (detik); lewat dari ini langsung beralih ke jawaban cadangan
+        // Batas waktu tunggu (detik); lewat dari ini pengguna menerima pesan "belum tersedia"
         'timeout' => (int) env('GEMINI_TIMEOUT', 12),
         'maks_token_jawaban' => 600,
     ],

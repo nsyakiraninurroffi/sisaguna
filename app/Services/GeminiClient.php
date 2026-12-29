@@ -24,7 +24,7 @@ class GeminiClient
 
     /**
      * Meminta jawaban teks dari Gemini. Mengembalikan null bila kunci kosong, jaringan gagal,
-     * kuota habis, atau jawaban diblokir/kosong, sehingga pemanggil beralih ke jawaban cadangan.
+     * kuota habis, atau jawaban diblokir/kosong, sehingga pemanggil menampilkan pesan "belum tersedia".
      *
      * @param  list<array{role: string, text: string}>  $percakapan  Peran 'user' atau 'model', berselang-seling, diakhiri 'user'
      */
@@ -57,13 +57,13 @@ class GeminiClient
                     ],
                 ]);
         } catch (ConnectionException) {
-            Log::warning('Gemini tidak terjangkau, memakai jawaban cadangan.');
+            Log::warning('Gemini tidak terjangkau.', ['model' => $model]);
 
             return null;
         }
 
         if (! $respons->successful()) {
-            Log::warning('Gemini menolak permintaan, memakai jawaban cadangan.', ['status' => $respons->status()]);
+            Log::warning('Gemini menolak permintaan.', ['status' => $respons->status(), 'model' => $model]);
 
             return null;
         }
